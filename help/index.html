@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Центр помощи Scenor — Документация (/docs) и Wiki (/wiki)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/svg/direction-a-mark-compact-16.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <!-- Демонстрационная верхняя панель (тёмная поверхность #0D1321, #94A3B8 без opacity, --focus-dark: #38BDF8) -->
+  <div class="demo-bar" role="region" aria-label="Панель демонстрации макета Центра помощи">
+    <div class="demo-bar__inner">
+      <div class="demo-bar__group demo-bar__group--route">
+        <span class="demo-bar__badge">Макет 6 · #638</span>
+        <span class="demo-bar__label">Маршрут:</span>
+        <code class="demo-bar__route mono" id="demo-route-display">/help</code>
+      </div>
+
+      <div class="demo-bar__controls">
+        <div class="demo-bar__group" role="group" aria-label="Статус сессии">
+          <span class="demo-bar__label">Сессия:</span>
+          <button type="button" class="demo-btn is-active" data-auth="guest" aria-pressed="true">Гость</button>
+          <button type="button" class="demo-btn" data-auth="user" aria-pressed="false">Авторизован</button>
+        </div>
+
+        <div class="demo-bar__group" role="group" aria-label="Режим видимости панели">
+          <span class="demo-bar__label">Режим (§11):</span>
+          <button type="button" class="demo-btn is-active" data-mode="PUBLIC" aria-pressed="true">PUBLIC</button>
+          <button type="button" class="demo-btn" data-mode="PRIVATE_AUTH_ONLY" aria-pressed="false">PRIVATE_AUTH_ONLY</button>
+          <button type="button" class="demo-btn" data-mode="MAINTENANCE" aria-pressed="false">MAINTENANCE</button>
+        </div>
+
+        <div class="demo-bar__group" role="group" aria-label="Состояние экрана">
+          <span class="demo-bar__label">Состояние:</span>
+          <button type="button" class="demo-btn is-active" data-view-state="filled" aria-pressed="true">filled</button>
+          <button type="button" class="demo-btn" data-view-state="loading" aria-pressed="false">loading</button>
+          <button type="button" class="demo-btn" data-view-state="empty" aria-pressed="false">empty</button>
+          <button type="button" class="demo-btn" data-view-state="error" aria-pressed="false">error</button>
+        </div>
+
+        <div class="demo-bar__group">
+          <button type="button" class="demo-btn demo-btn--warn" id="btn-test-xss">Тест XSS URL</button>
+          <button type="button" class="demo-btn" id="btn-reset-demo">Сброс</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Информационный баннер режимов PRIVATE_AUTH_ONLY и MAINTENANCE (§11 / §15) -->
+  <div class="mode-banner" id="mode-banner" role="status" aria-live="polite" hidden>
+    <div class="container mode-banner__inner">
+      <div class="mode-banner__icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 6.5v4.5"/><circle cx="10" cy="14" r="0.6" fill="currentColor"/></svg>
+      </div>
+      <div class="mode-banner__body">
+        <strong class="mode-banner__title" id="mode-banner-title"></strong>
+        <span class="mode-banner__text" id="mode-banner-text"></span>
+      </div>
+      <span class="mode-banner__pill" id="mode-banner-pill">Справка открыта</span>
+    </div>
+  </div>
+
+  <!-- Публичная шапка Scenor -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="site-header__left">
+        <a href="../landing/index.html" class="brand-link" aria-label="Scenor — на главную">
+          <img src="./assets/svg/direction-a-lockup-light-outlined.svg" alt="Scenor" class="brand-link__logo" width="124" height="32">
+        </a>
+
+        <nav class="main-nav" aria-label="Основная навигация">
+          <ul class="main-nav__list">
+            <li><a href="../landing/index.html" class="main-nav__link">Главная</a></li>
+            <li><a href="../landing/index.html#pricing" class="main-nav__link">Тариф</a></li>
+            <li><button type="button" class="main-nav__link" id="nav-btn-home" data-help-nav="home">Центр помощи</button></li>
+            <li><button type="button" class="main-nav__link" id="nav-btn-docs" data-help-nav="docs">Документация</button></li>
+            <li><button type="button" class="main-nav__link" id="nav-btn-wiki" data-help-nav="wiki">Wiki и ошибки</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="site-header__right">
+        <button type="button" class="header-search-btn" id="btn-header-search" aria-label="Открыть поиск по документации и Wiki, Ctrl+K">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 3.5 3.5"/></svg>
+          <span class="header-search-btn__label">Поиск</span>
+          <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
+
+        <button type="button" class="btn btn--primary btn--sm" id="btn-auth-guest">Войти</button>
+        <a href="../licenses/index.html" class="btn btn--primary btn--sm" id="link-auth-user" hidden>В кабинет</a>
+
+        <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Открыть меню навигации" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню (390 px) -->
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Мобильное меню" hidden>
+    <div class="mobile-drawer__head">
+      <img src="./assets/svg/direction-a-lockup-dark-outlined.svg" alt="Scenor" width="112" height="28">
+      <button type="button" class="mobile-drawer__close" id="btn-close-mobile-menu" aria-label="Закрыть меню">✕</button>
+    </div>
+    <nav class="mobile-drawer__nav" aria-label="Мобильная навигация">
+      <a href="../landing/index.html" class="mobile-nav-link">Главная</a>
+      <a href="../landing/index.html#pricing" class="mobile-nav-link">Тариф</a>
+      <button type="button" class="mobile-nav-link" data-mobile-help-nav="home">Центр помощи</button>
+      <button type="button" class="mobile-nav-link" data-mobile-help-nav="docs">Документация (/docs)</button>
+      <button type="button" class="mobile-nav-link" data-mobile-help-nav="wiki">Wiki и ошибки (/wiki)</button>
+      <div class="mobile-drawer__divider" role="separator"></div>
+      <a href="../licenses/index.html" class="mobile-nav-link">Кабинет: Мои лицензии</a>
+      <a href="../devices/index.html" class="mobile-nav-link">Кабинет: Устройства</a>
+      <a href="../billing/index.html" class="mobile-nav-link">Кабинет: Баланс и счета</a>
+    </nav>
+    <div class="mobile-drawer__foot">
+      <button type="button" class="btn btn--primary btn--full" id="btn-mobile-auth-guest">Войти в кабинет</button>
+      <a href="../licenses/index.html" class="btn btn--primary btn--full" id="link-mobile-auth-user" hidden>Перейти в кабинет</a>
+      <p class="mobile-drawer__note">Документация и Wiki открыты всегда без авторизации.</p>
+    </div>
+  </aside>
+
+  <!-- Основная рабочая область -->
+  <main id="main-content" class="main-content" tabindex="-1">
+    <!-- Состояние загрузки (скелетоны без ложного «пусто») -->
+    <section class="container state-view" id="view-loading" aria-label="Загрузка Центра помощи" hidden>
+      <div class="skeleton-hero">
+        <div class="skeleton skeleton--pill"></div>
+        <div class="skeleton skeleton--title"></div>
+        <div class="skeleton skeleton--input"></div>
+        <div class="skeleton-chips">
+          <div class="skeleton skeleton--chip"></div>
+          <div class="skeleton skeleton--chip"></div>
+          <div class="skeleton skeleton--chip"></div>
+          <div class="skeleton skeleton--chip"></div>
+        </div>
+      </div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card">
+          <div class="skeleton skeleton--h3"></div>
+          <div class="skeleton skeleton--line"></div>
+          <div class="skeleton skeleton--line"></div>
+          <div class="skeleton skeleton--line skeleton--short"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton skeleton--h3"></div>
+          <div class="skeleton skeleton--line"></div>
+          <div class="skeleton skeleton--line"></div>
+          <div class="skeleton skeleton--line skeleton--short"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Состояние ошибки (role="alert" + «Повторить» с очисткой state=error в URL) -->
+    <section class="container state-view" id="view-error" hidden>
+      <div class="state-card state-card--error" role="alert">
+        <div class="state-card__icon" aria-hidden="true">!</div>
+        <h1 class="state-card__title">Не удалось загрузить материалы справки</h1>
+        <p class="state-card__desc">Временный сбой получения индекса документации и Wiki. Доступ к справке не заблокирован — повторите запрос или откройте локальный поиск.</p>
+        <div class="state-card__actions">
+          <button type="button" class="btn btn--primary" id="btn-retry-error">Повторить</button>
+          <button type="button" class="btn btn--secondary" id="btn-error-open-search">Открыть поиск Ctrl+K</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Безопасный экран «Статья не найдена» (для неизвестного/XSS URL) -->
+    <section class="container state-view" id="view-not-found" hidden>
+      <div class="state-card state-card--warn" role="status">
+        <span class="status-badge status-badge--warn">404 · Страница не найдена</span>
+        <h1 class="state-card__title">Статья или маршрут не найдены</h1>
+        <p class="state-card__desc">Запрошенный адрес не существует в документации или Wiki Scenor:</p>
+        <div class="not-found-query">
+          <span class="not-found-query__label">Запрошенный путь:</span>
+          <code class="not-found-query__value mono" id="not-found-raw-value"></code>
+        </div>
+        <div class="state-card__actions">
+          <button type="button" class="btn btn--primary" id="btn-not-found-search">Найти через Ctrl+K</button>
+          <button type="button" class="btn btn--secondary" data-help-nav="docs">Открыть Документацию</button>
+          <button type="button" class="btn btn--secondary" data-help-nav="wiki">Открыть Wiki и ошибки</button>
+          <button type="button" class="btn btn--ghost" data-help-nav="home">На главную справки</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Вид 1: Главная Центра помощи (/help) -->
+    <section id="view-home" class="help-view">
+      <div class="hero-band">
+        <div class="container hero-band__inner">
+          <span class="hero-pill">Открыт всегда · без авторизации</span>
+          <h1 class="hero-title">Центр помощи Scenor</h1>
+          <p class="hero-subtitle">Пошаговые инструкции по установке, активации и устройствам в <span class="mono">/docs</span> и быстрая диагностика кодов ошибок в <span class="mono">/wiki</span>.</p>
+
+          <!-- Встроенный поиск + кнопка Ctrl+K -->
+          <div class="hero-search-wrap">
+            <div class="hero-search-box">
+              <svg class="hero-search-box__icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 3.5 3.5"/></svg>
+              <label for="inline-search-input" class="sr-only">Поиск по документации и Wiki Scenor</label>
+              <input type="search" id="inline-search-input" class="hero-search-box__input" placeholder="Введите вопрос или код ошибки (NODE_LIMIT, триал, счёт, SEO, 24ч)…" autocomplete="off">
+              <button type="button" class="hero-search-box__clear" id="btn-inline-clear" aria-label="Очистить поиск" hidden>✕</button>
+              <button type="button" class="hero-search-box__kbd" id="btn-hero-open-modal" aria-label="Открыть окно поиска Ctrl+K">
+                <kbd class="kbd-hint">Ctrl+K</kbd>
+              </button>
+            </div>
+
+            <!-- Встроенная живая выдача (3 группы) -->
+            <div class="inline-search-results" id="inline-search-results" aria-live="polite" hidden></div>
+
+            <!-- Чипы популярных запросов -->
+            <div class="popular-chips" aria-label="Популярные запросы">
+              <span class="popular-chips__label">Часто ищут:</span>
+              <div class="popular-chips__list" id="home-popular-chips"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container home-body">
+        <!-- Пустое состояние (когда в демо-панели включено state=empty на главной) -->
+        <div class="state-card state-card--empty" id="home-empty-state" hidden>
+          <h2 class="state-card__title">По заданным условиям статьи не найдены</h2>
+          <p class="state-card__desc">Попробуйте другой запрос, выберите популярный код ошибки или сбросьте фильтр.</p>
+          <div class="state-card__actions">
+            <button type="button" class="btn btn--primary" id="btn-home-reset-empty">Сбросить фильтр</button>
+            <button type="button" class="btn btn--secondary" id="btn-home-empty-search">Открыть поиск Ctrl+K</button>
+          </div>
+        </div>
+
+        <!-- Две входные карточки -->
+        <div class="entry-grid" id="home-entry-grid">
+          <article class="entry-card">
+            <div class="entry-card__head">
+              <span class="entry-card__eyebrow mono">/docs</span>
+              <h2 class="entry-card__title">Документация</h2>
+              <p class="entry-card__desc">Пошаговые официальные инструкции (Single Source of Truth) с постоянными якорями для каждой процедуры.</p>
+            </div>
+            <ol class="entry-card__list" id="home-docs-list"></ol>
+            <div class="entry-card__foot">
+              <button type="button" class="btn btn--primary" data-help-nav="docs">Открыть документацию →</button>
+            </div>
+          </article>
+
+          <article class="entry-card">
+            <div class="entry-card__head">
+              <span class="entry-card__eyebrow mono">/wiki</span>
+              <h2 class="entry-card__title">Wiki и ошибки</h2>
+              <p class="entry-card__desc">Диагностика кодов ошибок Desktop и веб-панели, рецепты и FAQ: Симптом → Причина → Проверка → Решение → Тикет.</p>
+            </div>
+            <div class="entry-card__wiki-blocks">
+              <div class="wiki-preview-block">
+                <h3 class="wiki-preview-block__title">Коды ошибок лицензии и триала</h3>
+                <div class="code-chip-list" id="home-wiki-error-chips"></div>
+              </div>
+              <div class="wiki-preview-block">
+                <h3 class="wiki-preview-block__title">Рецепты, оплата и частые вопросы</h3>
+                <ul class="wiki-preview-links" id="home-wiki-recipe-links"></ul>
+              </div>
+            </div>
+            <div class="entry-card__foot">
+              <button type="button" class="btn btn--primary" data-help-nav="wiki">Открыть Wiki и ошибки →</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Нижний блок поддержки -->
+        <section class="support-callout" aria-labelledby="support-callout-title">
+          <div class="support-callout__body">
+            <h2 class="support-callout__title" id="support-callout-title">Нужна помощь оператора?</h2>
+            <p class="support-callout__text">Создайте тикет в кабинете (<span class="mono">/app/support</span>) или через кнопку <strong>«Поддержка»</strong> в официальном Telegram-боте Scenor.</p>
+            <p class="support-callout__security">
+              <strong>Важно:</strong> никогда не присылайте лицензионный ключ <span class="mono">PGF-…</span> — указывайте только Public ID (<span class="mono">LIC-…</span>, <span class="mono">INV-…</span>).
+            </p>
+          </div>
+          <div class="support-callout__actions">
+            <a href="../licenses/index.html" class="btn btn--secondary">Мои лицензии</a>
+            <a href="../devices/index.html" class="btn btn--secondary">Устройства</a>
+            <a href="../billing/index.html" class="btn btn--secondary">Баланс и счета</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Вид 2: Документация (/docs и /docs/[slug]) -->
+    <section id="view-docs" class="help-view container section-layout" hidden>
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <button type="button" class="breadcrumbs__link" data-help-nav="home">Центр помощи</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" class="breadcrumbs__link" data-help-nav="docs">Документация</button>
+        <span aria-hidden="true">/</span>
+        <span class="breadcrumbs__current" id="docs-breadcrumb-current"></span>
+      </nav>
+
+      <div class="docs-grid">
+        <!-- Левое меню 6 разделов -->
+        <aside class="docs-sidebar" aria-label="Разделы документации">
+          <div class="docs-sidebar__card">
+            <div class="docs-sidebar__title">Разделы документации (6)</div>
+            <ol class="docs-nav-list" id="docs-nav-list"></ol>
+            <div class="docs-sidebar__divider" role="separator"></div>
+            <div class="docs-sidebar__sub">Быстрые переходы в кабинет</div>
+            <ul class="cabinet-quick-links">
+              <li><a href="../licenses/index.html">Мои лицензии (/app/licenses)</a></li>
+              <li><a href="../devices/index.html">Устройства лицензии</a></li>
+              <li><a href="../billing/index.html">Баланс и ручные счета</a></li>
+              <li><a href="../checkout/index.html">Оформление и докупка</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Основной текст статьи -->
+        <article class="docs-article" id="docs-article-container">
+          <div class="docs-article__empty" id="docs-empty-state" hidden>
+            <div class="state-card state-card--empty">
+              <h2 class="state-card__title">Разделы по фильтру не найдены</h2>
+              <p class="state-card__desc">Сбросьте состояние пустого результата, чтобы вернуться к полной документации.</p>
+              <div class="state-card__actions">
+                <button type="button" class="btn btn--primary" id="btn-docs-reset-empty">Показать все разделы</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="docs-article-content">
+            <header class="article-header">
+              <div class="article-header__meta">
+                <span class="article-route mono" id="docs-article-route"></span>
+                <span class="article-pill">Single Source of Truth</span>
+                <span class="article-readtime" id="docs-article-readtime"></span>
+              </div>
+              <h1 class="article-title" id="docs-article-title"></h1>
+              <p class="article-lead" id="docs-article-summary"></p>
+            </header>
+
+            <!-- Оглавление «На этой странице» -->
+            <nav class="on-this-page" aria-label="На этой странице">
+              <div class="on-this-page__title">На этой странице (постоянные якоря)</div>
+              <ul class="on-this-page__list" id="docs-anchor-toc"></ul>
+            </nav>
+
+            <!-- Секции статьи с кнопкой копирования якоря -->
+            <div class="article-sections" id="docs-sections-list"></div>
+
+            <!-- Блок «Если не получилось» -> ссылки в /wiki -->
+            <section class="related-wiki" aria-labelledby="related-wiki-title">
+              <h2 class="related-wiki__title" id="related-wiki-title">Если не получилось — диагностика в Wiki</h2>
+              <div class="related-wiki__list" id="docs-related-wiki"></div>
+            </section>
+
+            <!-- Навигация Назад / Далее -->
+            <nav class="article-pager" aria-label="Навигация по разделам">
+              <button type="button" class="pager-btn pager-btn--prev" id="btn-docs-prev" hidden>
+                <span class="pager-btn__dir">← Назад</span>
+                <span class="pager-btn__label" id="docs-prev-label"></span>
+              </button>
+              <button type="button" class="pager-btn pager-btn--next" id="btn-docs-next" hidden>
+                <span class="pager-btn__dir">Далее →</span>
+                <span class="pager-btn__label" id="docs-next-label"></span>
+              </button>
+            </nav>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Вид 3: Wiki и ошибки (/wiki и /wiki/[slug]) -->
+    <section id="view-wiki" class="help-view container section-layout" hidden>
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <button type="button" class="breadcrumbs__link" data-help-nav="home">Центр помощи</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" class="breadcrumbs__link" id="wiki-breadcrumb-root" data-help-nav="wiki">Wiki и ошибки</button>
+        <span id="wiki-breadcrumb-sep" aria-hidden="true" hidden>/</span>
+        <span class="breadcrumbs__current" id="wiki-breadcrumb-current" hidden></span>
+      </nav>
+
+      <!-- Каталог Wiki -->
+      <div id="wiki-catalog-view">
+        <header class="wiki-header">
+          <div>
+            <span class="entry-card__eyebrow mono">/wiki</span>
+            <h1 class="wiki-title">Wiki, коды ошибок и рецепты</h1>
+            <p class="wiki-lead">Все 11 обязательных кодов ошибок Scenor Desktop и панели + рецепты по оплате, отвязкам и сохранности данных. Каждая статья ссылается на первоисточник в <span class="mono">/docs</span> без дублирования инструкций.</p>
+          </div>
+          <div class="wiki-header__search">
+            <label for="wiki-filter-input" class="sr-only">Фильтр статей Wiki</label>
+            <input type="search" id="wiki-filter-input" class="text-input" placeholder="Фильтр по коду или симптому (NODE_LIMIT, 429, счёт…)">
+          </div>
+        </header>
+
+        <!-- Фильтр категорий -->
+        <div class="filter-tabs" role="tablist" aria-label="Категории Wiki" id="wiki-category-tabs">
+          <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-wiki-cat="all">Все</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-wiki-cat="errors">Коды ошибок</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-wiki-cat="recipes">Рецепты</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-wiki-cat="billing">Оплата и счета</button>
+        </div>
+
+        <!-- Пустое состояние каталога Wiki -->
+        <div class="state-card state-card--empty" id="wiki-empty-state" hidden>
+          <h2 class="state-card__title">В Wiki не найдено подходящих статей</h2>
+          <p class="state-card__desc" id="wiki-empty-desc">Попробуйте изменить текст фильтра или сбросить выбранную категорию.</p>
+          <div class="state-card__actions">
+            <button type="button" class="btn btn--primary" id="btn-wiki-reset-filter">Сбросить фильтр</button>
+            <button type="button" class="btn btn--secondary" id="btn-wiki-open-search">Искать везде (Ctrl+K)</button>
+          </div>
+        </div>
+
+        <!-- Сетка карточек Wiki -->
+        <div class="wiki-grid" id="wiki-cards-grid"></div>
+      </div>
+
+      <!-- Детальная карточка статьи Wiki -->
+      <article id="wiki-detail-view" class="wiki-detail" hidden>
+        <div class="wiki-detail__top">
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-wiki-back">← Ко всем статьям Wiki</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-wiki-copy-link">Скопировать ссылку</button>
+        </div>
+
+        <header class="wiki-detail__header">
+          <div class="wiki-detail__badges">
+            <span class="code-badge mono" id="wiki-detail-code"></span>
+            <span class="status-badge" id="wiki-detail-cat-badge"></span>
+            <span class="article-route mono" id="wiki-detail-route"></span>
+          </div>
+          <h1 class="article-title" id="wiki-detail-title"></h1>
+        </header>
+
+        <div class="wiki-template-grid">
+          <section class="wiki-step-card">
+            <div class="wiki-step-card__num">1</div>
+            <div class="wiki-step-card__body">
+              <h2 class="wiki-step-card__title">Код и симптом</h2>
+              <p class="wiki-step-card__text" id="wiki-detail-symptom"></p>
+            </div>
+          </section>
+
+          <section class="wiki-step-card">
+            <div class="wiki-step-card__num">2</div>
+            <div class="wiki-step-card__body">
+              <h2 class="wiki-step-card__title">Причина</h2>
+              <p class="wiki-step-card__text" id="wiki-detail-cause"></p>
+            </div>
+          </section>
+
+          <section class="wiki-step-card">
+            <div class="wiki-step-card__num">3</div>
+            <div class="wiki-step-card__body">
+              <h2 class="wiki-step-card__title">Проверка</h2>
+              <ul class="wiki-check-list" id="wiki-detail-checks"></ul>
+            </div>
+          </section>
+
+          <section class="wiki-step-card wiki-step-card--solution">
+            <div class="wiki-step-card__num">4</div>
+            <div class="wiki-step-card__body">
+              <h2 class="wiki-step-card__title">Решение (Single Source of Truth)</h2>
+              <p class="wiki-step-card__text" id="wiki-detail-solution"></p>
+              <div class="wiki-solution-actions" id="wiki-detail-actions"></div>
+            </div>
+          </section>
+
+          <section class="wiki-step-card wiki-step-card--ticket">
+            <div class="wiki-step-card__num">5</div>
+            <div class="wiki-step-card__body">
+              <h2 class="wiki-step-card__title">Что приложить в тикет поддержки</h2>
+              <p class="wiki-step-card__text" id="wiki-detail-ticket"></p>
+              <div class="security-note">
+                <strong>Запрещено отправлять ключ:</strong> никогда не прикладывайте лицензионный ключ <span class="mono">PGF-…</span> — оператору нужен только Public ID (<span class="mono">LIC-…</span> / <span class="mono">INV-…</span>).
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Тёмный футер Scenor (#0D1321, #94A3B8 без opacity, --focus-dark: #38BDF8) -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="./assets/svg/direction-a-lockup-dark-outlined.svg" alt="Scenor" width="116" height="30">
+        <p class="site-footer__note">Публичный центр помощи Scenor (<span class="mono">/docs</span> и <span class="mono">/wiki</span>) открыт всегда без авторизации — даже при закрытой витрине и техобслуживании (§11).</p>
+      </div>
+      <div class="site-footer__links">
+        <div class="site-footer__col">
+          <div class="site-footer__col-title">Справка</div>
+          <button type="button" class="footer-link" data-help-nav="home">Главная справки</button>
+          <button type="button" class="footer-link" data-help-nav="docs">Документация (/docs)</button>
+          <button type="button" class="footer-link" data-help-nav="wiki">Wiki и ошибки (/wiki)</button>
+        </div>
+        <div class="site-footer__col">
+          <div class="site-footer__col-title">Прототип кабинета</div>
+          <a href="../licenses/index.html" class="footer-link">Мои лицензии</a>
+          <a href="../devices/index.html" class="footer-link">Устройства лицензии</a>
+          <a href="../billing/index.html" class="footer-link">Баланс и счета</a>
+          <a href="../checkout/index.html" class="footer-link">Оформление</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальный поиск Ctrl+K / ⌘K -->
+  <div class="modal-backdrop" id="search-modal-backdrop" hidden>
+    <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <div class="search-modal__head">
+        <h2 id="search-modal-title" class="sr-only">Единый поиск по документации и Wiki Scenor</h2>
+        <div class="search-modal__input-wrap">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 3.5 3.5"/></svg>
+          <label for="modal-search-input" class="sr-only">Введите запрос или код ошибки</label>
+          <input type="search" id="modal-search-input" class="search-modal__input" placeholder="Поиск по /docs и /wiki (NODE_LIMIT, активация, 24ч, счёт…)" autocomplete="off">
+          <button type="button" class="search-modal__clear" id="btn-modal-clear" aria-label="Очистить запрос" hidden>✕</button>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-close-search-modal" aria-label="Закрыть поиск">Esc</button>
+      </div>
+
+      <div class="search-modal__chips">
+        <span class="search-modal__chips-label">Популярные:</span>
+        <div class="popular-chips__list" id="modal-popular-chips"></div>
+      </div>
+
+      <div class="search-modal__body" id="modal-search-results" role="listbox" aria-label="Результаты поиска"></div>
+
+      <div class="search-modal__foot">
+        <span class="search-modal__hint"><kbd class="kbd-hint">↑</kbd> <kbd class="kbd-hint">↓</kbd> выбор · <kbd class="kbd-hint">Enter</kbd> открыть · <kbd class="kbd-hint">Esc</kbd> закрыть</span>
+        <span class="search-modal__hint">Подсветка без innerHTML · открыто всегда</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback-модалка копирования ссылки, если Clipboard API недоступен -->
+  <div class="modal-backdrop" id="copy-fallback-backdrop" hidden>
+    <div class="fallback-modal" role="dialog" aria-modal="true" aria-labelledby="copy-fallback-title">
+      <div class="fallback-modal__head">
+        <h2 class="fallback-modal__title" id="copy-fallback-title">Скопируйте ссылку вручную</h2>
+        <button type="button" class="modal-close-btn" id="btn-close-copy-fallback" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="fallback-modal__desc">Буфер обмена браузера недоступен. Выделите адрес ниже и нажмите <kbd class="kbd-hint">Ctrl+C</kbd>:</p>
+      <input type="text" id="copy-fallback-input" class="text-input mono" readonly>
+      <div class="fallback-modal__foot">
+        <button type="button" class="btn btn--primary btn--sm" id="btn-ok-copy-fallback">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост уведомлений -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

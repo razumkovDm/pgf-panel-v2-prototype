@@ -886,6 +886,12 @@
           openListView(true);
         } else if (route === "/app/billing") {
           window.location.href = "../billing/index.html";
+        } else if (route === "/docs") {
+          window.location.href = "../help/index.html?section=docs";
+        } else if (route === "/wiki") {
+          window.location.href = "../help/index.html?section=wiki";
+        } else if (route && (route.indexOf("/docs/") === 0 || route.indexOf("/wiki/") === 0)) {
+          window.location.href = "../help/index.html?route=" + encodeURIComponent(route);
         } else {
           showRouteInfo(route);
         }
@@ -1182,7 +1188,7 @@
         btn.appendChild(createEl("span", "help-result-item__route mono", art.route));
         btn.addEventListener("click", function () {
           closeModal(els.modalHelpSearch);
-          showRouteInfo(art.route, art.title, "Публичная статья справки Scenor (доступна без авторизации).");
+          window.location.href = "../help/index.html?route=" + encodeURIComponent(art.route);
         });
         els.helpResultsList.appendChild(btn);
       });

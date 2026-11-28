@@ -1176,10 +1176,30 @@
       }
     });
 
+    qs("#help-search-input").addEventListener("input", function (e) {
+      var q = String(e.target.value || "").trim().toLowerCase();
+      qsa("#help-results-list li").forEach(function (li) {
+        var text = (li.textContent || "").toLowerCase();
+        li.hidden = Boolean(q) && text.indexOf(q) === -1;
+      });
+    });
+
     // Non-implemented sidebar routes
     qsa("[data-nav-route]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var r = btn.getAttribute("data-nav-route");
+        if (r === "/docs") {
+          window.location.href = "../help/index.html?section=docs";
+          return;
+        }
+        if (r === "/wiki") {
+          window.location.href = "../help/index.html?section=wiki";
+          return;
+        }
+        if (r && (r.indexOf("/docs/") === 0 || r.indexOf("/wiki/") === 0)) {
+          window.location.href = "../help/index.html?route=" + encodeURIComponent(r);
+          return;
+        }
         showToast("Раздел " + r + " — вне макета #623.");
       });
     });

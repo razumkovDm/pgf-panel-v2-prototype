@@ -139,20 +139,20 @@
 
         <ul class="nav-list">
           <li>
-            <button type="button" class="nav-item" data-nav-route="/docs">
+            <a class="nav-item" href="../help/index.html?section=docs" id="nav-docs-link">
               <span class="nav-item__icon" aria-hidden="true">
                 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3h9A1.5 1.5 0 0 1 16 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-11z"/><path d="M7.5 7h5M7.5 10h5M7.5 13h3"/></svg>
               </span>
               <span>Документация</span>
-            </button>
+            </a>
           </li>
           <li>
-            <button type="button" class="nav-item" data-nav-route="/wiki">
+            <a class="nav-item" href="../help/index.html?section=wiki" id="nav-wiki-link">
               <span class="nav-item__icon" aria-hidden="true">
                 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 9.5v4"/><circle cx="10" cy="6.8" r="0.6" fill="currentColor"/></svg>
               </span>
               <span>Wiki и ошибки</span>
-            </button>
+            </a>
           </li>
         </ul>
       </nav>
@@ -310,7 +310,7 @@
             <p class="state-card__desc">Сервер не ответил вовремя или соединение было прервано. Ваши лицензии и активные устройства не затронуты — попробуйте повторить запрос.</p>
             <div class="state-card__actions">
               <button type="button" class="btn btn--primary" id="btn-retry-load">Повторить</button>
-              <button type="button" class="btn btn--secondary" data-nav-route="/wiki">Wiki и ошибки</button>
+              <a href="../help/index.html?section=wiki" class="btn btn--secondary">Wiki и ошибки</a>
             </div>
           </div>
 
@@ -514,10 +514,10 @@
                 <span class="action-tile__desc">Актуальный установщик Windows x64 и контрольная сумма SHA-256 (/app/downloads)</span>
               </button>
 
-              <button type="button" class="action-tile" data-nav-route="/docs/activation">
+              <a href="../help/index.html?section=docs&slug=activation" class="action-tile">
                 <span class="action-tile__title">Как активировать →</span>
                 <span class="action-tile__desc">Пошаговое руководство по вводу ключа в Scenor Desktop (/docs/activation)</span>
-              </button>
+              </a>
 
               <button type="button" class="action-tile" data-nav-route="/app/support" id="action-support">
                 <span class="action-tile__title">Написать в поддержку →</span>

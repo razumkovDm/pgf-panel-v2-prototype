@@ -1580,6 +1580,18 @@
      Модалки справки (Ctrl+K) и предпросмотра маршрутов
      ========================================================================= */
   function openRoutePreview(routePath) {
+    if (routePath === "/docs") {
+      window.location.href = "../help/index.html?section=docs";
+      return;
+    }
+    if (routePath === "/wiki") {
+      window.location.href = "../help/index.html?section=wiki";
+      return;
+    }
+    if (routePath && (routePath.indexOf("/docs/") === 0 || routePath.indexOf("/wiki/") === 0)) {
+      window.location.href = "../help/index.html?route=" + encodeURIComponent(routePath);
+      return;
+    }
     const info = ROUTE_PREVIEWS[routePath] || {
       title: "Маршрут Panel V2",
       desc: "Смежный экран клиентского кабинета Scenor."
