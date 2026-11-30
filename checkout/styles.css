@@ -141,6 +141,17 @@ a {
   text-decoration: none;
 }
 
+.link-inline {
+  color: var(--brand-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-inline:hover {
+  color: var(--brand-primary-hover);
+}
+
 button,
 input,
 select {

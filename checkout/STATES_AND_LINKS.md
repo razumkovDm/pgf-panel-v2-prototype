@@ -58,3 +58,13 @@
 | Без снижения лимита (`new_limit >= active_devices`) | Блок выбора устройств и строка «Оставляемые устройства» скрыты (`is-hidden`). |
 | Неизвестный / XSS `?renew=` или `?upgrade=` | Безопасный алерт через `textContent` (проверка через `hasOwnProperty`), первичная покупка `#609` работает штатно. |
 | Живые ссылки (`#623`) | Сайдбар/хлебные крошки: `../licenses/index.html`, `../billing/index.html`; кнопка из счёта: `../billing/index.html?invoice=INV-2026-000142`; экран `PAID`: `../licenses/index.html`. В карточке `TRIAL` в `licenses/` плитка ведёт на покупку платной лицензии (`../checkout/index.html?cfg=30d-1pc-seo0`), согласованно с `devices/`. |
+
+### K5. Режим активации пробного периода (`?trial=1`, `#658`)
+
+| Состояние / маршрут | Поведение |
+|---|---|
+| `checkout/index.html?trial=1` (`available`) | Открывает режим активации пробного периода (`14 дней`, `1 ПК`, `0 ₽`, без SEO, без платного счёта и автопродления). Выбор оплаты и редактор конфигурации скрыты. Нажатие «Активировать пробный период (0 ₽)» переводит на экран подтверждения `TRIAL` со ссылкой `#goto-licenses-btn` на `../licenses/index.html`. |
+| `checkout/index.html?trial=1&state=paused` (или `paused=1`) | Показывается безопасный алерт `#mode-forbidden-alert` («Активация пробного периода временно приостановлена (paused)»), `#checkout-grid` скрыт, `#primary-checkout-btn` отключена; доступны переходы в `../licenses/index.html`, `../landing/index.html#pricing` и поддержку. |
+| `checkout/index.html?trial=1&state=maintenance` (или `maintenance=1`) | Показывается алерт `#mode-forbidden-alert` о режиме технического обслуживания (`maintenance`, handshake действующих лицензий не прерывается), `#checkout-grid` скрыт, `#primary-checkout-btn` отключена. |
+| `checkout/index.html?trial=1&state=used` (или `trial_used=1` / `used=1`) | Показывается алерт `#mode-forbidden-alert` («Повторная активация пробного периода недоступна»), `#checkout-grid` скрыт, `#primary-checkout-btn` отключена; доступен переход к выбору платного тарифа, в `../licenses/index.html` и `/wiki`. |
+| Некорректный / XSS `?trial=…` | Безопасный алерт `#trial-invalid-alert` строго через `textContent` без внедрения узлов, открывается стандартная форма платного оформления. |

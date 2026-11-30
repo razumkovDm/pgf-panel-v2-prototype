@@ -15,13 +15,13 @@
     <div class="demo-bar__inner">
       <span class="demo-bar__title">Демо-макет #609</span>
 
-      <div class="demo-bar__group" role="group" aria-label="Срез реализации">
+      <div class="demo-bar__group" id="demo-slice-group" role="group" aria-label="Срез реализации">
         <span class="demo-bar__label">Срез:</span>
         <button type="button" class="demo-chip" id="demo-slice-3" data-action="set-slice" data-value="3" aria-pressed="true">Срез 3 · Прямой счёт</button>
         <button type="button" class="demo-chip" id="demo-slice-4" data-action="set-slice" data-value="4" aria-pressed="false">Срез 4 · Баланс и скидки</button>
       </div>
 
-      <div class="demo-bar__group" role="group" aria-label="Конфигурация из #604">
+      <div class="demo-bar__group" id="demo-cfg-group" role="group" aria-label="Конфигурация из #604">
         <span class="demo-bar__label">cfg:</span>
         <button type="button" class="demo-chip" id="demo-cfg-1" data-action="set-cfg" data-value="30d-2pc-seo1" aria-pressed="true">30 дн · 2 ПК · SEO</button>
         <button type="button" class="demo-chip" id="demo-cfg-2" data-action="set-cfg" data-value="90d-1pc-seo0" aria-pressed="false">90 дн · 1 ПК</button>
@@ -34,15 +34,24 @@
         <button type="button" class="demo-chip demo-chip--warn" id="demo-bal-low" data-action="set-balance" data-value="insufficient" aria-pressed="false">Не хватает (2 000 ₽)</button>
       </div>
 
-      <div class="demo-bar__group" role="group" aria-label="Проверка изменения цены тарифа">
+      <div class="demo-bar__group" id="demo-catalog-group" role="group" aria-label="Проверка изменения цены тарифа">
         <span class="demo-bar__label">Каталог:</span>
         <button type="button" class="demo-chip demo-chip--warn" id="demo-price-bump" data-action="toggle-price-bump" aria-pressed="false">Цена тарифа +20%</button>
       </div>
 
-      <div class="demo-bar__group" role="group" aria-label="Режим оформления (#620)">
+      <div class="demo-bar__group" role="group" aria-label="Режим оформления (#620 / #658)">
         <span class="demo-bar__label">Режим:</span>
         <button type="button" class="demo-chip" id="demo-mode-purchase" data-action="set-mode" data-value="purchase" aria-pressed="true">Новая покупка</button>
         <button type="button" class="demo-chip" id="demo-mode-renew" data-action="set-mode" data-value="renew" aria-pressed="false">Продление LIC-A1B2C3D4E5F6 (3→1 ПК)</button>
+        <button type="button" class="demo-chip" id="demo-mode-trial" data-action="set-mode" data-value="trial" aria-pressed="false">Пробный период (?trial=1)</button>
+      </div>
+
+      <div class="demo-bar__group is-hidden" id="demo-trial-state-group" role="group" aria-label="Состояние пробного периода (?trial=1)">
+        <span class="demo-bar__label">Триал:</span>
+        <button type="button" class="demo-chip" id="demo-trial-available" data-action="set-trial-state" data-value="available" aria-pressed="true">Доступен</button>
+        <button type="button" class="demo-chip demo-chip--warn" id="demo-trial-paused" data-action="set-trial-state" data-value="paused" aria-pressed="false">Пауза (paused)</button>
+        <button type="button" class="demo-chip demo-chip--warn" id="demo-trial-maintenance" data-action="set-trial-state" data-value="maintenance" aria-pressed="false">ТО (maintenance)</button>
+        <button type="button" class="demo-chip demo-chip--warn" id="demo-trial-used" data-action="set-trial-state" data-value="used" aria-pressed="false">Уже использован</button>
       </div>
     </div>
   </div>
@@ -142,7 +151,13 @@
           <p id="renew-invalid-text"></p>
         </div>
 
-        <!-- Forbidden ?renew= / ?upgrade= for REVOKED / TRIAL / EXPIRED(upgrade) -->
+        <!-- Invalid / XSS ?trial= Alert (strictly via textContent) -->
+        <div id="trial-invalid-alert" class="alert alert--err is-hidden" role="alert" style="margin-bottom: 18px;">
+          <p class="alert__title">Некорректный параметр пробного периода</p>
+          <p id="trial-invalid-text"></p>
+        </div>
+
+        <!-- Forbidden ?renew= / ?upgrade= / blocked ?trial=1 Alert -->
         <div id="mode-forbidden-alert" class="alert alert--err is-hidden" role="alert" style="margin-bottom: 18px;">
           <p class="alert__title" id="mode-forbidden-title"></p>
           <p id="mode-forbidden-text"></p>
@@ -152,6 +167,44 @@
         <div class="checkout-grid" id="checkout-grid">
           <!-- Left Column: Payment Options & Conditions -->
           <div class="checkout-col">
+            <!-- Trial Conditions Card (#658, §3.2 #590) -->
+            <div id="trial-conditions-card" class="card is-hidden">
+              <div class="card__head">
+                <h2 class="card__title">Условия пробного периода</h2>
+                <span class="badge badge--ok">0 ₽ · без платного счёта</span>
+              </div>
+              <div class="card__body">
+                <div class="kv-list">
+                  <div class="kv-row">
+                    <span class="kv-row__label">Срок действия</span>
+                    <span class="kv-row__value">14 дней от первой активации</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-row__label">Устройства</span>
+                    <span class="kv-row__value">1 ПК (смена ПК на триале недоступна)</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-row__label">Модуль SEO-аудита</span>
+                    <span class="kv-row__value">Не включён (доступен в платном тарифе)</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-row__label">Подтверждение email</span>
+                    <span class="kv-row__value" style="color: var(--status-ok-text);">Подтверждено · client@example.com (демо)</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-row__label">Выставление счёта и автопродление</span>
+                    <span class="kv-row__value">Не требуется · не подключается</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trial Local DB & Anti-abuse Rules (§3.2 #590) -->
+            <div id="trial-rules-alert" class="alert alert--info is-hidden">
+              <p class="alert__title">Правила пробного доступа (§3.2 ТЗ #590)</p>
+              <p>Пробный период выдаётся <strong>один раз на аккаунт и устройство (HWID)</strong>. При запуске на ПК проверяется возраст локальных проектов и профилей (не старше порога 15 дней на момент начала триала). После активации ключ появится в разделе «Мои лицензии».</p>
+            </div>
+
             <!-- Renew / Upgrade Target License Card (#620) -->
             <div id="renew-license-card" class="card is-hidden">
               <div class="card__head">
@@ -226,7 +279,7 @@
             </div>
 
             <!-- Payment Method Selection Card -->
-            <div class="card">
+            <div class="card" id="payment-method-card">
               <div class="card__head">
                 <h2 class="card__title">Способ оплаты</h2>
                 <span class="badge badge--neutral" id="payment-currency-badge">Валюта: RUB (₽)</span>
@@ -313,7 +366,7 @@
           <div class="checkout-col checkout-col--summary">
             <div class="card">
               <div class="card__head">
-                <h2 class="card__title">Состав заказа</h2>
+                <h2 class="card__title" id="summary-card-title">Состав заказа</h2>
                 <button type="button" id="edit-config-toggle-btn" class="btn btn--ghost btn--sm" aria-expanded="false" aria-controls="inline-config-editor">Изменить конфигурацию</button>
               </div>
               <div class="card__body">
@@ -381,6 +434,10 @@
 
                 <p class="form-hint" id="edit-config-route-hint" style="margin: 10px 0 0; text-align: center;">
                   Калькулятор с выбранным cfg: <code class="mono" id="edit-config-route-code">/?cfg=30d-2pc-seo1#pricing</code>
+                </p>
+
+                <p class="form-hint is-hidden" id="trial-paid-hint" style="margin: 10px 0 0; text-align: center;">
+                  Нужно больше 1 ПК или SEO? <a class="link-inline" id="trial-switch-paid-link" href="?cfg=30d-2pc-seo1">Перейти к платному тарифу</a>
                 </p>
               </div>
             </div>
@@ -649,8 +706,8 @@
       <section id="view-paid" class="is-hidden" aria-label="Подтверждение оплаты и переход в Мои лицензии">
         <div class="card">
           <div class="card__head">
-            <h2 class="card__title">Оплата подтверждена — лицензия активирована</h2>
-            <span class="badge badge--ok">Оплачено (PAID)</span>
+            <h2 class="card__title" id="paid-card-title">Оплата подтверждена — лицензия активирована</h2>
+            <span class="badge badge--ok" id="paid-status-badge">Оплачено (PAID)</span>
           </div>
           <div class="card__body">
             <div class="alert alert--ok" role="status" style="margin-bottom: 16px;">
@@ -661,7 +718,7 @@
             <div class="license-issued-box">
               <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center;">
                 <div>
-                  <strong>Лицензия <span class="mono">LIC-2026-0142</span></strong>
+                  <strong>Лицензия <span class="mono" id="paid-license-id">LIC-2026-0142</span></strong>
                   <span class="form-hint" id="paid-config-summary" style="margin-left: 8px;">30 дней · 2 ПК · SEO вкл.</span>
                 </div>
                 <span class="badge badge--ok is-hidden" id="paid-autorenew-badge">Автопродление включено</span>
@@ -677,9 +734,9 @@
             <div class="kv-list" id="paid-summary-rows" style="margin-bottom: 18px;"></div>
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-              <button type="button" class="btn btn--primary btn--lg" id="goto-licenses-btn">
+              <a class="btn btn--primary btn--lg" id="goto-licenses-btn" href="../licenses/index.html">
                 Перейти в «Мои лицензии» (/app/licenses)
-              </button>
+              </a>
               <button type="button" class="btn btn--secondary btn--lg" id="restart-demo-btn">
                 Оформить ещё одну подписку (демо)
               </button>

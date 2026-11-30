@@ -108,12 +108,23 @@
     }
   };
 
+  var TRIAL_CONFIG = {
+    days: 14,
+    periodLabel: '14 дней',
+    devices: 1,
+    price: 0,
+    licenseId: 'LIC-T9R4M2K8V1P5',
+    demoKey: 'SCNR-TRIAL-14D1-DEMO-2026'
+  };
+
   var state = {
     view: 'checkout', // checkout | invoice | paid
-    mode: 'purchase', // purchase | renew | upgrade
+    mode: 'purchase', // purchase | renew | upgrade | trial
     targetLicense: null,
     selectedKeepDeviceIds: ['dev-1'],
     renewInvalidId: '',
+    trialAvailability: 'available', // available | paused | maintenance | used
+    trialInvalidValue: '',
     modeForbidden: null,
     slice: 3,         // 3 | 4
     cfgRaw: '30d-2pc-seo1',
@@ -382,6 +393,11 @@
   }
 
   function renderDemoBar() {
+    var isTrial = state.mode === 'trial';
+    qs('#demo-slice-group').classList.toggle('is-hidden', isTrial);
+    qs('#demo-cfg-group').classList.toggle('is-hidden', isTrial);
+    qs('#demo-catalog-group').classList.toggle('is-hidden', isTrial);
+
     qs('#demo-slice-3').setAttribute('aria-pressed', state.slice === 3 ? 'true' : 'false');
     qs('#demo-slice-4').setAttribute('aria-pressed', state.slice === 4 ? 'true' : 'false');
 
@@ -391,7 +407,7 @@
     qs('#demo-cfg-bad').setAttribute('aria-pressed', isUnavailable ? 'true' : 'false');
 
     var balGroup = qs('#demo-balance-group');
-    balGroup.classList.toggle('is-hidden', state.slice !== 4);
+    balGroup.classList.toggle('is-hidden', isTrial || state.slice !== 4);
     qs('#demo-bal-ok').setAttribute('aria-pressed', state.balancePreset === 'sufficient' ? 'true' : 'false');
     qs('#demo-bal-low').setAttribute('aria-pressed', state.balancePreset === 'insufficient' ? 'true' : 'false');
 
@@ -401,9 +417,22 @@
 
     var modePurchBtn = qs('#demo-mode-purchase');
     var modeRenewBtn = qs('#demo-mode-renew');
+    var modeTrialBtn = qs('#demo-mode-trial');
     if (modePurchBtn && modeRenewBtn) {
       modePurchBtn.setAttribute('aria-pressed', state.mode === 'purchase' ? 'true' : 'false');
       modeRenewBtn.setAttribute('aria-pressed', state.mode === 'renew' ? 'true' : 'false');
+    }
+    if (modeTrialBtn) {
+      modeTrialBtn.setAttribute('aria-pressed', isTrial ? 'true' : 'false');
+    }
+
+    var trialGroup = qs('#demo-trial-state-group');
+    if (trialGroup) {
+      trialGroup.classList.toggle('is-hidden', !isTrial);
+      qs('#demo-trial-available').setAttribute('aria-pressed', state.trialAvailability === 'available' ? 'true' : 'false');
+      qs('#demo-trial-paused').setAttribute('aria-pressed', state.trialAvailability === 'paused' ? 'true' : 'false');
+      qs('#demo-trial-maintenance').setAttribute('aria-pressed', state.trialAvailability === 'maintenance' ? 'true' : 'false');
+      qs('#demo-trial-used').setAttribute('aria-pressed', state.trialAvailability === 'used' ? 'true' : 'false');
     }
   }
 
@@ -414,9 +443,13 @@
     var subtitle = qs('#page-subtitle');
     var sliceBadge = qs('#slice-badge');
 
-    sliceBadge.textContent = state.slice === 3
-      ? 'Срез 3 · Прямой ручной счёт'
-      : 'Срез 4 · Баланс, скидки и автопродление';
+    if (state.mode === 'trial') {
+      sliceBadge.textContent = 'Пробный период · 14 дней · 0 ₽';
+    } else {
+      sliceBadge.textContent = state.slice === 3
+        ? 'Срез 3 · Прямой ручной счёт'
+        : 'Срез 4 · Баланс, скидки и автопродление';
+    }
 
     var navCheckout = qs('#nav-checkout');
     var navLicenses = qs('#nav-licenses');
@@ -425,10 +458,22 @@
 
     if (state.view === 'checkout') {
       if (state.modeForbidden) {
-        routePill.textContent = '/app/billing/checkout?' + state.modeForbidden.mode + '=' + state.modeForbidden.license.publicId;
-        bc.textContent = state.modeForbidden.mode === 'upgrade' ? 'Докупка недоступна' : 'Продление недоступно';
-        title.textContent = state.modeForbidden.title;
-        subtitle.textContent = 'Выставление счёта для ' + state.modeForbidden.license.publicId + ' (' + state.modeForbidden.license.status + ') заблокировано.';
+        if (state.modeForbidden.mode === 'trial') {
+          routePill.textContent = '/app/billing/checkout?trial=1';
+          bc.textContent = 'Пробный период недоступен';
+          title.textContent = state.modeForbidden.pageTitle || state.modeForbidden.title;
+          subtitle.textContent = state.modeForbidden.pageSubtitle;
+        } else {
+          routePill.textContent = '/app/billing/checkout?' + state.modeForbidden.mode + '=' + state.modeForbidden.license.publicId;
+          bc.textContent = state.modeForbidden.mode === 'upgrade' ? 'Докупка недоступна' : 'Продление недоступно';
+          title.textContent = state.modeForbidden.title;
+          subtitle.textContent = 'Выставление счёта для ' + state.modeForbidden.license.publicId + ' (' + state.modeForbidden.license.status + ') заблокировано.';
+        }
+      } else if (state.mode === 'trial') {
+        routePill.textContent = '/app/billing/checkout?trial=1';
+        bc.textContent = 'Пробный период (14 дней)';
+        title.textContent = 'Активация пробного периода';
+        subtitle.textContent = '14 дней работы в Scenor на 1 ПК бесплатно (0 ₽) — без выставления платного счёта и привязки карты.';
       } else if (state.mode === 'renew' && state.targetLicense) {
         routePill.textContent = '/app/billing/checkout?renew=' + state.targetLicense.publicId + '&cfg=' + state.cfgRaw;
         bc.textContent = 'Продление ' + state.targetLicense.publicId;
@@ -457,9 +502,56 @@
     } else if (state.view === 'paid') {
       routePill.textContent = '/app/licenses';
       bc.textContent = 'Мои лицензии';
-      title.textContent = 'Оплата подтверждена';
-      subtitle.textContent = 'Новая лицензия активирована и доступна в разделе «Мои лицензии».';
+      if (state.paidResult && state.paidResult.mode === 'trial') {
+        title.textContent = 'Пробный период активирован';
+        subtitle.textContent = 'Пробная лицензия на 14 дней (1 ПК, 0 ₽) добавлена в раздел «Мои лицензии».';
+      } else {
+        title.textContent = 'Оплата подтверждена';
+        subtitle.textContent = 'Новая лицензия активирована и доступна в разделе «Мои лицензии».';
+      }
     }
+  }
+
+  function getTrialRestriction(availability) {
+    if (availability === 'paused') {
+      return {
+        mode: 'trial',
+        reason: 'paused',
+        pageTitle: 'Пробный период временно на паузе',
+        pageSubtitle: 'Оформление новых подписок и активация пробного доступа (14 дней, 0 ₽) временно приостановлены.',
+        title: 'Активация пробного периода временно приостановлена (paused)',
+        message: 'Администратор временно поставил на паузу оформление новых подписок и пробного периода. Действующие лицензии продолжают работать в штатном режиме. Попробуйте позже или вернитесь в кабинет.',
+        showLicenses: true,
+        showLanding: true,
+        showSupport: true
+      };
+    }
+    if (availability === 'maintenance') {
+      return {
+        mode: 'trial',
+        reason: 'maintenance',
+        pageTitle: 'Техническое обслуживание',
+        pageSubtitle: 'Активация пробного периода временно недоступна до завершения технических работ.',
+        title: 'Идёт техническое обслуживание — активация триала недоступна (maintenance)',
+        message: 'Панель находится в режиме технического обслуживания. Выдача новых ключей и активация пробного периода временно закрыты; проверка действующих лицензий (handshake) не прерывается.',
+        showLicenses: true,
+        showDocs: true
+      };
+    }
+    if (availability === 'used') {
+      return {
+        mode: 'trial',
+        reason: 'used',
+        pageTitle: 'Пробный период уже использован',
+        pageSubtitle: 'Бесплатный 14-дневный доступ предоставляется один раз на аккаунт и устройство (HWID).',
+        title: 'Повторная активация пробного периода недоступна',
+        message: 'На этом аккаунте или устройстве (HWID) пробный период (14 дней, 1 ПК, 0 ₽) уже был активирован ранее (§3.2 ТЗ #590). Чтобы продолжить работу в Scenor, оформите платную лицензию.',
+        buyLabel: 'Выбрать платный тариф (от 2 900 ₽)',
+        showLicenses: true,
+        showWiki: true
+      };
+    }
+    return null;
   }
 
   function getModeRestriction(mode, lic) {
@@ -543,6 +635,17 @@
       invalidAlert.classList.add('is-hidden');
     }
 
+    var trialInvalidAlert = qs('#trial-invalid-alert');
+    if (trialInvalidAlert) {
+      if (state.trialInvalidValue) {
+        trialInvalidAlert.classList.remove('is-hidden');
+        qs('#trial-invalid-text').textContent =
+          'Передано некорректное значение параметра trial: «' + state.trialInvalidValue + '». Для активации пробного периода используйте ?trial=1; оформление открыто в стандартном платном режиме.';
+      } else {
+        trialInvalidAlert.classList.add('is-hidden');
+      }
+    }
+
     var forbiddenAlert = qs('#mode-forbidden-alert');
     var checkoutGrid = qs('#checkout-grid');
     if (state.modeForbidden && forbiddenAlert) {
@@ -553,55 +656,118 @@
       var actionsEl = qs('#mode-forbidden-actions');
       actionsEl.textContent = '';
 
-      if (fr.canRenew) {
-        var renewBtn = document.createElement('button');
-        renewBtn.type = 'button';
-        renewBtn.className = 'btn btn--primary btn--sm';
-        renewBtn.id = 'mode-forbidden-renew-btn';
-        renewBtn.textContent = 'Перейти к продлению';
-        renewBtn.addEventListener('click', function () {
-          state.mode = 'renew';
-          state.targetLicense = fr.license;
+      if (fr.mode === 'trial') {
+        if (fr.buyLabel) {
+          var trialBuyBtn = document.createElement('button');
+          trialBuyBtn.type = 'button';
+          trialBuyBtn.className = 'btn btn--primary btn--sm';
+          trialBuyBtn.id = 'mode-forbidden-buy-btn';
+          trialBuyBtn.textContent = fr.buyLabel;
+          trialBuyBtn.addEventListener('click', function () {
+            state.mode = 'purchase';
+            state.targetLicense = null;
+            state.modeForbidden = null;
+            state.trialInvalidValue = '';
+            applyCfgPreset('30d-1pc-seo0');
+            render();
+          });
+          actionsEl.appendChild(trialBuyBtn);
+        }
+
+        if (fr.showLicenses) {
+          var trialLicLink = document.createElement('a');
+          trialLicLink.className = 'btn ' + (fr.buyLabel ? 'btn--secondary' : 'btn--primary') + ' btn--sm';
+          trialLicLink.setAttribute('href', '../licenses/index.html');
+          trialLicLink.textContent = 'Перейти в Мои лицензии';
+          actionsEl.appendChild(trialLicLink);
+        }
+
+        if (fr.showLanding) {
+          var landingLink = document.createElement('a');
+          landingLink.className = 'btn btn--secondary btn--sm';
+          landingLink.setAttribute('href', '../landing/index.html#pricing');
+          landingLink.textContent = 'Вернуться на главную';
+          actionsEl.appendChild(landingLink);
+        }
+
+        if (fr.showDocs) {
+          var docsLink = document.createElement('a');
+          docsLink.className = 'btn btn--secondary btn--sm';
+          docsLink.setAttribute('href', '../help/index.html?section=docs');
+          docsLink.textContent = 'Открыть документацию (/docs)';
+          actionsEl.appendChild(docsLink);
+        }
+
+        if (fr.showWiki) {
+          var wikiLink = document.createElement('a');
+          wikiLink.className = 'btn btn--ghost btn--sm';
+          wikiLink.setAttribute('href', '../help/index.html?section=wiki');
+          wikiLink.textContent = 'Справка по триалу (/wiki)';
+          actionsEl.appendChild(wikiLink);
+        }
+
+        if (fr.showSupport) {
+          var trialSupportBtn = document.createElement('button');
+          trialSupportBtn.type = 'button';
+          trialSupportBtn.className = 'btn btn--ghost btn--sm';
+          trialSupportBtn.id = 'mode-forbidden-support-btn';
+          trialSupportBtn.textContent = 'Написать в поддержку';
+          trialSupportBtn.addEventListener('click', function () {
+            showToast('Маршрут поддержки: /app/support — опишите проблему без отправки ключей.');
+          });
+          actionsEl.appendChild(trialSupportBtn);
+        }
+      } else {
+        if (fr.canRenew) {
+          var renewBtn = document.createElement('button');
+          renewBtn.type = 'button';
+          renewBtn.className = 'btn btn--primary btn--sm';
+          renewBtn.id = 'mode-forbidden-renew-btn';
+          renewBtn.textContent = 'Перейти к продлению';
+          renewBtn.addEventListener('click', function () {
+            state.mode = 'renew';
+            state.targetLicense = fr.license;
+            state.modeForbidden = null;
+            state.renewInvalidId = '';
+            state.selectedKeepDeviceIds = fr.license.activeDevices.length ? [fr.license.activeDevices[0].id] : [];
+            applyCfgPreset(fr.license.currentCfg || '30d-1pc-seo0');
+            render();
+          });
+          actionsEl.appendChild(renewBtn);
+        }
+
+        var buyBtn = document.createElement('button');
+        buyBtn.type = 'button';
+        buyBtn.className = 'btn ' + (fr.canRenew ? 'btn--secondary' : 'btn--primary') + ' btn--sm';
+        buyBtn.id = 'mode-forbidden-buy-btn';
+        buyBtn.textContent = fr.buyLabel || 'Купить новую лицензию';
+        buyBtn.addEventListener('click', function () {
+          state.mode = 'purchase';
+          state.targetLicense = null;
           state.modeForbidden = null;
           state.renewInvalidId = '';
-          state.selectedKeepDeviceIds = fr.license.activeDevices.length ? [fr.license.activeDevices[0].id] : [];
-          applyCfgPreset(fr.license.currentCfg || '30d-1pc-seo0');
+          applyCfgPreset('30d-2pc-seo1');
           render();
         });
-        actionsEl.appendChild(renewBtn);
-      }
+        actionsEl.appendChild(buyBtn);
 
-      var buyBtn = document.createElement('button');
-      buyBtn.type = 'button';
-      buyBtn.className = 'btn ' + (fr.canRenew ? 'btn--secondary' : 'btn--primary') + ' btn--sm';
-      buyBtn.id = 'mode-forbidden-buy-btn';
-      buyBtn.textContent = fr.buyLabel || 'Купить новую лицензию';
-      buyBtn.addEventListener('click', function () {
-        state.mode = 'purchase';
-        state.targetLicense = null;
-        state.modeForbidden = null;
-        state.renewInvalidId = '';
-        applyCfgPreset('30d-2pc-seo1');
-        render();
-      });
-      actionsEl.appendChild(buyBtn);
+        var licLink = document.createElement('a');
+        licLink.className = 'btn btn--secondary btn--sm';
+        licLink.setAttribute('href', '../licenses/index.html');
+        licLink.textContent = 'Вернуться в Мои лицензии';
+        actionsEl.appendChild(licLink);
 
-      var licLink = document.createElement('a');
-      licLink.className = 'btn btn--secondary btn--sm';
-      licLink.setAttribute('href', '../licenses/index.html');
-      licLink.textContent = 'Вернуться в Мои лицензии';
-      actionsEl.appendChild(licLink);
-
-      if (fr.showSupport) {
-        var supportBtn = document.createElement('button');
-        supportBtn.type = 'button';
-        supportBtn.className = 'btn btn--ghost btn--sm';
-        supportBtn.id = 'mode-forbidden-support-btn';
-        supportBtn.textContent = 'Написать в поддержку';
-        supportBtn.addEventListener('click', function () {
-          showToast('Маршрут поддержки: /app/support — укажите только Public ID ' + fr.license.publicId + ', никогда не ключ.');
-        });
-        actionsEl.appendChild(supportBtn);
+        if (fr.showSupport) {
+          var supportBtn = document.createElement('button');
+          supportBtn.type = 'button';
+          supportBtn.className = 'btn btn--ghost btn--sm';
+          supportBtn.id = 'mode-forbidden-support-btn';
+          supportBtn.textContent = 'Написать в поддержку';
+          supportBtn.addEventListener('click', function () {
+            showToast('Маршрут поддержки: /app/support — укажите только Public ID ' + fr.license.publicId + ', никогда не ключ.');
+          });
+          actionsEl.appendChild(supportBtn);
+        }
       }
 
       if (checkoutGrid) checkoutGrid.classList.add('is-hidden');
@@ -715,9 +881,20 @@
   }
 
   function renderCheckoutView() {
+    var isTrial = state.mode === 'trial';
+    if (isTrial) {
+      state.modeForbidden = getTrialRestriction(state.trialAvailability);
+    }
+
     var pr = getCurrentPricing();
-    var isUnavailable = !!state.unavailableReason;
+    var isUnavailable = !isTrial && !!state.unavailableReason;
     renderRenewAndDowngrade(pr);
+
+    // Trial vs paid cards visibility
+    qs('#trial-conditions-card').classList.toggle('is-hidden', !isTrial);
+    qs('#trial-rules-alert').classList.toggle('is-hidden', !isTrial);
+    qs('#payment-method-card').classList.toggle('is-hidden', isTrial);
+    qs('#summary-card-title').textContent = isTrial ? 'Параметры пробного доступа' : 'Состав заказа';
 
     // Alerts
     var unavailAlert = qs('#unavailable-alert');
@@ -727,8 +904,8 @@
       qs('#unavailable-edit-link').setAttribute('href', '../landing/index.html?cfg=' + encodeURIComponent(state.cfgRaw) + '#pricing');
     }
 
-    qs('#checkout-price-bump-alert').classList.toggle('is-hidden', !state.priceBumpActive);
-    if (state.priceBumpActive) {
+    qs('#checkout-price-bump-alert').classList.toggle('is-hidden', isTrial || !state.priceBumpActive);
+    if (!isTrial && state.priceBumpActive) {
       var pBase = DEMO_PLAN_CONFIG.periods[state.periodDays] || DEMO_PLAN_CONFIG.periods[30];
       var baseGross = pBase.basePrice + state.extraDevices * pBase.extraDevicePrice + (state.includeSeo ? pBase.seoPrice : 0);
       qs('#checkout-price-bump-text').textContent =
@@ -737,19 +914,19 @@
         '. После нажатия «Выставить счёт» сумма и состав фиксируются на 24 часа.';
     }
 
-    // Slice 3 vs Slice 4 blocks
-    qs('#slice3-info-box').classList.toggle('is-hidden', state.slice !== 3);
-    qs('#slice4-conditions-card').classList.toggle('is-hidden', state.slice !== 4);
-    qs('#slice4-autorenew-card').classList.toggle('is-hidden', state.slice !== 4);
-    qs('#method-balance-card').classList.toggle('is-hidden', state.slice !== 4);
-    qs('#method-combined-card').classList.toggle('is-hidden', state.slice !== 4);
+    // Slice 3 vs Slice 4 blocks (hidden in trial)
+    qs('#slice3-info-box').classList.toggle('is-hidden', isTrial || state.slice !== 3);
+    qs('#slice4-conditions-card').classList.toggle('is-hidden', isTrial || state.slice !== 4);
+    qs('#slice4-autorenew-card').classList.toggle('is-hidden', isTrial || state.slice !== 4);
+    qs('#method-balance-card').classList.toggle('is-hidden', isTrial || state.slice !== 4);
+    qs('#method-combined-card').classList.toggle('is-hidden', isTrial || state.slice !== 4);
 
-    if (state.slice === 3 && state.paymentMethod !== 'direct') {
+    if (!isTrial && state.slice === 3 && state.paymentMethod !== 'direct') {
       state.paymentMethod = 'direct';
     }
 
     // Balance tiles & promo feedback
-    if (state.slice === 4) {
+    if (!isTrial && state.slice === 4) {
       qs('#bonus-balance-val').textContent = formatRub(pr.bonusAvail);
       qs('#main-balance-val').textContent = formatRub(pr.mainAvail);
       qs('#total-balance-val').textContent = formatRub(pr.totalAvail);
@@ -799,21 +976,28 @@
     });
 
     // Channel selector shown for direct or combined
-    var needsInvoiceChannel = state.paymentMethod === 'direct' || state.paymentMethod === 'combined';
+    var needsInvoiceChannel = !isTrial && (state.paymentMethod === 'direct' || state.paymentMethod === 'combined');
     qs('#channel-selector-wrap').classList.toggle('is-hidden', !needsInvoiceChannel);
     qs('#payment-channel-select').value = state.paymentChannel;
 
     // Order Summary (Right column)
-    var editHref = '../landing/index.html?cfg=' + encodeURIComponent(state.cfgRaw) + '#pricing';
+    var editHref = isTrial
+      ? '../landing/index.html#trial'
+      : '../landing/index.html?cfg=' + encodeURIComponent(state.cfgRaw) + '#pricing';
     qs('#edit-config-link').setAttribute('href', editHref);
     qs('#mobile-pricing-link').setAttribute('href', editHref);
     qs('#nav-pricing').setAttribute('href', editHref);
+
+    var routeHint = qs('#edit-config-route-hint');
+    var trialPaidHint = qs('#trial-paid-hint');
+    routeHint.classList.toggle('is-hidden', isTrial);
+    if (trialPaidHint) trialPaidHint.classList.toggle('is-hidden', !isTrial);
+
     var routeDisplay = '/?cfg=' + state.cfgRaw + '#pricing';
     var routeCode = qs('#edit-config-route-code');
     if (routeCode) {
       routeCode.textContent = routeDisplay;
     } else {
-      var routeHint = qs('#edit-config-route-hint');
       routeHint.textContent = '';
       routeHint.appendChild(document.createTextNode('Калькулятор с выбранным cfg: '));
       var codeEl = document.createElement('code');
@@ -822,12 +1006,14 @@
       routeHint.appendChild(codeEl);
     }
 
-    // Inline Configuration Editor sync
+    // Inline Configuration Editor sync (hidden in trial)
     var toggleBtn = qs('#edit-config-toggle-btn');
     var editorPanel = qs('#inline-config-editor');
+    if (isTrial) state.editorOpen = false;
+    toggleBtn.classList.toggle('is-hidden', isTrial);
     toggleBtn.setAttribute('aria-expanded', state.editorOpen ? 'true' : 'false');
     toggleBtn.textContent = state.editorOpen ? 'Свернуть редактирование' : 'Изменить конфигурацию';
-    editorPanel.classList.toggle('is-hidden', !state.editorOpen);
+    editorPanel.classList.toggle('is-hidden', isTrial || !state.editorOpen);
 
     qsa('[data-edit-period]').forEach(function (btn) {
       var days = parseInt(btn.getAttribute('data-edit-period'), 10);
@@ -850,14 +1036,42 @@
       seoHint.classList.add('is-hidden');
     }
 
-    renderPills(qs('#order-config-pills'), pr.periodLabel, pr.totalDevices, pr.extraDevices, pr.includeSeo, state.seoDisabledByPlan);
-    renderBreakdown(qs('#order-breakdown-rows'), pr, { slice: state.slice, paymentMethod: state.paymentMethod });
-
     var totalLabel = qs('#order-total-label');
     var totalAmount = qs('#order-total-amount');
     var totalStrike = qs('#order-total-strike');
     var ctaBtn = qs('#primary-checkout-btn');
     var precalcNote = qs('#order-precalc-note');
+
+    if (isTrial) {
+      var pillsEl = qs('#order-config-pills');
+      pillsEl.textContent = '';
+      ['Срок: ' + TRIAL_CONFIG.periodLabel, 'Устройства: 1 ПК', 'SEO-аудит: не включён'].forEach(function (txt) {
+        var sp = document.createElement('span');
+        sp.className = 'config-pill';
+        sp.textContent = txt;
+        pillsEl.appendChild(sp);
+      });
+
+      var rowsEl = qs('#order-breakdown-rows');
+      rowsEl.textContent = '';
+      rowsEl.appendChild(makeRow('Пробный тариф Scenor (' + TRIAL_CONFIG.periodLabel + ')', formatRub(0)));
+      rowsEl.appendChild(makeRow('Устройства', '1 ПК (без отвязки)'));
+      rowsEl.appendChild(makeRow('Платный счёт / автопродление', 'Не выставляется', 'kv-row--muted'));
+
+      totalStrike.classList.add('is-hidden');
+      totalLabel.textContent = 'К оплате';
+      totalAmount.textContent = formatRub(0);
+      precalcNote.textContent = 'Платный счёт не выставляется и автопродление не подключается. После активации ключ появится в разделе «Мои лицензии».';
+      ctaBtn.textContent = 'Активировать пробный период (0 ₽)';
+
+      var disableTrialCta = Boolean(state.modeForbidden);
+      ctaBtn.disabled = disableTrialCta;
+      ctaBtn.setAttribute('aria-disabled', disableTrialCta ? 'true' : 'false');
+      return;
+    }
+
+    renderPills(qs('#order-config-pills'), pr.periodLabel, pr.totalDevices, pr.extraDevices, pr.includeSeo, state.seoDisabledByPlan);
+    renderBreakdown(qs('#order-breakdown-rows'), pr, { slice: state.slice, paymentMethod: state.paymentMethod });
 
     var hasDiscount = state.slice === 4 && (pr.personalDiscount > 0 || pr.promoDiscount > 0);
     totalStrike.classList.toggle('is-hidden', !hasDiscount);
@@ -1076,29 +1290,60 @@
     var res = state.paidResult;
     if (!res) return;
 
+    var isTrial = res.mode === 'trial';
+    var cardTitleEl = qs('#paid-card-title');
+    if (cardTitleEl) {
+      cardTitleEl.textContent = isTrial
+        ? 'Пробный период активирован'
+        : 'Оплата подтверждена — лицензия активирована';
+    }
+    var statusBadgeEl = qs('#paid-status-badge');
+    if (statusBadgeEl) {
+      statusBadgeEl.textContent = isTrial ? 'Пробный период (TRIAL)' : 'Оплачено (PAID)';
+      statusBadgeEl.className = 'badge ' + (isTrial ? 'badge--info' : 'badge--ok');
+    }
+    var licIdEl = qs('#paid-license-id');
+    if (licIdEl) {
+      licIdEl.textContent = res.licenseId || 'LIC-2026-0142';
+    }
+    var licKeyEl = qs('#paid-license-key');
+    if (licKeyEl) {
+      licKeyEl.textContent = res.licenseKey || 'SCNR-DEMO-94F2-K81M-2026';
+    }
+
     qs('#paid-headline').textContent = res.headline;
     qs('#paid-subtext').textContent = res.subtext;
-    qs('#paid-config-summary').textContent =
-      res.snapshot.periodLabel + ' · ' + res.snapshot.totalDevices + ' ПК · ' +
-      (res.snapshot.includeSeo ? 'SEO вкл.' : 'без SEO');
+    qs('#paid-config-summary').textContent = isTrial
+      ? (res.snapshot.periodLabel + ' · ' + res.snapshot.totalDevices + ' ПК · без SEO · 0 ₽')
+      : (res.snapshot.periodLabel + ' · ' + res.snapshot.totalDevices + ' ПК · ' +
+        (res.snapshot.includeSeo ? 'SEO вкл.' : 'без SEO'));
 
     var arBadge = qs('#paid-autorenew-badge');
-    arBadge.classList.toggle('is-hidden', res.slice !== 4);
+    arBadge.classList.toggle('is-hidden', isTrial || res.slice !== 4);
 
     var rows = qs('#paid-summary-rows');
     rows.textContent = '';
-    if (res.purposeText && (res.mode === 'renew' || res.mode === 'upgrade')) {
+    if (res.purposeText && (res.mode === 'renew' || res.mode === 'upgrade' || isTrial)) {
       rows.appendChild(makeRow('Назначение', res.purposeText));
     }
     if (res.keptDevices && res.keptDevices.length > 0) {
       rows.appendChild(makeRow('Оставляемые устройства', res.keptDevices.join(', ')));
     }
-    rows.appendChild(makeRow('Способ оплаты', res.methodLabel));
-    rows.appendChild(makeRow('Итоговая сумма заказа', formatRub(res.totalPaid)));
-    if (res.slice === 4) {
+    rows.appendChild(makeRow(isTrial ? 'Способ оформления' : 'Способ оплаты', res.methodLabel));
+    rows.appendChild(makeRow(isTrial ? 'Итоговая сумма' : 'Итоговая сумма заказа', formatRub(res.totalPaid)));
+    if (isTrial) {
+      rows.appendChild(makeRow('Автопродление', 'Не подключается для пробного периода'));
+    } else if (res.slice === 4) {
       rows.appendChild(makeRow('Автопродление новой лицензии', 'Включено по умолчанию (изменяется в /app/licenses/[id])'));
     }
     rows.appendChild(makeRow('Раздел выдачи ключа', 'Мои лицензии (/app/licenses)'));
+
+    var restartBtn = qs('#restart-demo-btn');
+    if (restartBtn) {
+      restartBtn.textContent = isTrial
+        ? 'Вернуться к экрану триала (демо)'
+        : 'Оформить ещё одну подписку (демо)';
+    }
   }
 
   function render() {
@@ -1143,6 +1388,30 @@
     state.view = 'invoice';
     render();
     showToast('Счёт #' + state.invoice.id + ' выставлен. Цена и состав зафиксированы на 24 часа.');
+  }
+
+  function completeTrialActivation() {
+    state.invoice = null;
+    state.paidResult = {
+      slice: state.slice,
+      mode: 'trial',
+      licenseId: TRIAL_CONFIG.licenseId,
+      licenseKey: TRIAL_CONFIG.demoKey,
+      purposeText: 'Активация пробного периода Scenor (14 дней, 1 ПК)',
+      keptDevices: [],
+      snapshot: {
+        periodLabel: TRIAL_CONFIG.periodLabel,
+        totalDevices: TRIAL_CONFIG.devices,
+        includeSeo: false
+      },
+      totalPaid: 0,
+      methodLabel: 'Пробный период (0 ₽, без платного счёта)',
+      headline: 'Пробный период на 14 дней активирован',
+      subtext: 'Платный счёт не выставлялся, автопродление не подключено. Ключ доступен в разделе «Мои лицензии» и привязывается к 1 ПК.'
+    };
+    state.view = 'paid';
+    render();
+    showToast('Пробный период на 14 дней активирован (0 ₽).');
   }
 
   function completeBalancePayment() {
@@ -1347,6 +1616,11 @@
 
     // Primary Checkout CTA
     qs('#primary-checkout-btn').addEventListener('click', function () {
+      if (state.mode === 'trial') {
+        if (state.modeForbidden) return;
+        completeTrialActivation();
+        return;
+      }
       if (state.modeForbidden || state.unavailableReason) return;
       var pr = getCurrentPricing();
       if (isDowngradeSelectionIncomplete(pr)) return;
@@ -1539,25 +1813,24 @@
     });
 
     // Paid view actions
-    qs('#goto-licenses-btn').addEventListener('click', function () {
-      window.location.href = '../licenses/index.html';
-    });
-
     qs('#restart-demo-btn').addEventListener('click', function () {
       state.invoice = null;
       state.paidResult = null;
       state.view = 'checkout';
       render();
-      showToast('Возврат к экрану оформления подписки.');
+      showToast(state.mode === 'trial'
+        ? 'Возврат к экрану активации пробного периода.'
+        : 'Возврат к экрану оформления подписки.');
     });
 
-    // Mode demo toggles (#620)
+    // Mode demo toggles (#620 / #658)
     var modePurchBtn = qs('#demo-mode-purchase');
     if (modePurchBtn) {
       modePurchBtn.addEventListener('click', function () {
         state.mode = 'purchase';
         state.targetLicense = null;
         state.renewInvalidId = '';
+        state.trialInvalidValue = '';
         state.modeForbidden = null;
         state.view = 'checkout';
         applyCfgPreset('30d-2pc-seo1');
@@ -1570,10 +1843,51 @@
         state.mode = 'renew';
         state.targetLicense = DEMO_LICENSES['LIC-A1B2C3D4E5F6'];
         state.renewInvalidId = '';
+        state.trialInvalidValue = '';
         state.modeForbidden = null;
         state.selectedKeepDeviceIds = ['dev-1'];
         state.view = 'checkout';
         applyCfgPreset('30d-1pc-seo0');
+        render();
+      });
+    }
+    var modeTrialBtn = qs('#demo-mode-trial');
+    if (modeTrialBtn) {
+      modeTrialBtn.addEventListener('click', function () {
+        state.mode = 'trial';
+        state.targetLicense = null;
+        state.renewInvalidId = '';
+        state.trialInvalidValue = '';
+        state.modeForbidden = getTrialRestriction(state.trialAvailability);
+        state.editorOpen = false;
+        state.view = 'checkout';
+        render();
+      });
+    }
+
+    qsa('[data-action="set-trial-state"]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextAvailability = btn.getAttribute('data-value') || 'available';
+        state.trialAvailability = nextAvailability;
+        state.mode = 'trial';
+        state.modeForbidden = getTrialRestriction(nextAvailability);
+        state.view = 'checkout';
+        render();
+        showToast('Состояние триала: ' + btn.textContent.trim());
+      });
+    });
+
+    var trialSwitchPaid = qs('#trial-switch-paid-link');
+    if (trialSwitchPaid) {
+      trialSwitchPaid.addEventListener('click', function (e) {
+        e.preventDefault();
+        state.mode = 'purchase';
+        state.targetLicense = null;
+        state.renewInvalidId = '';
+        state.trialInvalidValue = '';
+        state.modeForbidden = null;
+        state.view = 'checkout';
+        applyCfgPreset('30d-2pc-seo1');
         render();
       });
     }
@@ -1606,14 +1920,39 @@
     });
   }
 
+  function parseTrialAvailability(params) {
+    if (params.get('maintenance') === '1') return 'maintenance';
+    if (params.get('paused') === '1') return 'paused';
+    if (params.get('trial_used') === '1' || params.get('used') === '1') return 'used';
+
+    var raw = (params.get('trial_state') || params.get('state') || params.get('mode') || '').trim();
+    var map = {
+      available: 'available',
+      paused: 'paused',
+      SALES_PAUSED: 'paused',
+      sales_paused: 'paused',
+      maintenance: 'maintenance',
+      MAINTENANCE: 'maintenance',
+      used: 'used',
+      already_used: 'used',
+      USED: 'used'
+    };
+    if (Object.prototype.hasOwnProperty.call(map, raw)) {
+      return map[raw];
+    }
+    return 'available';
+  }
+
   function initFromUrl() {
     var params = new URLSearchParams(window.location.search || '');
     var renewId = params.get('renew');
     var upgradeId = params.get('upgrade');
+    var trialParam = params.get('trial');
     var cfg = params.get('cfg');
 
     state.modeForbidden = null;
     state.renewInvalidId = '';
+    state.trialInvalidValue = '';
 
     if (renewId !== null && renewId !== '') {
       if (Object.prototype.hasOwnProperty.call(DEMO_LICENSES, renewId)) {
@@ -1656,6 +1995,21 @@
         state.mode = 'purchase';
         state.targetLicense = null;
         state.renewInvalidId = upgradeId;
+        applyCfgPreset(cfg || '30d-2pc-seo1');
+      }
+    } else if (trialParam !== null && trialParam !== '') {
+      if (trialParam === '1' || trialParam === 'true') {
+        state.mode = 'trial';
+        state.targetLicense = null;
+        state.trialAvailability = parseTrialAvailability(params);
+        state.modeForbidden = getTrialRestriction(state.trialAvailability);
+      } else if (trialParam === '0' || trialParam === 'false') {
+        state.mode = 'purchase';
+        applyCfgPreset(cfg || '30d-2pc-seo1');
+      } else {
+        state.mode = 'purchase';
+        state.targetLicense = null;
+        state.trialInvalidValue = trialParam;
         applyCfgPreset(cfg || '30d-2pc-seo1');
       }
     } else {
