@@ -45,7 +45,7 @@
 - `window.PanelV2Shared` — единственный глобальный объект общего слоя:
   - DOM и форматирование: `el(tag, attrs, children)`, `clearNode(node)`, `formatRub(minor)`, `formatRubPlain(rub)`, `encodeCursor(iso, uuid)`.
   - Обратная связь: `showToast(msg, opts)`, `setGlobalAlert(kind, title, text, opts)`, `clearGlobalAlert(opts)`.
-  - Модалки: `configureModal(opts)`, `bindModalDismiss(opts)`, `openModal(title, builderFn, opts)` (с сохранением и возвратом фокуса на триггер, закрытием по `Escape` и клику на backdrop), `closeModal(opts)`, `isModalOpen(opts)`.
+  - Модалки: `configureModal(opts)`, `bindModalDismiss(opts)`, `openModal(title, builderFn, opts)` (с отложенным возвратом фокуса на триггер или его преемника по `id` с `{preventScroll: true}`, закрытием по `Escape` и клику на backdrop), `closeModal(opts)`, `isModalOpen(opts)`.
   - Поиск пользователя: `createUserPicker({ inputId, preselectedUserId, users, maxResults, placeholder, hintText, emptyText })`.
 - Экранный неймспейс — один объект на экран (например, `window.AdminApp`), без разрозненных глобальных функций в `window`.
 - Ориентир размера: **≤400–500 строк на каждый JS-модуль** (читаемое форматирование, без склейки кода), `shared/base.css` ≤900 строк, экранный `styles.css` ≤400 строк.

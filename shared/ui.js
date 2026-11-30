@@ -14,8 +14,60 @@
   };
 
   var lastFocusedEl = null;
+  var lastFocusedId = null;
+  var pendingFocusRestoreToken = 0;
   var modalDismissBound = false;
   var toastTimer = null;
+
+  function focusWithoutScroll(target) {
+    if (!target || typeof target.focus !== "function") return;
+    try {
+      target.focus({ preventScroll: true });
+    } catch (e) {
+      try {
+        target.focus();
+      } catch (e2) {}
+    }
+  }
+
+  function scheduleFocusRestore(backdropId, restoreTarget, restoreId) {
+    var token = ++pendingFocusRestoreToken;
+    var run = function () {
+      if (token !== pendingFocusRestoreToken) return;
+      if (isModalOpen({ backdropId: backdropId })) return;
+
+      var backdrop = document.getElementById(backdropId);
+      var active = document.activeElement;
+      if (
+        active &&
+        active !== document.body &&
+        active !== document.documentElement &&
+        (!backdrop || !backdrop.contains(active))
+      ) {
+        return;
+      }
+
+      var target = null;
+      if (restoreTarget && document.contains(restoreTarget) && (!backdrop || !backdrop.contains(restoreTarget))) {
+        target = restoreTarget;
+      } else if (restoreId) {
+        var successor = document.getElementById(restoreId);
+        if (successor && document.contains(successor) && (!backdrop || !backdrop.contains(successor))) {
+          target = successor;
+        }
+      }
+
+      if (target && !target.disabled && !target.hidden && (!target.closest || !target.closest("[hidden]"))) {
+        focusWithoutScroll(target);
+      }
+    };
+
+    if (typeof Promise === "function") {
+      Promise.resolve().then(run);
+    } else {
+      setTimeout(run, 0);
+    }
+  }
 
   function encodeCursor(iso, uuid) {
     var raw = "v2|" + iso + "|" + uuid;
@@ -134,8 +186,11 @@
     var bodyEl = document.getElementById(bodyId);
     if (!backdrop || !titleEl || !bodyEl) return;
 
+    pendingFocusRestoreToken += 1;
+
     if (backdrop.hidden) {
       lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      lastFocusedId = lastFocusedEl && lastFocusedEl.id ? lastFocusedEl.id : null;
     }
 
     titleEl.textContent = title;
@@ -147,11 +202,11 @@
 
     var firstInput = bodyEl.querySelector("input:not([hidden]):not(:disabled), select:not([hidden]):not(:disabled), textarea:not([hidden]):not(:disabled), button:not([hidden]):not(:disabled)");
     if (firstInput && typeof firstInput.focus === "function") {
-      firstInput.focus();
+      focusWithoutScroll(firstInput);
     } else {
       var closeBtn = document.getElementById((opts && opts.closeBtnId) || modalConfig.closeBtnId);
       if (closeBtn && typeof closeBtn.focus === "function") {
-        closeBtn.focus();
+        focusWithoutScroll(closeBtn);
       }
     }
   }
@@ -162,12 +217,10 @@
     if (!backdrop || backdrop.hidden) return;
     backdrop.hidden = true;
     var restoreTarget = lastFocusedEl;
+    var restoreId = lastFocusedId;
     lastFocusedEl = null;
-    if (restoreTarget && document.contains(restoreTarget) && typeof restoreTarget.focus === "function") {
-      try {
-        restoreTarget.focus();
-      } catch (e) {}
-    }
+    lastFocusedId = null;
+    scheduleFocusRestore(backdropId, restoreTarget, restoreId);
   }
 
   function bindModalDismiss(opts) {
