@@ -1463,7 +1463,6 @@
         className: "input",
         style: "min-width: 82px;",
         value: String(m.priceMonthRub),
-        disabled: m.mode !== "SEPARATE",
         "aria-label": "Цена 30 дн. для " + m.name
       });
       var p365Input = el("input", {
@@ -1471,15 +1470,24 @@
         className: "input",
         style: "min-width: 90px;",
         value: String(m.priceYearRub),
-        disabled: m.mode !== "SEPARATE",
         "aria-label": "Цена 365 дн. для " + m.name
       });
+      var p30Note = el("span", { className: "muted", style: "font-size: 12.5px;" });
+      var p365Note = el("span", { className: "muted", style: "font-size: 12.5px;" });
 
-      modeSel.addEventListener("change", function () {
-        var isSep = modeSel.value === "SEPARATE";
-        p30Input.disabled = !isSep;
-        p365Input.disabled = !isSep;
-      });
+      function syncPriceCells() {
+        var mode = modeSel.value;
+        var isSep = mode === "SEPARATE";
+        p30Input.hidden = !isSep;
+        p365Input.hidden = !isSep;
+        p30Note.hidden = isSep;
+        p365Note.hidden = isSep;
+        var label = mode === "INCLUDED" ? "Входит в тариф" : "—";
+        p30Note.textContent = label;
+        p365Note.textContent = label;
+      }
+      syncPriceCells();
+      modeSel.addEventListener("change", syncPriceCells);
 
       modControls.push({ mod: m, modeSel: modeSel, p30Input: p30Input, p365Input: p365Input });
 
@@ -1489,8 +1497,8 @@
           el("div", { className: "muted mono", style: "font-size: 11.5px;", text: m.code + (m.note ? " · " + m.note : "") })
         ]),
         el("td", null, modeSel),
-        el("td", null, p30Input),
-        el("td", null, p365Input)
+        el("td", null, [p30Input, p30Note]),
+        el("td", null, [p365Input, p365Note])
       ]));
     });
     mTbl.appendChild(mBody);
@@ -1650,21 +1658,20 @@
       ]);
       var p30Input = el("input", { type: "number", className: "input", id: "mod-p30", value: "900" });
       var p365Input = el("input", { type: "number", className: "input", id: "mod-p365", value: "9000" });
+      var priceRow = el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p30", text: "Цена 30 дн. (₽)" }), p30Input]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p365", text: "Цена 365 дн. (₽)" }), p365Input])
+      ]);
       var errBox = el("div", { className: "alert alert--err", hidden: true });
 
       modeSel.addEventListener("change", function () {
-        var isSep = modeSel.value === "SEPARATE";
-        p30Input.disabled = !isSep;
-        p365Input.disabled = !isSep;
+        priceRow.hidden = modeSel.value !== "SEPARATE";
       });
 
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-code", text: "Код модуля (entitlement key)" }), codeInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-name", text: "Название модуля" }), nameInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-mode", text: "Режим в тарифе" }), modeSel]));
-      body.appendChild(el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p30", text: "Цена 30 дн. (₽)" }), p30Input]),
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p365", text: "Цена 365 дн. (₽)" }), p365Input])
-      ]));
+      body.appendChild(priceRow);
       body.appendChild(errBox);
 
       var addBtn = el("button", { type: "button", className: "btn btn--primary", text: "Добавить модуль" });
