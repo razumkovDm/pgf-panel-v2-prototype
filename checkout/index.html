@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Scenor — Оформление подписки (Макет #609)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/svg/direction-a-mark-compact-16.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
 
   <!-- Top Demo Controls Bar (for K1–K4 interactive verification) -->
-  <div class="demo-bar" role="region" aria-label="Панель демонстрационных сценариев макета">
+  <div class="demo-bar dark-surface" role="region" aria-label="Панель демонстрационных сценариев макета">
     <div class="demo-bar__inner">
       <span class="demo-bar__title">Демо-макет #609</span>
 
@@ -47,13 +48,10 @@
   </div>
 
   <!-- Mobile Cabinet Header (<= 1024px) -->
-  <header class="mobile-header">
-    <div class="mobile-header__brand">
-      <span class="brand-mark" aria-hidden="true">Sc</span>
-      <div>
-        <span class="brand-name">Scenor</span>
-        <span class="brand-sub">Кабинет клиента</span>
-      </div>
+  <header class="mobile-header dark-surface">
+    <div>
+      <img class="brand-lockup" src="./assets/svg/direction-a-lockup-dark-outlined.svg" alt="Scenor" width="108" height="28">
+      <span class="brand-sub">Кабинет клиента</span>
     </div>
     <nav class="mobile-header__nav" aria-label="Навигация кабинета">
       <a class="mobile-nav-link" href="../landing/index.html#pricing" id="mobile-pricing-link">Тариф</a>
@@ -64,13 +62,10 @@
 
   <div class="app-shell">
     <!-- Desktop Cabinet Sidebar (minimal context around checkout) -->
-    <aside class="sidebar" aria-label="Навигация кабинета клиента">
+    <aside class="sidebar dark-surface" aria-label="Навигация кабинета клиента">
       <div class="sidebar__brand">
-        <span class="brand-mark" aria-hidden="true">Sc</span>
-        <div>
-          <span class="brand-name">Scenor</span>
-          <span class="brand-sub">Кабинет клиента · pgF</span>
-        </div>
+        <img class="brand-lockup" src="./assets/svg/direction-a-lockup-dark-outlined.svg" alt="Scenor" width="135" height="36">
+        <span class="brand-sub">Кабинет клиента</span>
       </div>
 
       <nav class="sidebar__nav">
@@ -81,8 +76,8 @@
 
         <span class="sidebar__section">Справка (открыта всегда)</span>
         <a class="sidebar__link" href="../landing/index.html#pricing" id="nav-pricing">Калькулятор на главной</a>
-        <a class="sidebar__link" href="#docs-anchor" data-route-preview="/docs">Документация (/docs)</a>
-        <a class="sidebar__link" href="#wiki-anchor" data-route-preview="/wiki">Wiki (/wiki)</a>
+        <a class="sidebar__link" href="../help/index.html?section=docs" id="nav-docs">Документация (/docs)</a>
+        <a class="sidebar__link" href="../help/index.html?section=wiki" id="nav-wiki">Wiki (/wiki)</a>
       </nav>
 
       <div class="sidebar__account">
@@ -442,7 +437,7 @@
                 <div class="kv-list" style="margin-bottom: 14px;">
                   <div class="kv-row">
                     <span class="kv-row__label">Назначение</span>
-                    <span class="kv-row__value" id="invoice-purpose-value">Покупка новой лицензии pgF (прямая оплата заказа)</span>
+                    <span class="kv-row__value" id="invoice-purpose-value">Покупка новой лицензии Scenor (прямая оплата заказа)</span>
                   </div>
                   <div class="kv-row is-hidden" id="invoice-kept-devices-row">
                     <span class="kv-row__label">Оставляемые устройства</span>
@@ -660,7 +655,7 @@
           <div class="card__body">
             <div class="alert alert--ok" role="status" style="margin-bottom: 16px;">
               <p class="alert__title" id="paid-headline">Заказ оплачен и исполнен по зафиксированным условиям</p>
-              <p id="paid-subtext">Новая лицензия добавлена в раздел «Мои лицензии». Ключ готов к активации в настольном приложении pgF.</p>
+              <p id="paid-subtext">Новая лицензия добавлена в раздел «Мои лицензии». Ключ готов к активации в настольном приложении Scenor.</p>
             </div>
 
             <div class="license-issued-box">

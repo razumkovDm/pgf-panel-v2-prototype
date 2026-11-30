@@ -1,73 +1,133 @@
 /* ==========================================================================
-   pgF PANEL-V2 — Landing Page Design System & Styles (Static Prototype)
-   No external CDN, no build step required. Works over file:// locally.
-   Breakpoints: 1440px (desktop), 1024px (laptop), 768px (tablet), 390px (mobile)
+   Scenor PANEL-V2 — Landing Page Design System & Styles (Направление A #606)
+   Локальные шрифты Manrope + JetBrains Mono, 0 внешних запросов, WCAG 2.2 AA.
+   Breakpoints: 1440px (desktop), 1140px (nav), 1024px (laptop), 768px (tablet), 390px (mobile)
    ========================================================================== */
 
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* Web Brand Palette (harmonized with pgF Control Design V2) */
-  --bg-page: #f6f8fa;
-  --bg-surface: #ffffff;
-  --bg-surface-alt: #f0f4f6;
-  --bg-dark: #0e191c;
-  --bg-dark-elevated: #16262a;
+  /* Scenor Brand Palette — Direction A (Cobalt Flow, #606) */
+  --bg-page: #F7F9FC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F1F5F9;
+  --bg-dark: #0D1321;
+  --bg-dark-elevated: #141D30;
 
-  --text-primary: #111c20;
-  --text-secondary: #43555c;
-  --text-muted: #64777f;
-  --text-on-dark: #f2f6f7;
-  --text-on-dark-muted: #9eb1b7;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #475569;
+  --text-on-dark: #F1F5F9;
+  --text-on-dark-muted: #94A3B8; /* Чистый #94A3B8 без opacity: 7.23:1 на #0D1321 */
 
-  --brand-primary: #1b7a52;
-  --brand-primary-hover: #146342;
-  --brand-primary-soft: #e7f5ee;
-  --brand-primary-border: #b8e0cd;
+  --brand-primary: #1E4ED8;
+  --brand-primary-hover: #173EB0;
+  --brand-primary-active: #12318C;
+  --brand-primary-soft: #EEF3FF;
+  --brand-primary-border: #C7D7FE;
+  --brand-accent: #0891B2;
 
-  --border-subtle: #dde5e9;
-  --border-strong: #c4d1d8;
-  --border-dark: #25383e;
+  --focus-light: #1E4ED8;
+  --focus-dark: #38BDF8;
 
-  /* Semantic status colors (Design V2 aligned) */
-  --status-ok-bg: #e7f6ee;
-  --status-ok-text: #186c47;
-  --status-ok-border: #bfe3cf;
+  --border-subtle: #D6DFEB;
+  --border-strong: #CBD5E1;
+  --input-border: #64748B;
+  --border-dark: #25334D;
 
-  --status-warn-bg: #fef4e4;
-  --status-warn-text: #9d5d0b;
-  --status-warn-border: #f4d6a4;
+  /* Semantic status colors (отделены от цвета бренда, #606) */
+  --status-ok-bg: #E8F7EF;
+  --status-ok-text: #14633E;
+  --status-ok-border: #B7E4CE;
 
-  --status-err-bg: #fdecec;
-  --status-err-text: #c23636;
-  --status-err-border: #f5c2c2;
+  --status-warn-bg: #FEF4E2;
+  --status-warn-text: #8A4F04;
+  --status-warn-border: #F3D19C;
 
-  --status-info-bg: #ebf4fc;
-  --status-info-text: #1c5f94;
-  --status-info-border: #c2dcf2;
+  --status-err-bg: #FDECEC;
+  --status-err-text: #B42323;
+  --status-err-border: #F5C2C2;
 
-  /* Desktop Design V2 Mockup tokens */
-  --dv2-sidebar: #101d21;
-  --dv2-sidebar-active: #1d7750;
-  --dv2-sidebar-text: #c2d0d4;
-  --dv2-workspace: #f4f6f8;
-  --dv2-card: #ffffff;
-  --dv2-border: #e1e7ec;
+  --status-plan-bg: #F3EEFF;
+  --status-plan-text: #5B21B6;
+  --status-plan-border: #DDD6FE;
 
-  /* Typography */
-  --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, Monaco, "Liberation Mono", monospace;
+  --status-info-bg: #EEF3FF;
+  --status-info-text: #12318C;
+  --status-info-border: #C7D7FE;
+
+  /* Desktop Scenor Design V2 Mockup tokens */
+  --dv2-sidebar: #0D1321;
+  --dv2-sidebar-active: #1E4ED8;
+  --dv2-sidebar-text: #94A3B8;
+  --dv2-workspace: #F7F9FC;
+  --dv2-card: #FFFFFF;
+  --dv2-border: #D6DFEB;
+
+  /* Typography (local Manrope + JetBrains Mono) */
+  --font-sans: "Manrope", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 
   /* Layout & Geometry */
-  --container-max: 1200px;
+  --container-max: 1240px;
   --header-h: 68px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(14, 25, 28, 0.05);
-  --shadow-sm: 0 4px 12px rgba(14, 25, 28, 0.06);
-  --shadow-md: 0 12px 28px rgba(14, 25, 28, 0.09);
-  --shadow-window: 0 18px 44px rgba(14, 25, 28, 0.14), 0 2px 6px rgba(14, 25, 28, 0.06);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.09);
+  --shadow-window: 0 18px 44px rgba(13, 19, 33, 0.16), 0 2px 6px rgba(13, 19, 33, 0.06);
 }
 
 /* Reset & Base */
@@ -89,7 +149,7 @@ body {
   line-height: 1.55;
   color: var(--text-primary);
   background-color: var(--bg-page);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -105,12 +165,21 @@ a {
 }
 
 button,
-input {
+input,
+select {
   font-family: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 3px solid var(--focus-light);
+  outline-offset: 2px;
+}
+
+.final-cta :focus-visible,
+.dv2-sidebar :focus-visible,
+.pgf-window__chrome :focus-visible,
+.route-toast :focus-visible {
+  outline: 3px solid var(--focus-dark);
   outline-offset: 2px;
 }
 
@@ -233,10 +302,23 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding: 8px 10px;
+  margin-left: -10px;
+  border-radius: var(--radius-md);
   font-weight: 700;
   font-size: 18px;
   letter-spacing: -0.02em;
   color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.brand:hover {
+  background: var(--bg-page);
+}
+
+.brand__logo {
+  height: 32px;
+  width: auto;
   flex-shrink: 0;
 }
 
@@ -349,14 +431,14 @@ input {
 }
 
 .btn--on-dark-primary {
-  background: #239564;
-  color: #ffffff;
-  border-color: #239564;
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  border-color: var(--brand-primary);
 }
 
 .btn--on-dark-primary:hover {
-  background: #1d7f55;
-  border-color: #1d7f55;
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
 }
 
 .btn--on-dark-secondary {
@@ -402,12 +484,6 @@ input {
   padding: 20px 20px 32px;
   overflow-y: auto;
   border-top: 1px solid var(--border-subtle);
-}
-
-.mobile-drawer.is-open {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 .mobile-drawer__nav {
@@ -592,29 +668,29 @@ input {
 }
 
 .showcase__tab.is-active .showcase__tab-badge {
-  background: rgba(35, 149, 100, 0.28);
-  color: #9be8c3;
+  background: rgba(56, 189, 248, 0.18);
+  color: #38BDF8;
 }
 
 /* Authentic Desktop Design V2 Window */
 .pgf-window {
   background: var(--dv2-workspace);
-  border: 1px solid #cbd6dc;
-  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-window);
   overflow: hidden;
 }
 
 .pgf-window__chrome {
   height: 36px;
-  background: #17262b;
-  color: #b5c6cb;
+  background: var(--bg-dark-elevated);
+  color: var(--text-on-dark-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 14px;
   font-size: 12px;
-  border-bottom: 1px solid #22353b;
+  border-bottom: 1px solid var(--border-dark);
 }
 
 .pgf-window__title {
@@ -622,16 +698,17 @@ input {
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  color: #e4ecef;
+  color: var(--text-on-dark);
 }
 
 .pgf-window__synthetic-tag {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #8fa6ad;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-on-dark-muted);
+  background: var(--bg-dark);
+  border: 1px solid var(--border-dark);
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .pgf-window__body {
@@ -647,7 +724,7 @@ input {
   padding: 14px 10px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #1d2f35;
+  border-right: 1px solid var(--border-dark);
 }
 
 .dv2-sidebar__brand {
@@ -656,7 +733,7 @@ input {
   gap: 8px;
   padding: 2px 8px 14px;
   margin-bottom: 6px;
-  border-bottom: 1px solid #1d2f35;
+  border-bottom: 1px solid var(--border-dark);
   color: #ffffff;
   font-weight: 700;
   font-size: 14px;
@@ -690,9 +767,9 @@ input {
 .dv2-sidebar__foot {
   margin-top: auto;
   padding: 10px 8px 2px;
-  border-top: 1px solid #1d2f35;
+  border-top: 1px solid var(--border-dark);
   font-size: 11px;
-  color: #869ea5;
+  color: var(--text-on-dark-muted);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1078,9 +1155,9 @@ input {
 }
 
 .feature-card__tag--planned {
-  background: var(--status-warn-bg);
-  color: var(--status-warn-text);
-  border-color: var(--status-warn-border);
+  background: var(--status-plan-bg);
+  color: var(--status-plan-text);
+  border-color: var(--status-plan-border);
   font-weight: 700;
 }
 
@@ -1412,7 +1489,7 @@ input {
 }
 
 .period-pill.is-active .period-pill__hint {
-  color: #9be8c3;
+  color: #93C5FD;
 }
 
 /* Total bar with Buy button right next to total */
@@ -2035,7 +2112,7 @@ input {
   border-radius: var(--radius-md);
   background: var(--brand-primary-soft);
   border: 1px solid var(--brand-primary-border);
-  color: #144d35;
+  color: var(--brand-primary-active);
   font-size: 13.5px;
   font-weight: 500;
 }
@@ -2291,7 +2368,7 @@ input {
   background: var(--brand-primary-soft);
   border: 1px solid var(--brand-primary-border);
   font-size: 13px;
-  color: #144d35;
+  color: var(--brand-primary-active);
 }
 
 .private-help-box__links {
@@ -2427,7 +2504,7 @@ input {
 
 .route-toast code {
   font-family: var(--font-mono);
-  color: #8ce3b9;
+  color: var(--focus-dark);
 }
 
 /* Planned policy badge inside FAQ */
@@ -2576,7 +2653,7 @@ input {
   border-radius: var(--radius-md);
   background: var(--status-ok-bg);
   border: 1px solid var(--status-ok-border);
-  color: #144d35;
+  color: var(--status-ok-text);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -2608,6 +2685,12 @@ input {
 
   .nav-toggle {
     display: inline-flex;
+  }
+
+  .mobile-drawer.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 }
 

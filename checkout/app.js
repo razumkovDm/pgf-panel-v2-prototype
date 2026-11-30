@@ -1,5 +1,5 @@
 /* ==========================================================================
-   pgF PANEL-V2 — Checkout & Manual Invoice Mockup Logic (#609)
+   Scenor PANEL-V2 — Checkout & Manual Invoice Mockup Logic (#609 / #620 / #627 / #640)
    Zero dependencies. Uses #604 DEMO_PLAN_CONFIG rates & cfg format.
    Covers K1 (config + mobile + unavailable), K2 (invoice lifecycle, price lock,
    timely proof after timer expiry, expired vs late payment), K3 (Slice 3 vs 4,
@@ -335,7 +335,7 @@
   }
 
   function renderPills(container, periodLabel, totalDevices, extraDevices, includeSeo, seoDisabled) {
-    container.innerHTML = '';
+    container.textContent = '';
     var pills = [
       'Срок: ' + periodLabel,
       'Устройства: ' + totalDevices + ' ПК (база 1' + (extraDevices > 0 ? ' + доп. ' + extraDevices : '') + ')',
@@ -351,7 +351,7 @@
 
   function renderBreakdown(container, pr, opts) {
     opts = opts || {};
-    container.innerHTML = '';
+    container.textContent = '';
     container.appendChild(makeRow('Базовый тариф (1 ПК, ' + pr.periodLabel + ')', formatRub(pr.basePrice)));
     if (pr.extraDevices > 0) {
       container.appendChild(makeRow('Доп. устройства (+' + pr.extraDevices + ' ПК)', formatRub(pr.extraPrice)));
@@ -511,7 +511,7 @@
     if (mode === 'upgrade' && targetLicense) {
       return 'Докупка устройств / SEO для лицензии ' + targetLicense.publicId + ' («' + targetLicense.name + '»)';
     }
-    return 'Покупка новой лицензии pgF (прямая оплата заказа)';
+    return 'Покупка новой лицензии Scenor (прямая оплата заказа)';
   }
 
   function getSelectedKeptDeviceNames(pr) {
@@ -1002,7 +1002,7 @@
     qs('#invoice-number-label').textContent = '#' + inv.id;
     var purposeEl = qs('#invoice-purpose-value');
     if (purposeEl) {
-      purposeEl.textContent = inv.purposeText || 'Покупка новой лицензии pgF (прямая оплата заказа)';
+      purposeEl.textContent = inv.purposeText || 'Покупка новой лицензии Scenor (прямая оплата заказа)';
     }
     var keptRow = qs('#invoice-kept-devices-row');
     var keptVal = qs('#invoice-kept-devices-value');
@@ -1086,7 +1086,7 @@
     arBadge.classList.toggle('is-hidden', res.slice !== 4);
 
     var rows = qs('#paid-summary-rows');
-    rows.innerHTML = '';
+    rows.textContent = '';
     if (res.purposeText && (res.mode === 'renew' || res.mode === 'upgrade')) {
       rows.appendChild(makeRow('Назначение', res.purposeText));
     }
@@ -1602,13 +1602,6 @@
         e.preventDefault();
         state.view = 'checkout';
         render();
-      });
-    });
-
-    qsa('[data-route-preview]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        showToast('Публичный маршрут справки: ' + a.getAttribute('data-route-preview') + ' (доступен всегда без авторизации).');
       });
     });
   }

@@ -1,3757 +1,430 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pgF PANEL-V2 — Интерактивный прототип (§3.6 ТЗ #590)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenor Panel V2 — Интерактивный прототип (6 экранов)</title>
+  <link rel="icon" type="image/svg+xml" href="./landing/assets/svg/direction-a-mark-compact-16.svg">
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-muted: #f8fafc;
-      --surface-dark: #0f172a;
-      --surface-dark-2: #1e293b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --primary-border: #bfdbfe;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --warning: #b45309;
-      --warning-bg: #fffbeb;
-      --warning-border: #fde68a;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --info: #0284c7;
-      --info-bg: #f0f9ff;
-      --info-border: #bae6fd;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    @font-face {
+      font-family: "Manrope";
+      src: url("./landing/assets/fonts/Manrope-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("./landing/assets/fonts/Manrope-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("./landing/assets/fonts/Manrope-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("./landing/assets/fonts/Manrope-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./landing/assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./landing/assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
     }
 
-    * { box-sizing: border-box; }
-    html, body {
+    :root {
+      --brand-primary: #1E4ED8;
+      --brand-primary-hover: #173EB0;
+      --brand-primary-soft: #EEF3FF;
+      --brand-primary-border: #C7D7FE;
+      --brand-accent: #0891B2;
+      --focus-light: #1E4ED8;
+      --focus-dark: #38BDF8;
+      --bg-page: #F7F9FC;
+      --bg-surface: #FFFFFF;
+      --border: #D6DFEB;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --dark-bg: #0D1321;
+      --dark-surface: #141D30;
+      --dark-border: #25334D;
+      --dark-text: #F1F5F9;
+      --dark-muted: #94A3B8;
+      --ok-bg: #E8F7EF;
+      --ok-fg: #14633E;
+      --font-sans: "Manrope", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      font-family: var(--font);
-      background: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
       color: var(--text);
-      font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--focus-light); outline-offset: 2px; }
+    .site-footer :focus-visible, .hero-strip :focus-visible { outline: 3px solid var(--focus-dark); outline-offset: 2px; }
 
-    button, input, select {
-      font-family: inherit;
-      font-size: inherit;
-    }
-
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Prototype Control Bar */
-    .proto-bar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: #0b1120;
-      color: #f8fafc;
-      border-bottom: 1px solid #1e293b;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .proto-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #cbd5e1;
-      white-space: nowrap;
-    }
-    .proto-pill {
-      background: #1e293b;
-      color: #60a5fa;
-      border: 1px solid #334155;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-family: var(--mono);
-    }
-    .proto-tabs {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .proto-tab {
-      background: transparent;
-      color: #94a3b8;
-      border: 1px solid transparent;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .proto-tab:hover {
-      color: #f8fafc;
-      background: #1e293b;
-    }
-    .proto-tab.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: #3b82f6;
-    }
-    .proto-viewport-toggle {
-      display: flex;
-      align-items: center;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .vp-btn {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .vp-btn.active {
-      background: #334155;
-      color: #ffffff;
-    }
-
-    /* Viewport Frame */
-    .stage {
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      min-height: calc(100vh - 50px);
-    }
-    .stage.desktop-mode {
-      padding: 0;
-    }
-    .app-frame {
-      width: 100%;
-      background: var(--bg);
-      min-height: calc(100vh - 50px);
-      transition: max-width 0.25s ease, border-radius 0.25s ease;
-    }
-    .stage.mobile-mode .app-frame {
-      max-width: 390px;
-      border-radius: 28px;
-      border: 8px solid #0f172a;
-      box-shadow: var(--shadow-lg);
-      overflow-x: hidden;
-      min-height: 780px;
-      margin: 8px auto 24px;
-    }
-
-    /* Common UI Components */
     .container {
+      width: 100%;
       max-width: 1180px;
       margin: 0 auto;
       padding: 0 24px;
     }
-    .mobile-mode .container {
-      padding: 0 16px;
+
+    .site-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header__inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      margin-left: -10px;
+      border-radius: 8px;
+    }
+    .brand img { height: 32px; width: auto; display: block; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      border: 1px solid var(--brand-primary-border);
+    }
+    .badge--ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-color: #B7E4CE;
     }
 
+    .hero-strip {
+      background: var(--dark-bg);
+      color: var(--dark-text);
+      padding: 40px 0;
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .hero-strip__eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--focus-dark);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-strip__title {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .hero-strip__desc {
+      margin: 0 0 20px;
+      max-width: 720px;
+      color: var(--dark-muted);
+      font-size: 16px;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 9px 16px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-sm);
-    }
-    .btn-secondary:hover:not(:disabled) { background: var(--surface-muted); border-color: #94a3b8; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-    }
-    .btn-ghost:hover:not(:disabled) { background: #e2e8f0; color: var(--text); }
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-    .btn-danger:hover:not(:disabled) {
-      background: var(--danger);
-      color: #ffffff;
-      border-color: var(--danger);
-    }
-    .btn-danger-solid {
-      background: var(--danger);
-      color: #ffffff;
-    }
-    .btn-danger-solid:hover:not(:disabled) { background: var(--danger-hover); }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
-    .btn-lg { padding: 12px 22px; font-size: 14px; }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 600;
       border: 1px solid transparent;
-      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .badge-active {
-      background: var(--success-bg);
-      color: var(--success);
-      border-color: var(--success-border);
+    .btn--primary {
+      background: var(--brand-primary);
+      color: #FFFFFF;
     }
-    .badge-warning {
-      background: var(--warning-bg);
-      color: var(--warning);
-      border-color: var(--warning-border);
+    .btn--primary:hover { background: var(--brand-primary-hover); }
+    .btn--dark-ghost {
+      background: var(--dark-surface);
+      color: var(--dark-text);
+      border-color: var(--dark-border);
     }
-    .badge-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-    .badge-info {
-      background: var(--info-bg);
-      color: var(--info);
-      border-color: var(--info-border);
-    }
-    .badge-neutral {
-      background: #f1f5f9;
-      color: var(--text-secondary);
-      border-color: var(--border);
-    }
+    .btn--dark-ghost:hover { border-color: var(--focus-dark); }
 
-    .autorenew-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--success);
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+    main { flex: 1; padding: 36px 0 48px; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
     }
-    .autorenew-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      display: inline-block;
+    .section-head h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.015em;
     }
-    .autorenew-off {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .section-head p {
+      margin: 0;
+      font-size: 14px;
       color: var(--text-muted);
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 0 16px; }
     }
 
     .card {
-      background: var(--surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-    }
-    .card-pad { padding: 20px; }
-    .mobile-mode .card-pad { padding: 16px; }
-
-    .mono { font-family: var(--mono); }
-
-    .logo-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
-    }
-
-    /* Screen visibility */
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    /* ================= SCREEN 1: PUBLIC LANDING ================= */
-    .pub-header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .pub-header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      gap: 16px;
-    }
-    .pub-nav {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-    .pub-nav a, .pub-nav button {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-weight: 500;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 4px 0;
-    }
-    .pub-nav a:hover, .pub-nav button:hover { color: var(--text); text-decoration: none; }
-    .pub-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .mobile-mode .pub-nav { display: none; }
-    .mobile-mode .hide-sm { display: none; }
-    .mobile-mode .app-frame { transform: translateZ(0); overflow: hidden; }
-    .burger-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 18px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .mobile-mode .burger-btn { display: inline-flex; }
-
-    /* Slide-out Side Drawer for Mobile */
-    .side-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-      z-index: 1500;
-    }
-    .side-drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .side-drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 280px;
-      max-width: 82vw;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
-      transform: translateX(-100%);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 1501;
-      display: flex;
-      flex-direction: column;
-      padding: 16px 14px;
-      overflow-y: auto;
-    }
-    .side-drawer.open {
-      transform: translateX(0);
-    }
-    .side-drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .side-drawer-close {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 32px;
-      height: 32px;
-      font-size: 16px;
-      cursor: pointer;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .side-drawer .nav-item {
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    @media (max-width: 768px) {
-      .pub-nav { display: none; }
-      .burger-btn { display: inline-flex; }
-      .cab-sidebar { display: none; }
-      .cab-search { display: none; }
-      .balance-chip { display: none; }
-      .hide-sm { display: none; }
-      .cab-layout { grid-template-columns: 1fr; }
-      .cab-main { padding: 16px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
-      .cards-3 { grid-template-columns: 1fr; }
-      .pricing-box { grid-template-columns: 1fr; }
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .hero-section {
-      background: radial-gradient(circle at 80% 10%, #1e3a8a 0%, #0f172a 55%, #090d16 100%);
-      color: #f8fafc;
-      padding: 56px 0 48px;
-      border-bottom: 1px solid #1e293b;
-    }
-    .mobile-mode .hero-section { padding: 32px 0 28px; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 40px;
-      align-items: center;
-    }
-    .mobile-mode .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #93c5fd;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    .hero-title {
-      font-size: 40px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin: 0 0 16px;
-      color: #ffffff;
-    }
-    .mobile-mode .hero-title { font-size: 26px; }
-    .hero-sub {
-      font-size: 16px;
-      line-height: 1.6;
-      color: #cbd5e1;
-      margin: 0 0 24px;
-    }
-    .mobile-mode .hero-sub { font-size: 14px; }
-    .hero-ctas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .mobile-mode .hero-ctas .btn { width: 100%; }
-    .hero-specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      font-size: 12px;
-      color: #94a3b8;
-      font-family: var(--mono);
-    }
-
-    /* Desktop App Preview Widget on Hero */
-    .desktop-preview {
-      background: #0b1120;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
-    }
-    .preview-titlebar {
-      background: #1e293b;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #334155;
-    }
-    .preview-dots { display: flex; gap: 6px; }
-    .preview-dots span { width: 10px; height: 10px; border-radius: 50%; background: #475569; }
-    .preview-tabs {
-      display: flex;
-      gap: 4px;
-      padding: 8px 12px;
-      background: #111827;
-      border-bottom: 1px solid #1e293b;
-      overflow-x: auto;
-    }
-    .preview-tab {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .preview-tab.active {
-      background: #1e293b;
-      color: #60a5fa;
-    }
-    .preview-body {
-      padding: 16px;
-      color: #e2e8f0;
-      font-size: 12px;
-      min-height: 220px;
-    }
-    .preview-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-    }
-    .preview-table th {
-      text-align: left;
-      color: #94a3b8;
-      font-weight: 600;
-      padding: 6px 8px;
-      border-bottom: 1px solid #1e293b;
-      font-size: 11px;
-    }
-    .preview-table td {
-      padding: 8px;
-      border-bottom: 1px solid #1e293b;
-      color: #e2e8f0;
-    }
-
-    .section { padding: 48px 0; }
-    .mobile-mode .section { padding: 32px 0; }
-    .section-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0 0 8px;
-    }
-    .mobile-mode .section-title { font-size: 21px; }
-    .section-sub {
-      color: var(--text-secondary);
-      margin: 0 0 28px;
-      font-size: 15px;
-    }
-
-    .cards-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .mobile-mode .cards-3 { grid-template-columns: 1fr; gap: 14px; }
-
-    .pricing-box {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 24px;
-      align-items: start;
-    }
-    .mobile-mode .pricing-box { grid-template-columns: 1fr; }
-
-    .opt-group { margin-bottom: 18px; }
-    .opt-label { font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block; color: var(--text); }
-    .seg-control {
-      display: inline-flex;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 3px;
-      flex-wrap: wrap;
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pub-footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 28px 0;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-    .pub-footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    /* ================= CABINET SHELL (SCREENS 2-5) ================= */
-    .cab-topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      gap: 16px;
-    }
-    .mobile-mode .cab-topbar {
-      padding: 0 14px;
-      height: 56px;
-    }
-    .cab-search {
-      flex: 1;
-      max-width: 340px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      color: var(--text-muted);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .cab-search:hover { border-color: var(--border-strong); }
-    .mobile-mode .cab-search { display: none; }
-
-    .cab-user-area {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .balance-chip {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 12px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .mobile-mode .balance-chip { display: none; }
-
-    .cab-layout {
-      display: grid;
-      grid-template-columns: 236px 1fr;
-      min-height: calc(100vh - 110px);
-    }
-    .mobile-mode .cab-layout {
-      grid-template-columns: 1fr;
-    }
-    .cab-sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .mobile-mode .cab-sidebar {
-      display: none;
-    }
-    .mobile-subnav {
-      display: none;
-    }
-    .mobile-mode .mobile-subnav {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 10px 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .mobile-mode .mobile-subnav .chip {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      color: var(--text-secondary);
-      font-weight: 500;
-      font-size: 13px;
-      cursor: pointer;
-      border: none;
-      background: transparent;
-      text-align: left;
-      width: 100%;
-    }
-    .nav-item:hover { background: var(--surface-muted); color: var(--text); }
-    .nav-item.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .nav-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 8px 4px;
-    }
-
-    .cab-main {
-      padding: 28px 32px;
-      max-width: 1040px;
-    }
-    .mobile-mode .cab-main {
-      padding: 16px;
-    }
-
-    .page-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    .page-title {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-    .mobile-mode .page-title { font-size: 20px; }
-
-    /* License List Cards */
-    .filter-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .input {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-    }
-    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-
-    .lic-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s;
-    }
-    .lic-card:hover { border-color: var(--border-strong); }
-    .lic-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .lic-meta-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-    .lic-key-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-    }
-    .lic-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .mobile-mode .lic-actions-row {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .mobile-mode .lic-actions-row .btn-group {
-      display: flex;
-      gap: 8px;
-    }
-    .mobile-mode .lic-actions-row .btn-group .btn { flex: 1; }
-
-    /* Screen 3 & 4 & 5 Specifics */
-    .breadcrumb {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 0;
-      margin-bottom: 14px;
-    }
-    .breadcrumb:hover { color: var(--primary); }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .mobile-mode .grid-2 { grid-template-columns: 1fr; }
-
-    .callout {
-      display: flex;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      border: 1px solid;
-      margin-bottom: 16px;
-    }
-    .callout-info { background: var(--info-bg); border-color: var(--info-border); color: #0c4a6e; }
-    .callout-warning { background: var(--warning-bg); border-color: var(--warning-border); color: #78350f; }
-    .callout-success { background: var(--success-bg); border-color: var(--success-border); color: #064e3b; }
-
-    .device-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 16px 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-    }
-
-    .invoice-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .invoice-table td {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .invoice-table tr:last-child td { border-bottom: none; }
-    .invoice-total-row td {
-      padding-top: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    /* Screen 6 Docs & Wiki */
-    .help-hero {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 36px 0;
-    }
-    .help-search-wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      position: relative;
-    }
-    .help-search-input {
-      width: 100%;
-      padding: 14px 80px 14px 44px;
       border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      font-size: 15px;
-      background: var(--surface-muted);
-      outline: none;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
-    .help-search-input:focus {
-      background: var(--surface);
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    .card:hover {
+      border-color: var(--brand-primary);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
     }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .chip:hover, .chip.active {
-      background: var(--primary-soft);
-      border-color: var(--primary-border);
-      color: var(--primary);
-    }
-    .doc-link-item {
+    .card__top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
+      gap: 8px;
     }
-    .doc-link-item:hover { background: var(--surface-muted); border-color: var(--border); }
-    .doc-link-item.active {
-      background: var(--primary-soft);
-      border-color: var(--primary-border);
-      color: var(--primary);
+    .card__route {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--brand-primary);
+      background: var(--brand-primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
       font-weight: 600;
     }
-
-    /* Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
+    .card__num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      max-width: 460px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: var(--shadow-lg);
+    .card__title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .card__desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .card__cta {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-primary);
+      margin-top: 4px;
+    }
+
+    .archive-box {
+      margin-top: 28px;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-    }
-
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 3000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .toast {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      animation: slideIn 0.2s ease;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--text-muted);
     }
-    @keyframes slideIn {
-      from { transform: translateY(10px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    .archive-box a {
+      color: var(--brand-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .site-footer {
+      background: var(--dark-bg);
+      color: var(--dark-muted);
+      border-top: 1px solid var(--dark-border);
+      padding: 20px 0;
+      font-size: 13px;
+    }
+    .site-footer__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-
-  <!-- Prototype Navigation & Viewport Switcher -->
-  <div class="proto-bar" id="protoBar">
-    <div class="proto-brand">
-      <span class="proto-pill">PANEL-V2 · §3.6 ТЗ #590</span>
-      <span>Кликабельный прототип</span>
-    </div>
-    <div class="proto-tabs" id="protoTabs">
-      <button class="proto-tab active" data-screen="s1" onclick="goScreen('s1')">1. Главная (/)</button>
-      <button class="proto-tab" data-screen="s2" onclick="goScreen('s2')">2. Мои лицензии</button>
-      <button class="proto-tab" data-screen="s3" onclick="goScreen('s3')">3. Карточка лицензии</button>
-      <button class="proto-tab" data-screen="s4" onclick="goScreen('s4')">4. Устройства</button>
-      <button class="proto-tab" data-screen="s5" onclick="goScreen('s5')">5. Ручной счёт</button>
-      <button class="proto-tab" data-screen="s6" onclick="goScreen('s6')">6. Docs &amp; Wiki</button>
-      <button class="proto-tab" data-screen="s7" onclick="goScreen('s7')">7. Админка (/admin)</button>
-      <button class="proto-tab" data-screen="s8" onclick="goScreen('s8')">8. Реселлер (/reseller)</button>
-    </div>
-    <div class="proto-viewport-toggle">
-      <button class="vp-btn active" id="vpDesktop" onclick="setViewport('desktop')">Desktop</button>
-      <button class="vp-btn" id="vpMobile" onclick="setViewport('mobile')">Телефон (390px)</button>
-    </div>
-  </div>
-
-  <div class="stage desktop-mode" id="stage">
-    <div class="app-frame" id="appFrame">
-
-      <!-- Slide-out Mobile Side Drawer -->
-      <div class="side-drawer-backdrop" id="sideDrawerBackdrop" onclick="closeMobileMenus()"></div>
-      <aside class="side-drawer" id="sideDrawer" aria-label="Мобильное меню">
-        <div class="side-drawer-head">
-          <div class="logo-mark" onclick="closeMobileMenus();goScreen('s1')">
-            <span class="logo-icon">pgF</span>
-            <span id="sideDrawerTitle">pgF Меню</span>
-          </div>
-          <button class="side-drawer-close" aria-label="Закрыть меню" onclick="closeMobileMenus()">✕</button>
-        </div>
-        <div id="sideDrawerBody" style="display:flex;flex-direction:column;gap:4px;"></div>
-      </aside>
-
-      <!-- =====================================================================
-           ЭКРАН 1: ПУБЛИЧНАЯ ГЛАВНАЯ ДО ВХОДА (/)
-           ===================================================================== -->
-      <section class="screen active" id="s1">
-        <header class="pub-header">
-          <div class="container pub-header-inner">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <button class="burger-btn" aria-label="Меню" onclick="toggleMobileMenu('public')">☰</button>
-              <div class="logo-mark" onclick="goScreen('s1')">
-                <span class="logo-icon">pgF</span>
-                <span>pgF Platform</span>
-              </div>
-            </div>
-            <nav class="pub-nav">
-              <button onclick="scrollToEl('s1-audience')">Возможности</button>
-              <button onclick="scrollToEl('s1-pricing')">Тариф</button>
-              <button onclick="goScreen('s6', {tab:'docs'})">Документация</button>
-              <button onclick="goScreen('s6', {tab:'wiki'})">Wiki</button>
-            </nav>
-            <div class="pub-actions">
-              <button class="btn btn-secondary btn-sm" onclick="goScreen('s2')">Войти</button>
-              <button class="btn btn-primary btn-sm" onclick="scrollToEl('s1-pricing')">Тариф →</button>
-            </div>
-          </div>
-        </header>
-
-        <div class="hero-section">
-          <div class="container hero-grid">
-            <div>
-              <div class="hero-eyebrow">
-                <span>●</span> Десктопная платформа для Windows 10/11 x64
-              </div>
-              <h1 class="hero-title">Управляйте проектами, профилями, прокси и SEO-аудитами pgF</h1>
-              <p class="hero-sub">
-                Автоматизация схем прогрева, очереди заданий Google и Яндекс, HTTP и rendered SEO-аудиты.
-                Ваши проекты и база хранятся локально в PostgreSQL 17 под защитой DPAPI.
-              </p>
-              <div class="hero-ctas">
-                <button class="btn btn-primary btn-lg" onclick="scrollToEl('s1-pricing')">Выбрать тариф и конфигурацию</button>
-                <button class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.22);" onclick="goScreen('s2')">Пробный период 14 дней</button>
-                <button class="btn btn-ghost btn-lg" style="color:#cbd5e1;" onclick="goScreen('s6')">Документация</button>
-              </div>
-              <div class="hero-specs">
-                <span>Windows 10/11 x64</span>
-                <span>·</span>
-                <span>PostgreSQL 17</span>
-                <span>·</span>
-                <span>Автономный допуск до 24 ч</span>
-                <span>·</span>
-                <span>Без облака БД</span>
-              </div>
-            </div>
-
-            <!-- Interactive Desktop Showcase (Synthetic Data) -->
-            <div class="desktop-preview">
-              <div class="preview-titlebar">
-                <div class="preview-dots"><span></span><span></span><span></span></div>
-                <span class="mono" style="font-size:11px;color:#94a3b8;">pgF Desktop v0.1.0 · Design V2 (демо)</span>
-              </div>
-              <div class="preview-tabs">
-                <button class="preview-tab active" onclick="switchPreviewTab(this, 'tab-projects')">Проекты и очереди</button>
-                <button class="preview-tab" onclick="switchPreviewTab(this, 'tab-proxies')">Профили и прокси</button>
-                <button class="preview-tab" onclick="switchPreviewTab(this, 'tab-seo')">SEO-аудит</button>
-                <button class="preview-tab" onclick="switchPreviewTab(this, 'tab-lic')">Лицензия</button>
-              </div>
-              <div class="preview-body" id="previewBody">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Для кого pgF -->
-        <section class="section" id="s1-audience">
-          <div class="container">
-            <h2 class="section-title">Кому подходит pgF</h2>
-            <p class="section-sub">Единый инструмент для тех, кому важны локальный контроль данных, стабильные очереди и предсказуемое лицензирование.</p>
-            <div class="cards-3">
-              <div class="card card-pad">
-                <div class="badge badge-info" style="margin-bottom:10px;">SEO-специалисты</div>
-                <h3 style="margin:0 0 8px;font-size:16px;">HTTP и Rendered SEO-аудиты</h3>
-                <p style="margin:0;color:var(--text-secondary);font-size:13px;">
-                  Проверка мета-тегов, индексации, редиректов и DOM после рендера JS. Модуль SEO подключается на всю лицензию целиком.
-                </p>
-              </div>
-              <div class="card card-pad">
-                <div class="badge badge-active" style="margin-bottom:10px;">Прогрев и автоматизация</div>
-                <h3 style="margin:0 0 8px;font-size:16px;">Профили, прокси и схемы</h3>
-                <p style="margin:0;color:var(--text-secondary);font-size:13px;">
-                  Гибкие очереди заданий для Google и Яндекс, управление браузерными профилями и пулами прокси без передачи секретов в облако.
-                </p>
-              </div>
-              <div class="card card-pad">
-                <div class="badge badge-neutral" style="margin-bottom:10px;">Команды и агентства</div>
-                <h3 style="margin:0 0 8px;font-size:16px;">Несколько лицензий в одном кабинете</h3>
-                <p style="margin:0;color:var(--text-secondary);font-size:13px;">
-                  Разделяйте рабочие фермы, офисные ПК и тестовые машины по отдельным лицензиям с гибким числом устройств и автопродлением.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Тариф и калькулятор -->
-        <section class="section" id="s1-pricing" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-          <div class="container">
-            <h2 class="section-title">Прозрачный тариф и расчёт стоимости</h2>
-            <p class="section-sub">Один основной гибкий тариф из админки: выберите срок, нужное число устройств и опциональный модуль SEO.</p>
-
-            <div class="pricing-box">
-              <div class="card card-pad" style="background:var(--surface-muted);">
-                <div class="opt-group">
-                  <span class="opt-label">Срок действия лицензии</span>
-                  <div class="seg-control" id="pubPeriodControl">
-                    <button class="seg-btn active" onclick="setPubPeriod(30, this)">30 дней</button>
-                    <button class="seg-btn" onclick="setPubPeriod(90, this)">90 дней (-10%)</button>
-                    <button class="seg-btn" onclick="setPubPeriod(180, this)">180 дней (-15%)</button>
-                  </div>
-                </div>
-
-                <div class="opt-group">
-                  <span class="opt-label">Устройства (1 базовое включено, доп. +1 000 ₽ / 30 дн.)</span>
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <button class="btn btn-secondary btn-sm" onclick="changePubDevices(-1)">−</button>
-                    <strong class="mono" style="font-size:16px;" id="pubDevCount">2 устройства</strong>
-                    <button class="btn btn-secondary btn-sm" onclick="changePubDevices(1)">+</button>
-                  </div>
-                </div>
-
-                <div class="opt-group" style="margin-bottom:0;">
-                  <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:13px;">
-                    <input type="checkbox" id="pubSeoCheck" checked onchange="recalcPubPrice()" style="width:16px;height:16px;accent-color:var(--primary);" />
-                    <span>Модуль SEO-аудитов (на всю лицензию, +2 000 ₽ / 30 дн.)</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="card card-pad" style="border-color:var(--primary-border);">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                  <span style="font-weight:700;font-size:16px;">pgF Pro · Конфигурация</span>
-                  <span class="badge badge-info" id="pubSummaryBadge">30 дн. · 2 устр. · SEO</span>
-                </div>
-                <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;" id="pubTotalPrice">11 000 ₽</div>
-                <div style="font-size:12px;color:var(--text-muted);margin-bottom:18px;" id="pubPriceBreakdown">
-                  База 8 000 ₽ + 1 доп. устр. 1 000 ₽ + SEO 2 000 ₽
-                </div>
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                  <button class="btn btn-primary btn-lg" onclick="goScreen('s5')">Перейти к покупке (выставить счёт) →</button>
-                  <button class="btn btn-secondary" onclick="goScreen('s2')">Начать пробный период (14 дней)</button>
-                </div>
-                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">
-                  1. Настройте тариф → 2. Скопируйте ключ в кабинете → 3. Активируйте pgF на ПК
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <footer class="pub-footer">
-          <div class="container pub-footer-inner">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <strong>pgF</strong>
-              <span>· Локальная автоматизация и SEO для Windows</span>
-            </div>
-            <div style="display:flex;gap:18px;flex-wrap:wrap;">
-              <a href="javascript:void(0)" onclick="goScreen('s6',{tab:'docs'})">Документация</a>
-              <a href="javascript:void(0)" onclick="goScreen('s6',{tab:'wiki'})">Wiki и ошибки</a>
-              <a href="javascript:void(0)" onclick="scrollToEl('s1-pricing')">Тариф</a>
-              <a href="javascript:void(0)" onclick="goScreen('s2')">Войти в кабинет</a>
-              <a href="javascript:void(0)" onclick="showToast('Открыты условия лицензионного соглашения')">Условия</a>
-            </div>
-          </div>
-        </footer>
-      </section>
-
-
-      <!-- =====================================================================
-           CABINET SHELL (SCREENS 2, 3, 4, 5)
-           ===================================================================== -->
-      <div id="cabinetShell" style="display:none;">
-        <header class="cab-topbar">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button class="burger-btn" aria-label="Меню кабинета" onclick="toggleMobileMenu('cabinet')">☰</button>
-            <div class="logo-mark" onclick="goScreen('s1')">
-              <span class="logo-icon">pgF</span>
-              <span>Кабинет</span>
-            </div>
-          </div>
-          <div class="cab-search" onclick="goScreen('s6')">
-            <span>🔍</span>
-            <span style="flex:1;">Поиск в Документации и Wiki...</span>
-            <span class="mono" style="font-size:11px;background:#e2e8f0;padding:1px 6px;border-radius:4px;">Ctrl+K</span>
-          </div>
-          <div class="cab-user-area">
-            <div class="balance-chip" onclick="goScreen('s5')" style="cursor:pointer;">
-              <span>Баланс: <strong>6 000 ₽</strong></span>
-              <span style="color:var(--text-muted);">(Осн: 4 000 · Бон: 2 000)</span>
-            </div>
-            <span style="font-size:13px;color:var(--text-secondary);" class="hide-sm">alex.k@example.com</span>
-            <button class="btn btn-secondary btn-sm" onclick="goScreen('s1')">Выйти</button>
-          </div>
-        </header>
-
-        <div class="cab-layout">
-          <aside class="cab-sidebar">
-            <button class="nav-item" id="nav-s2-home" onclick="goScreen('s2-home')">🏠 Главная кабинета</button>
-            <button class="nav-item" id="nav-s2" onclick="goScreen('s2')">🔑 Мои лицензии</button>
-            <button class="nav-item" id="nav-s5-list" onclick="goScreen('s5-list')">💳 Баланс и счета</button>
-            <button class="nav-item" id="nav-s2-referrals" onclick="goScreen('s2-referrals')">🎁 Рефералы</button>
-            <button class="nav-item" id="nav-s2-support" onclick="goScreen('s2-support')">💬 Поддержка</button>
-            <button class="nav-item" id="nav-s2-downloads" onclick="goScreen('s2-downloads')">⬇️ Скачать pgF</button>
-            <button class="nav-item" id="nav-s2-settings" onclick="goScreen('s2-settings')">⚙️ Настройки</button>
-            <div class="nav-divider"></div>
-            <button class="nav-item" onclick="goScreen('s6',{tab:'docs'})">📘 Документация</button>
-            <button class="nav-item" onclick="goScreen('s6',{tab:'wiki'})">🩺 Wiki и ошибки</button>
-          </aside>
-
-          <main class="cab-main">
-
-            <!-- ===============================================================
-                 ЭКРАН 2: «МОИ ЛИЦЕНЗИИ» (/app/licenses)
-                 =============================================================== -->
-            <section class="screen" id="s2">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Мои лицензии <span style="color:var(--text-muted);font-weight:600;" id="licTotalCount">(4)</span></h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">
-                    Управляйте ключами, сроками действия, автопродлением и устройствами каждой лицензии отдельно.
-                  </p>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn btn-primary" onclick="openBuyNewModal()">+ Купить лицензию</button>
-                  <button class="btn btn-secondary" onclick="openTrialModal()">Пробный период</button>
-                  <button class="btn btn-secondary" onclick="openTransferModal()">Перенести от реселлера</button>
-                </div>
-              </div>
-
-              <div class="filter-bar">
-                <div class="seg-control" id="licFilterPills">
-                  <button class="seg-btn active" onclick="filterLicenses('ALL', this)">Все</button>
-                  <button class="seg-btn" onclick="filterLicenses('ACTIVE', this)">Активные</button>
-                  <button class="seg-btn" onclick="filterLicenses('TRIAL', this)">Триал</button>
-                  <button class="seg-btn" onclick="filterLicenses('EXPIRED', this)">Истекшие</button>
-                </div>
-                <input type="text" class="input" id="licSearchInput" placeholder="Поиск по названию или LIC-..." oninput="renderLicensesList()" style="min-width:240px;" />
-              </div>
-
-              <div id="licensesListContainer">
-                <!-- Rendered by JS -->
-              </div>
-            </section>
-
-            <!-- ===============================================================
-                 ЭКРАН 3: КАРТОЧКА ЛИЦЕНЗИИ (/app/licenses/[id])
-                 =============================================================== -->
-            <section class="screen" id="s3">
-              <button class="breadcrumb" onclick="goScreen('s2')">← Назад к «Моим лицензиям»</button>
-
-              <div class="card card-pad" style="margin-bottom:16px;">
-                <div class="lic-card-top">
-                  <div>
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                      <h1 class="page-title" id="s3Name">Рабочая ферма #1</h1>
-                      <button class="btn btn-secondary btn-sm" onclick="renameCurrentLicense()">Ред. название</button>
-                    </div>
-                    <div class="mono" style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="s3Meta">
-                      Public ID: LIC-A1B2C3D4E5F6 · Источник: Прямая покупка
-                    </div>
-                  </div>
-                  <span class="badge badge-active" id="s3StatusBadge">ACTIVE</span>
-                </div>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:13px;">
-                  <div>
-                    <span style="color:var(--text-muted);">Личное примечание:</span>
-                    <strong id="s3Note">«Основной сервер Google/Яндекс»</strong>
-                  </div>
-                  <button class="btn btn-ghost btn-sm" onclick="editNoteCurrentLicense()">Изменить примечание</button>
-                </div>
-              </div>
-
-              <div class="grid-2" style="margin-bottom:16px;">
-                <div class="card card-pad">
-                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:10px;">
-                    Срок действия и права
-                  </div>
-                  <div style="font-size:18px;font-weight:800;margin-bottom:4px;" id="s3Expiry">До 25.12.2026 (осталось 30 дн.)</div>
-                  <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
-                    Лимит устройств: <strong id="s3DeviceSummary">2 из 2 занято</strong>
-                  </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;" id="s3Rights">
-                    <span class="badge badge-info">✓ Desktop</span>
-                    <span class="badge badge-info">✓ SEO (на всю лицензию)</span>
-                  </div>
-                </div>
-
-                <div class="card card-pad">
-                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:10px;">
-                    Автопродление
-                  </div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-                    <span id="s3AutoRenewBadge" class="autorenew-tag"><span class="autorenew-dot"></span> Автопродление включено</span>
-                    <button class="btn btn-secondary btn-sm" id="s3AutoRenewBtn" onclick="toggleAutoRenew()">Выключить</button>
-                  </div>
-                  <div style="font-size:12px;color:var(--text-secondary);" id="s3AutoRenewNote">
-                    Следующее списание: 25.12.2026 (10 000 ₽) с внутреннего баланса по актуальной цене.
-                  </div>
-                </div>
-              </div>
-
-              <!-- Текущий лицензионный ключ -->
-              <div class="card card-pad" style="margin-bottom:16px;border-color:var(--primary-border);">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-                  <div>
-                    <div style="font-weight:700;font-size:15px;">Текущий лицензионный ключ</div>
-                    <div style="font-size:12px;color:var(--text-muted);">Введите этот ключ в настольном приложении pgF</div>
-                  </div>
-                  <span class="badge badge-active">Ключ: ACTIVE</span>
-                </div>
-                <div class="lic-key-row">
-                  <code class="mono" style="font-size:16px;font-weight:700;letter-spacing:0.03em;" id="s3KeyValue">PGF-7K9M-4X2Q-8P5N-3V1R</code>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button class="btn btn-primary" onclick="copyCurrentKey()">📋 Копировать ключ</button>
-                    <button class="btn btn-secondary" onclick="openRotateKeyModal()">Заменить ключ</button>
-                  </div>
-                </div>
-                <div style="font-size:12px;color:var(--text-muted);">
-                  Подсказка: замена ключа обновит ключ на месте; оплаченный срок, права и привязанные устройства сохранятся.
-                </div>
-              </div>
-
-              <!-- Действия по лицензии -->
-              <div class="card card-pad">
-                <div style="font-weight:700;font-size:14px;margin-bottom:12px;">Действия по этой лицензии</div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                  <button class="btn btn-primary" onclick="goScreen('s4')" id="s3DevicesBtn">
-                    Устройства этой лицензии (2 / 2) →
-                  </button>
-                  <button class="btn btn-secondary" onclick="openRenewModal()">
-                    Продлить / изменить опции
-                  </button>
-                  <button class="btn btn-secondary" onclick="openUpsellModal()">
-                    Докупить устройства / SEO
-                  </button>
-                  <button class="btn btn-ghost" onclick="goScreen('s6',{article:'activation'})">
-                    Как активировать ключ ↗
-                  </button>
-                  <button class="btn btn-ghost" onclick="openSupportModal()">
-                    Написать в поддержку
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- ===============================================================
-                 ЭКРАН 4: УСТРОЙСТВА ВЫБРАННОЙ ЛИЦЕНЗИИ (/app/licenses/[id]/devices)
-                 =============================================================== -->
-            <section class="screen" id="s4">
-              <button class="breadcrumb" onclick="goScreen('s3')" id="s4BackBtn">← Назад к карточке «Рабочая ферма #1»</button>
-
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title" id="s4Title">Устройства лицензии «Рабочая ферма #1»</h1>
-                  <div class="mono" style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="s4SubId">Public ID: LIC-A1B2C3D4E5F6</div>
-                </div>
-                <button class="btn btn-primary" onclick="openUpsellModal()">+ Докупить устройства / модули</button>
-              </div>
-
-              <!-- Slot & Limit KPIs -->
-              <div class="grid-2" style="margin-bottom:16px;">
-                <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;">
-                  <div>
-                    <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ЗАНЯТО МЕСТ</div>
-                    <div style="font-size:26px;font-weight:800;margin-top:2px;" id="s4SlotCounter">2 из 2</div>
-                  </div>
-                  <span class="badge badge-warning" id="s4SlotBadge">Все слоты заняты</span>
-                </div>
-                <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;">
-                  <div>
-                    <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ЛИМИТ ОТВЯЗОК ЗА 30 ДНЕЙ</div>
-                    <div style="font-size:20px;font-weight:800;margin-top:2px;" id="s4UnbindQuota">Использовано 1 из 3</div>
-                  </div>
-                  <span class="badge badge-neutral" id="s4QuotaLeft">Осталось 2</span>
-                </div>
-              </div>
-
-              <div class="callout callout-info">
-                <span style="font-size:16px;">ℹ️</span>
-                <div>
-                  <strong>Удаление pgF с ПК не освобождает слот — отвяжите устройство здесь.</strong><br />
-                  Слот освобождается сразу, но ранее выданный подписанный офлайн-допуск на старом ПК может действовать до следующей проверки (≤ 12 ч) или истечения (≤ 24 ч).
-                </div>
-              </div>
-
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <h2 style="font-size:16px;font-weight:700;margin:0;" id="s4ActiveHeading">Активные устройства (2)</h2>
-                <button class="btn btn-ghost btn-sm" onclick="resetDevicesDemo()" id="s4ResetBtn" style="display:none;">↺ Вернуть 2 из 2 (демо)</button>
-              </div>
-
-              <div id="s4DevicesList">
-                <!-- Rendered by JS -->
-              </div>
-
-              <div class="card card-pad" style="margin-top:20px;">
-                <h3 style="font-size:15px;font-weight:700;margin:0 0 12px;">История привязок и отвязок этой лицензии</h3>
-                <div id="s4HistoryList" style="font-size:13px;">
-                  <!-- Rendered by JS -->
-                </div>
-              </div>
-            </section>
-
-            <!-- ===============================================================
-                 ЭКРАН 5: РУЧНОЙ СЧЁТ (/app/billing/invoices/[id])
-                 =============================================================== -->
-            <section class="screen" id="s5">
-              <button class="breadcrumb" onclick="goScreen('s5-list')">← Баланс и платежи (/app/billing)</button>
-
-              <div class="page-header">
-                <div>
-                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    <h1 class="page-title mono">Счёт #INV-2026-000142</h1>
-                    <span class="badge badge-warning" id="s5StatusBadge">● Подтверждение на проверке</span>
-                  </div>
-                  <div style="font-size:13px;color:var(--text-secondary);margin-top:6px;" id="s5Purpose">
-                    Назначение: <strong>Покупка новой лицензии pgF (30 дн., 2 устр., SEO)</strong>
-                  </div>
-                </div>
-                <div class="seg-control" title="Демо-переключатель состояния счёта" id="s5StateSwitch">
-                  <button class="seg-btn" onclick="setInvoiceState('AWAITING', this)">Ожидает</button>
-                  <button class="seg-btn active" onclick="setInvoiceState('UNDER_REVIEW', this)">На проверке</button>
-                  <button class="seg-btn" onclick="setInvoiceState('PAID', this)">Оплачен</button>
-                </div>
-              </div>
-
-              <!-- Fixed price & timer banner -->
-              <div class="callout callout-warning" id="s5StateBanner">
-                <span style="font-size:16px;">⏳</span>
-                <div>
-                  <strong>Срок оплаты: до 27.11.2026 10:30 (осталось 22 ч 15 мин)</strong><br />
-                  Цена, валюта, состав заказа и условия лицензии <strong>зафиксированы при выставлении</strong>. Так как подтверждение подано в срок, условия сохраняются до решения администратора даже при изменении тарифа.
-                </div>
-              </div>
-
-              <div class="grid-2" style="align-items:start;">
-                <!-- Состав заказа и зафиксированная цена -->
-                <div class="card card-pad">
-                  <div style="font-weight:700;font-size:15px;margin-bottom:12px;">Зафиксированный состав заказа и расчёт</div>
-                  <table class="invoice-table" id="s5InvoiceTable">
-                    <!-- Rendered by JS -->
-                  </table>
-                  <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);">
-                    Средства прямой оплаты идут строго на этот заказ и не списываются на автопродление других лицензий.
-                  </div>
-                </div>
-
-                <!-- Реквизиты и статус подтверждения -->
-                <div style="display:flex;flex-direction:column;gap:16px;">
-                  <div class="card card-pad">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                      <div style="font-weight:700;font-size:15px;">Реквизиты оплаты</div>
-                      <div class="seg-control" id="s5PayMethodSwitch">
-                        <button class="seg-btn active" onclick="setPayMethod('USDT', this)">USDT TRC-20</button>
-                        <button class="seg-btn" onclick="setPayMethod('BANK', this)">Банк. перевод</button>
-                      </div>
-                    </div>
-                    <div id="s5RequisitesBox">
-                      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
-                        Способ: <strong>Криптовалюта USDT (сеть TRC-20)</strong>
-                      </div>
-                      <div class="lic-key-row" style="margin-bottom:8px;">
-                        <code class="mono" style="font-size:12px;word-break:break-all;">TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t</code>
-                        <button class="btn btn-secondary btn-sm" onclick="copyText('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t','Адрес кошелька скопирован')">Копировать</button>
-                      </div>
-                    </div>
-                    <div style="font-size:12px;color:var(--text-muted);" id="s5TransferSum">
-                      Сумма к переводу: <strong>7 000 ₽</strong> (эквивалент 72.50 USDT на момент выставления).
-                    </div>
-                  </div>
-
-                  <div class="card card-pad" id="s5ProofCard">
-                    <!-- Rendered by JS based on state -->
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Баланс и платежи (/app/billing — §3.3) -->
-            <section class="screen" id="s5-list">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Баланс и платежи (/app/billing)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Раздельный учёт основных и бонусных средств, пополнение баланса и активные ручные счета.</p>
-                </div>
-              </div>
-
-              <div class="cards-3" style="margin-bottom:16px;">
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ОСНОВНОЙ БАЛАНС</div>
-                  <div style="font-size:24px;font-weight:800;margin-top:4px;">4 000 ₽</div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">БОНУСНЫЙ БАЛАНС</div>
-                  <div style="font-size:24px;font-weight:800;margin-top:4px;color:var(--info);">2 000 ₽</div>
-                  <div style="font-size:11px;color:var(--text-muted);">Списывается в первую очередь</div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ИТОГО ДОСТУПНО</div>
-                  <div style="font-size:24px;font-weight:800;margin-top:4px;color:var(--success);">6 000 ₽</div>
-                </div>
-              </div>
-
-              <div class="grid-2" style="margin-bottom:16px;align-items:start;">
-                <div class="card card-pad">
-                  <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Пополнить основной баланс</div>
-                  <div style="display:flex;gap:8px;margin-bottom:12px;">
-                    <input class="input mono" id="topupAmountInput" value="5000" style="flex:1;" />
-                    <button class="btn btn-primary" onclick="submitTopupToInvoice()">Выставить счёт →</button>
-                  </div>
-                  <div class="callout callout-warning" style="margin-bottom:0;">
-                    <span>⚠️</span>
-                    <div>После зачисления на баланс будут автоматически продлены просроченные лицензии с включённым автопродлением (по очереди <code class="mono">period_end ASC</code>).</div>
-                  </div>
-                </div>
-
-                <div class="card card-pad">
-                  <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Активные ручные счета</div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:var(--surface-muted);border:1px solid var(--border);border-radius:8px;">
-                    <div>
-                      <strong class="mono">#INV-2026-000142</strong> · <span class="badge badge-warning">Подтверждение на проверке</span>
-                      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">7 000 ₽ · Действует до 27.11.2026 10:30</div>
-                    </div>
-                    <button class="btn btn-primary btn-sm" onclick="goScreen('s5')">Открыть счёт →</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card card-pad">
-                <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Финансовая история</div>
-                <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
-                  <span>18.11.2026 · Реферальное начисление (заказ #U-4082)</span>
-                  <strong style="color:var(--info);" class="mono">+2 000 ₽ (Бонусы)</strong>
-                </div>
-                <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;font-size:13px;">
-                  <span>01.11.2026 · Пополнение основного баланса (#INV-2026-000091)</span>
-                  <strong style="color:var(--success);" class="mono">+4 000 ₽ (Основные)</strong>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Главная (/app) -->
-            <section class="screen" id="s2-home">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Главная кабинета (/app)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Сводка баланса, лицензий, ближайших автопродлений и персональной скидки.</p>
-                </div>
-                <button class="btn btn-primary" onclick="openBuyNewModal()">+ Купить лицензию</button>
-              </div>
-              <div class="cards-3" style="margin-bottom:16px;">
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ДОСТУПНЫЙ БАЛАНС</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;">6 000 ₽</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">Основные: <strong>4 000 ₽</strong> · Бонусные: <strong style="color:var(--info);">2 000 ₽</strong></div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ЛИЦЕНЗИИ</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;">2 активны</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">1 триал · 1 истекшая · <a href="javascript:void(0)" onclick="goScreen('s2')">Открыть все →</a></div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ПЕРСОНАЛЬНАЯ СКИДКА</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;color:var(--success);">10%</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">Применяется автоматически на покупки и продления</div>
-                </div>
-              </div>
-              <div class="card card-pad">
-                <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Ближайшие автопродления</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);">
-                  <div>
-                    <strong>Рабочая ферма #1</strong> <span class="mono" style="font-size:12px;color:var(--text-muted);">LIC-A1B2C3D4E5F6</span>
-                    <div style="font-size:12px;color:var(--text-secondary);">Списание 25.12.2026 · Сумма: 9 900 ₽</div>
-                  </div>
-                  <span class="badge badge-warning">Не хватает 3 900 ₽</span>
-                </div>
-                <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-                  <button class="btn btn-primary btn-sm" onclick="goScreen('s5')">Пополнить баланс / счета</button>
-                  <button class="btn btn-secondary btn-sm" onclick="goScreen('s2')">Управление лицензиями</button>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Рефералы (/app/referrals) -->
-            <section class="screen" id="s2-referrals">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Реферальная программа</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Вознаграждение 10% начисляется на бонусный баланс только с реально оплаченных заказов.</p>
-                </div>
-              </div>
-              <div class="card card-pad" style="margin-bottom:16px;">
-                <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Ваша реферальная ссылка</div>
-                <div class="lic-key-row">
-                  <code class="mono" style="font-size:13px;">https://pgf.example/register?ref=ALEX2026</code>
-                  <button class="btn btn-primary btn-sm" onclick="copyText('https://pgf.example/register?ref=ALEX2026','Реферальная ссылка скопирована')">Копировать</button>
-                </div>
-                <div style="font-size:12px;color:var(--text-secondary);">Статус при закрытой регистрации (<code class="mono">INVITE_ONLY</code>): <span class="badge badge-active">Право приглашать включено</span></div>
-              </div>
-              <div class="card card-pad">
-                <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Начисления и корректировки</div>
-                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
-                  <span>18.11.2026 · Заказ пользователя #U-4082 (оплачено 20 000 ₽)</span>
-                  <strong style="color:var(--success);" class="mono">+2 000 ₽ (Бонусы)</strong>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Поддержка (/app/support) -->
-            <section class="screen" id="s2-support">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Поддержка (/app/support)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Обращения привязываются к Public ID (LIC-...). Никогда не отправляйте секретный ключ PGF-...</p>
-                </div>
-                <button class="btn btn-primary" onclick="openSupportModal()">+ Создать тикет</button>
-              </div>
-              <div class="card card-pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);">
-                  <div>
-                    <strong>#TCK-1042 · Проверка оплаты по счёту #INV-2026-000142</strong>
-                    <div style="font-size:12px;color:var(--text-muted);">Категория: Биллинг · Обновлён: 26.11.2026 00:50</div>
-                  </div>
-                  <span class="badge badge-warning">IN_PROGRESS</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;">
-                  <div>
-                    <strong>#TCK-0988 · Перенос рабочего ПК (LIC-A1B2C3D4E5F6)</strong>
-                    <div style="font-size:12px;color:var(--text-muted);">Категория: Устройства · Закрыт: 12.11.2026</div>
-                  </div>
-                  <span class="badge badge-neutral">CLOSED</span>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Скачать pgF (/app/downloads) -->
-            <section class="screen" id="s2-downloads">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Скачать pgF (/app/downloads)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Актуальная подписанная сборка из контура обновлений (§7.2). Отозванные (YANKED) версии скрыты.</p>
-                </div>
-              </div>
-              <div class="card card-pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-                  <div>
-                    <strong style="font-size:18px;">pgF Desktop v0.1.0 (Windows 10/11 x64)</strong>
-                    <div class="mono" style="font-size:12px;color:var(--text-muted);margin-top:4px;">SHA-256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</div>
-                  </div>
-                  <button class="btn btn-primary" onclick="showToast('Загрузка pgF-0.1.0-win64.exe (демо)')">⬇️ Скачать установщик</button>
-                </div>
-                <div style="font-size:13px;color:var(--text-secondary);">
-                  Требуется PostgreSQL 17 · <a href="javascript:void(0)" onclick="goScreen('s6',{article:'activation'})">Инструкция по установке и активации →</a>
-                </div>
-              </div>
-            </section>
-
-            <!-- Кабинет: Настройки (/app/account) -->
-            <section class="screen" id="s2-settings">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Настройки аккаунта (/app/account)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Безопасность, привязка Telegram-бота, 2FA, резервные коды и сессии.</p>
-                </div>
-              </div>
-              <div class="grid-2">
-                <div class="card card-pad">
-                  <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Telegram-бот и 2FA</div>
-                  <div style="font-size:13px;margin-bottom:10px;">Telegram: <span class="badge badge-active">Привязан (@alex_pgf)</span></div>
-                  <div style="font-size:13px;margin-bottom:12px;">Двухфакторная защита (2FA): <span class="badge badge-warning">Выключена</span></div>
-                  <button class="btn btn-primary btn-sm" onclick="showToast('2FA через Telegram-бота включена (демо)')">Включить 2FA в Telegram</button>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Пароль и удаление аккаунта</div>
-                  <button class="btn btn-secondary btn-sm" style="margin-bottom:10px;" onclick="showToast('Смена пароля сбросит все прочие сессии (authEpoch+1)')">Сменить пароль</button>
-                  <div style="font-size:12px;color:var(--text-muted);">Самостоятельное удаление аккаунта заблокировано при наличии активных лицензий или средств на балансе.</div>
-                </div>
-              </div>
-            </section>
-
-          </main>
-        </div>
-      </div>
-
-
-      <!-- =====================================================================
-           ЭКРАН 6: ДОКУМЕНТАЦИЯ И WIKI (/docs и /wiki — всегда публично)
-           ===================================================================== -->
-      <section class="screen" id="s6">
-        <header class="pub-header">
-          <div class="container pub-header-inner">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <button class="burger-btn" aria-label="Меню" onclick="toggleMobileMenu('help')">☰</button>
-              <div class="logo-mark" onclick="goScreen('s1')">
-                <span class="logo-icon">pgF</span>
-                <span>pgF Помощь</span>
-              </div>
-            </div>
-            <nav class="pub-nav">
-              <button onclick="goScreen('s1')">Главная</button>
-              <button onclick="goScreen('s1', {scroll:'s1-pricing'})">Тариф</button>
-              <button style="color:var(--primary);font-weight:700;" onclick="selectHelpArticle('activation')">Документация</button>
-              <button style="color:var(--primary);font-weight:700;" onclick="selectHelpArticle('node-limit')">Wiki и ошибки</button>
-            </nav>
-            <div class="pub-actions">
-              <button class="btn btn-primary btn-sm" onclick="goScreen('s2')">В кабинет</button>
-            </div>
-          </div>
-        </header>
-
-        <div class="help-hero">
-          <div class="container">
-            <div style="text-align:center;max-width:720px;margin:0 auto 20px;">
-              <div class="badge badge-active" style="margin-bottom:10px;">Открыто всегда без авторизации</div>
-              <h1 class="page-title" style="font-size:28px;margin-bottom:8px;">Документация и Wiki pgF</h1>
-              <p style="color:var(--text-secondary);margin:0;">
-                Единый поиск по пошаговым инструкциям и диагностике ошибок.
-              </p>
-            </div>
-
-            <div class="help-search-wrap">
-              <span style="position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;">🔍</span>
-              <input type="text" class="help-search-input" id="helpSearchInput" placeholder="Поиск: активация, NODE_LIMIT, лимит устройств, триал, 24ч..." oninput="filterHelp()" />
-              <span class="mono" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-muted);background:#e2e8f0;padding:3px 7px;border-radius:5px;">Ctrl+K</span>
-            </div>
-
-            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
-              <span style="font-size:12px;color:var(--text-muted);align-self:center;">Часто ищут:</span>
-              <button class="chip" onclick="quickHelpSearch('активация','activation')">Активация ключа</button>
-              <button class="chip" onclick="quickHelpSearch('Лимит устройств','node-limit')">NODE_LIMIT (Лимит устройств)</button>
-              <button class="chip" onclick="quickHelpSearch('триал','trial')">Пробный период</button>
-              <button class="chip" onclick="quickHelpSearch('счёт','invoice')">Оплата по счёту</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="container" style="padding-top:28px;padding-bottom:48px;">
-          <div class="grid-2" style="margin-bottom:24px;">
-            <!-- Документация (/docs) -->
-            <div class="card card-pad">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <span class="badge badge-info">ДОКУМЕНТАЦИЯ (/docs)</span>
-                <span style="font-size:12px;color:var(--text-muted);">Пошаговые инструкции</span>
-              </div>
-              <div id="docsNavList">
-                <div class="doc-link-item" data-search="требования система windows postgresql dpapi" onclick="selectHelpArticle('requirements')">
-                  <span>1. Требования к системе (Windows / PostgreSQL 17)</span><span>→</span>
-                </div>
-                <div class="doc-link-item active" id="doc-item-activation" data-search="активация ключ триал запуск 24ч 12ч handshake" onclick="selectHelpArticle('activation')">
-                  <span>2. Триал и активация ключа (политика 24 ч / 12 ч)</span><span>→</span>
-                </div>
-                <div class="doc-link-item" data-search="устройства отвязка перенос лимит 3 30 дней" onclick="selectHelpArticle('unlink-doc')">
-                  <span>3. Управление устройствами и отвязка (3 за 30 дн.)</span><span>→</span>
-                </div>
-                <div class="doc-link-item" data-search="счёт оплата баланс автопродление" onclick="selectHelpArticle('invoice')">
-                  <span>4. Кабинет, ручной счёт и автопродление</span><span>→</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Wiki и ошибки (/wiki) -->
-            <div class="card card-pad">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <span class="badge badge-warning">WIKI И ОШИБКИ (/wiki)</span>
-                <span style="font-size:12px;color:var(--text-muted);">Симптом → Решение</span>
-              </div>
-              <div id="wikiNavList">
-                <div class="doc-link-item" id="wiki-item-node-limit" data-search="node_limit лимит устройств занято слот отвязать" onclick="selectHelpArticle('node-limit')">
-                  <span><code class="mono">NODE_LIMIT</code> — Лимит устройств исчерпан</span><span>→</span>
-                </div>
-                <div class="doc-link-item" data-search="lease_expired истек допуск офлайн 24ч" onclick="selectHelpArticle('lease-expired')">
-                  <span><code class="mono">LEASE_EXPIRED</code> — Истёк локальный допуск</span><span>→</span>
-                </div>
-                <div class="doc-link-item" data-search="trial_local_data_too_old триал пробный период отказ" onclick="selectHelpArticle('trial')">
-                  <span><code class="mono">TRIAL_LOCAL_DATA_TOO_OLD</code> — Отказ триала</span><span>→</span>
-                </div>
-                <div class="doc-link-item" data-search="job_license_feature_missing seo модуль право" onclick="selectHelpArticle('seo-missing')">
-                  <span><code class="mono">JOB_LICENSE_FEATURE_MISSING</code> — Нет права SEO</span><span>→</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Active Article Reader -->
-          <div class="card card-pad" id="helpArticleReader">
-            <!-- Rendered by JS -->
-          </div>
-
-          <div class="callout callout-info" style="margin-top:20px;margin-bottom:0;">
-            <span>💬</span>
-            <div>
-              <strong>Нужна помощь оператора?</strong> Создайте тикет в кабинете (<a href="javascript:void(0)" onclick="goScreen('s2')">/app/support</a>) или через кнопку «Поддержка» в официальном Telegram-боте pgF.
-              <strong>Никогда не присылайте секретный ключ <code>PGF-...</code></strong> — указывайте только <code>Public ID (LIC-...)</code>.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           ЭКРАН 7: КАБИНЕТ АДМИНИСТРАТОРА (/admin — §3.4)
-           ===================================================================== -->
-      <section class="screen" id="s7">
-        <header class="cab-topbar" style="background:#0f172a;color:#f8fafc;border-bottom-color:#1e293b;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button class="burger-btn" style="background:#1e293b;color:#f8fafc;border-color:#334155;" aria-label="Меню админки" onclick="toggleMobileMenu('admin')">☰</button>
-            <div class="logo-mark" style="color:#f8fafc;" onclick="switchAdminTab('adm-summary')">
-              <span class="logo-icon">pgF</span>
-              <span>Admin V2</span>
-            </div>
-            <span class="badge badge-active" style="font-size:11px;">2FA Telegram ✓</span>
-          </div>
-          <div class="cab-user-area">
-            <span style="font-size:12px;color:#94a3b8;" class="hide-sm">admin@pgf.local (ADMIN)</span>
-            <button class="btn btn-secondary btn-sm" onclick="goScreen('s2')">В клиентский кабинет</button>
-          </div>
-        </header>
-
-        <div class="cab-layout">
-          <aside class="cab-sidebar">
-            <button class="nav-item active" id="anav-adm-summary" onclick="switchAdminTab('adm-summary')">📊 Главная сводка</button>
-            <button class="nav-item" id="anav-adm-analytics" onclick="switchAdminTab('adm-analytics')">📈 Статистика и когорты</button>
-            <button class="nav-item" id="anav-adm-users" onclick="switchAdminTab('adm-users')">👥 Пользователи</button>
-            <button class="nav-item" id="anav-adm-licenses" onclick="switchAdminTab('adm-licenses')">🔑 Лицензии и lease_audit</button>
-            <button class="nav-item" id="anav-adm-plans" onclick="switchAdminTab('adm-plans')">🏷️ Тариф, триал и промо</button>
-            <button class="nav-item" id="anav-adm-billing" onclick="switchAdminTab('adm-billing')">💳 Счета и балансы <span class="badge badge-warning" style="margin-left:auto;padding:1px 6px;font-size:11px;">3</span></button>
-            <button class="nav-item" id="anav-adm-tickets" onclick="switchAdminTab('adm-tickets')">🎫 Тикеты и споры</button>
-            <button class="nav-item" id="anav-adm-settings" onclick="switchAdminTab('adm-settings')">⚙️ Настройки, контент, аудит</button>
-          </aside>
-
-          <main class="cab-main">
-            <!-- 1. Главная сводка (/admin) -->
-            <div class="adm-tab" id="adm-summary">
-              <div class="page-header">
-                <div>
-                  <h1 class="page-title">Сводка администратора (/admin)</h1>
-                  <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Оперативные показатели за день и месяц без смешивания ручных начислений с реальными поступлениями.</p>
-                </div>
-              </div>
-              <div class="cards-3" style="margin-bottom:16px;">
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">РЕАЛЬНЫЕ ПОСТУПЛЕНИЯ (МЕСЯЦ)</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;">412 000 ₽</div>
-                  <div style="font-size:12px;color:var(--success);">Сегодня: +24 000 ₽</div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">АКТИВНЫЕ / ИСТЕКШИЕ ЛИЦЕНЗИИ</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;">148 / 29</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">Триал активен: 19 · Конверсия: 31%</div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-size:12px;color:var(--text-muted);font-weight:600;">ОЧЕРЕДИ ОЖИДАНИЯ</div>
-                  <div style="font-size:26px;font-weight:800;margin:4px 0;color:var(--warning);">3 счета · 2 тикета</div>
-                  <div style="font-size:12px;color:var(--text-secondary);"><a href="javascript:void(0)" onclick="switchAdminTab('adm-billing')">Перейти к проверке счетов →</a></div>
-                </div>
-              </div>
-              <div class="card card-pad">
-                <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Суммарные обязательства на балансах</div>
-                <div style="font-size:13px;color:var(--text-secondary);">Пользователи (основные): <strong>84 500 ₽</strong> · Бонусные: <strong>31 200 ₽</strong> · Реселлеры: <strong>120 000 ₽</strong></div>
-              </div>
-            </div>
-
-            <!-- 2. Статистика (/admin/analytics) -->
-            <div class="adm-tab" id="adm-analytics" style="display:none;">
-              <div class="page-header">
-                <h1 class="page-title">Подробная статистика (/admin/analytics)</h1>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <select class="input" id="admPeriodFilter" onchange="renderAdminAnalytics()">
-                    <option value="nov">Ноябрь 2026</option>
-                    <option value="7d">Последние 7 дней</option>
-                    <option value="oct">Октябрь 2026</option>
-                  </select>
-                  <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
-                    <input type="checkbox" id="admCompareToggle" checked onchange="renderAdminAnalytics()" /> Сравнить с пред. периодом
-                  </label>
-                </div>
-              </div>
-              <div class="callout callout-info"><span>📊</span><div>Без двойного учёта (§13): внешние поступления, списания с ранее внесённого баланса, бонусы, возвраты и ручные корректировки учитываются в раздельных рядах.</div></div>
-              <div class="grid-2" id="admAnalyticsCards"></div>
-            </div>
-
-            <!-- 3. Пользователи (/admin/users) -->
-            <div class="adm-tab" id="adm-users" style="display:none;">
-              <h1 class="page-title" style="margin-bottom:12px;">Пользователи (/admin/users)</h1>
-              <div class="card card-pad" style="margin-bottom:14px;background:var(--surface-muted);">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                  <input class="input" id="admUserSearch" placeholder="Поиск: ID, email, @telegram или ключ PGF-..." oninput="renderAdminUsers()" style="flex:1;min-width:220px;" />
-                  <select class="input" id="admUserRole" onchange="renderAdminUsers()">
-                    <option value="ALL">Роль: Все</option>
-                    <option value="USER">USER</option>
-                    <option value="RESELLER">RESELLER</option>
-                    <option value="ADMIN">ADMIN</option>
-                  </select>
-                  <select class="input" id="admUserStatus" onchange="renderAdminUsers()">
-                    <option value="ALL">Статус: Все</option>
-                    <option value="ACTIVE">Активен</option>
-                    <option value="BANNED">Заблокирован</option>
-                  </select>
-                  <select class="input" id="admUserLic" onchange="renderAdminUsers()">
-                    <option value="ALL">Лицензии: Все</option>
-                    <option value="HAS_ACTIVE">Есть активные</option>
-                    <option value="NONE">Без активных</option>
-                  </select>
-                  <select class="input" id="admUserBal" onchange="renderAdminUsers()">
-                    <option value="ALL">Баланс: Любой</option>
-                    <option value="POSITIVE">Баланс &gt; 0 ₽</option>
-                  </select>
-                </div>
-                <div style="font-size:11px;color:var(--text-muted);">Ключ используется только как предикат поиска и никогда не возвращается в таблице (§3.4).</div>
-              </div>
-              <div id="admUsersList"></div>
-            </div>
-
-            <!-- 4. Лицензии и диагностика (/admin/licenses) -->
-            <div class="adm-tab" id="adm-licenses" style="display:none;">
-              <div class="page-header">
-                <h1 class="page-title">Лицензии и диагностика (/admin/licenses)</h1>
-                <button class="btn btn-primary btn-sm" onclick="showToast('Ручная выдача лицензии с правами Desktop + SEO (демо)')">+ Выдать вручную</button>
-              </div>
-              <div class="card card-pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-                  <div>
-                    <strong>Рабочая ферма #1</strong> (<code class="mono">LIC-A1B2C3D4E5F6</code>) · <span class="badge badge-active">ACTIVE</span>
-                    <div style="font-size:12px;color:var(--text-muted);">Отвязок за 30 дн.: 1 / 3 · Последний handshake: 2 ч назад</div>
-                  </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button class="btn btn-secondary btn-sm" onclick="showToast('Лимит отвязок сброшен администратором (0 / 3)')">Сбросить лимит отвязок</button>
-                    <button class="btn btn-danger btn-sm" onclick="showToast('Ключ отозван и перевыпущен')">Отозвать ключ</button>
-                  </div>
-                </div>
-                <div style="font-size:12px;color:var(--text-secondary);background:var(--surface-muted);padding:10px;border-radius:8px;" class="mono">
-                  lease_audit: 26.11 08:15 OK (PC-a1b2c3d4) · 26.11 05:10 OK (PC-9f8e7d6c) · 20.11 14:12 UNBIND (PC-77aa88bb)
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. Тариф, триал и промо (/admin/plans) -->
-            <div class="adm-tab" id="adm-plans" style="display:none;">
-              <h1 class="page-title" style="margin-bottom:12px;">Тариф, триал и промо (/admin/plans)</h1>
-              <div class="grid-2">
-                <div class="card card-pad">
-                  <div style="font-weight:700;margin-bottom:10px;">Единственный основной платный тариф</div>
-                  <div style="font-size:13px;display:grid;gap:8px;">
-                    <label>Базовая цена (30 дн., 1 устр.): <input class="input mono" value="8000" style="width:120px;margin-left:8px;" /></label>
-                    <label>Цена доп. устройства: <input class="input mono" value="1000" style="width:120px;margin-left:8px;" /></label>
-                    <label>Модуль SEO: <select class="input"><option selected>Отдельная опция (+2 000 ₽)</option><option>Включён в тариф</option><option>Отключён</option></select></label>
-                    <button class="btn btn-primary btn-sm" onclick="showToast('Тариф сохранён (действующие счета и оплаченные периоды не затронуты)')">Сохранить тариф</button>
-                  </div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-weight:700;margin-bottom:10px;">Пробный период (Trial) и возраст БД</div>
-                  <div style="font-size:13px;display:grid;gap:8px;">
-                    <label>Срок триала (дней): <input class="input mono" value="14" style="width:90px;margin-left:8px;" /></label>
-                    <label>Порог возраста локальной БД (дн.): <input class="input mono" value="15" style="width:90px;margin-left:8px;" /></label>
-                    <button class="btn btn-secondary btn-sm" onclick="showToast('Настройки триала обновлены')">Сохранить триал</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 6. Платежи, счета и балансы (/admin/billing) -->
-            <div class="adm-tab" id="adm-billing" style="display:none;">
-              <h1 class="page-title" style="margin-bottom:12px;">Очередь ручных счетов (/admin/billing)</h1>
-              <div class="filter-bar">
-                <select class="input" id="admBillStatus" onchange="renderAdminBilling()">
-                  <option value="ALL">Статус: Все в очереди</option>
-                  <option value="UNDER_REVIEW">UNDER_REVIEW</option>
-                  <option value="LATE_PAYMENT_REVIEW">LATE_PAYMENT_REVIEW</option>
-                  <option value="UNDERPAID_REVIEW">UNDERPAID_REVIEW</option>
-                  <option value="DUPLICATE_PROOF_DETECTED">DUPLICATE_PROOF_DETECTED</option>
-                </select>
-                <input class="input" id="admBillSearch" placeholder="Поиск по #INV-... или email" oninput="renderAdminBilling()" style="min-width:220px;" />
-              </div>
-              <div id="admBillingList"></div>
-            </div>
-
-            <!-- 7. Тикеты (/admin/tickets) -->
-            <div class="adm-tab" id="adm-tickets" style="display:none;">
-              <h1 class="page-title" style="margin-bottom:12px;">Тикеты, споры и жалобы (/admin/tickets)</h1>
-              <div class="card card-pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);">
-                  <div><strong>#TCK-1042</strong> · Биллинг · alex.k@example.com</div>
-                  <span class="badge badge-warning">OPEN</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;">
-                  <div><strong>#DSP-0018</strong> · Жалоба на реселлера (изолирована от реселлера!)</div>
-                  <span class="badge badge-danger">ESCALATED</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 8. Настройки, контент, аудит и бэкапы (/admin/settings) -->
-            <div class="adm-tab" id="adm-settings" style="display:none;">
-              <h1 class="page-title" style="margin-bottom:12px;">Настройки доступа, контент и аудит</h1>
-              <div class="grid-2" style="margin-bottom:16px;">
-                <div class="card card-pad">
-                  <div style="font-weight:700;margin-bottom:10px;">Независимые настройки доступа (§3.1)</div>
-                  <div style="display:grid;gap:10px;font-size:13px;">
-                    <label>Видимость витрины: <select class="input" style="width:100%;margin-top:4px;"><option selected>PUBLIC_WITH_PRICES (Витрина и цены всем)</option><option>PUBLIC_PRICES_AUTH_ONLY</option><option>PRIVATE_AUTH_ONLY</option></select></label>
-                    <label>Регистрация: <select class="input" style="width:100%;margin-top:4px;"><option selected>OPEN (Открытая)</option><option>INVITE_ONLY (Только по приглашению)</option></select></label>
-                    <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" /> Приостановить новые покупки</label>
-                    <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" /> Режим техобслуживания (handshake и /docs работают)</label>
-                    <button class="btn btn-primary btn-sm" onclick="showToast('Настройки видимости сохранены в аудит')">Сохранить настройки</button>
-                  </div>
-                </div>
-                <div class="card card-pad">
-                  <div style="font-weight:700;margin-bottom:10px;">Контент, релизы и бэкапы</div>
-                  <div style="display:grid;gap:8px;font-size:13px;">
-                    <div><button class="btn btn-secondary btn-sm" onclick="showToast('Редактор статей Docs/Wiki + API-ключи content:*')">📘 Управление Docs / Wiki</button></div>
-                    <div><button class="btn btn-secondary btn-sm" onclick="showToast('Публикация и YANK версий pgF + ключи releases:*')">📦 Релизы pgF (v0.1.0)</button></div>
-                    <div><button class="btn btn-secondary btn-sm" onclick="showToast('Резервная копия БД V2 создана и проверена')">💾 Бэкап БД V2</button></div>
-                  </div>
-                </div>
-              </div>
-              <div class="card card-pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-                  <div style="font-weight:700;">Append-only журнал аудита (/admin/audit, §14)</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <select class="input" id="admAuditEvent" onchange="renderAdminAudit()">
-                      <option value="ALL">Событие: Все</option>
-                      <option value="INVOICE_APPROVE">INVOICE_APPROVE</option>
-                      <option value="UNBIND">UNBIND</option>
-                      <option value="PLAN_UPDATE">PLAN_UPDATE</option>
-                      <option value="BAN">BAN</option>
-                    </select>
-                    <input class="input" id="admAuditSearch" placeholder="Пользователь / LIC-..." oninput="renderAdminAudit()" />
-                  </div>
-                </div>
-                <div id="admAuditList" style="font-size:12px;"></div>
-              </div>
-            </div>
-          </main>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           ЭКРАН 8: КАБИНЕТ РЕСЕЛЛЕРА (/reseller — обзор по §3.1, §6)
-           ===================================================================== -->
-      <section class="screen" id="s8">
-        <header class="cab-topbar">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="logo-mark" onclick="goScreen('s1')">
-              <span class="logo-icon">pgF</span>
-              <span>Reseller</span>
-            </div>
-            <span class="badge badge-info">Скидка реселлера: 25%</span>
-          </div>
-          <div class="cab-user-area">
-            <div class="balance-chip"><span>Баланс реселлера: <strong>45 000 ₽</strong></span></div>
-            <button class="btn btn-secondary btn-sm" onclick="goScreen('s2')">В клиентский кабинет</button>
-          </div>
-        </header>
-        <div class="container" style="padding-top:24px;padding-bottom:40px;">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Кабинет реселлера (/reseller)</h1>
-              <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13px;">Пул ключей (5 шт.), активация покупателям, автопродление выкл. по умолчанию, запросы аннулирования (§9).</p>
-            </div>
-            <button class="btn btn-primary" onclick="showToast('Новый ключ из пула активирован покупателю (демо)')">+ Активировать ключ из пула (5 / 5)</button>
-          </div>
-          <div class="card card-pad">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div>
-                <strong>Покупатель: @client_msk · LIC-RSL-9012</strong>
-                <div style="font-size:12px;color:var(--text-muted);">До: 25.12.2026 · Автопродление: выключено по умолчанию</div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-secondary btn-sm" onclick="showToast('Продление по реселлерской скидке 25%')">Продлить</button>
-                <button class="btn btn-danger btn-sm" onclick="showToast('Запрос аннулирования отправлен покупателю в Telegram-бот (/confirm/revocation/...)')">Запросить аннулирование</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </div>
-
-  <!-- Confirmation Modal (for Unbind & Rotate Key) -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px;font-size:18px;font-weight:800;" id="modalTitle">Подтвердите действие</h3>
-      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;line-height:1.55;" id="modalBody"></div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
-        <button class="btn btn-danger-solid" id="modalConfirmBtn">Подтвердить</button>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="./landing/index.html" class="brand" aria-label="Scenor — перейти на главную">
+        <img src="./landing/assets/svg/direction-a-lockup-light-outlined.svg" alt="Scenor" width="124" height="32">
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge">Cobalt Flow · #606</span>
+        <span class="badge badge--ok">6/6 экранов синхронизированы</span>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- Upsell Modal (Buy Additional Devices & Modules) -->
-  <div class="modal-backdrop" id="upsellModalBackdrop">
-    <div class="modal-card" style="max-width:500px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
-        <h3 style="margin:0;font-size:18px;font-weight:800;">Докупка устройств и модулей</h3>
-        <span class="badge badge-info" id="upsellLicBadge">LIC-...</span>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;" id="upsellLicInfo">
-        Пропорциональный расчёт за остаток оплаченного периода.
-      </div>
-
-      <div class="card card-pad" style="background:var(--surface-muted);margin-bottom:14px;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Сколько дополнительных устройств докупить?</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button class="btn btn-secondary btn-sm" onclick="changeUpsellDevices(-1)">−</button>
-            <strong class="mono" style="font-size:16px;min-width:90px;text-align:center;" id="upsellDevAddCount">+1 устр.</strong>
-            <button class="btn btn-secondary btn-sm" onclick="changeUpsellDevices(1)">+</button>
-          </div>
-          <div style="font-size:12px;color:var(--text-secondary);" id="upsellDevNewLimit">Лимит: 2 → 3 устр.</div>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:8px;" id="upsellDevPriceHint">
-          1 000 ₽ за 1 устройство (за остаток 30 дн.)
-        </div>
-      </div>
-
-      <div class="card card-pad" style="background:var(--surface-muted);margin-bottom:16px;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:10px;">Модули (подключаются на всю лицензию целиком)</div>
-        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;margin-bottom:10px;" id="upsellSeoRow">
-          <input type="checkbox" id="upsellSeoCheck" onchange="recalcUpsell()" style="margin-top:3px;width:16px;height:16px;accent-color:var(--primary);" />
-          <div>
-            <strong>Модуль SEO-аудитов (HTTP + Rendered SEO)</strong>
-            <div style="font-size:12px;color:var(--text-muted);" id="upsellSeoNote">+2 000 ₽ за остаток периода</div>
-          </div>
-        </label>
-        <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;opacity:0.65;">
-          <input type="checkbox" disabled style="margin-top:3px;width:16px;height:16px;" />
-          <div>
-            <strong>Базовый модуль Desktop (проекты, профили, прокси)</strong>
-            <div style="font-size:12px;color:var(--text-muted);">Уже включён в основной тариф</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);margin-bottom:14px;">
-        <span style="font-weight:600;font-size:14px;">Итого к доплате:</span>
-        <strong class="mono" style="font-size:20px;" id="upsellTotalPrice">1 000 ₽</strong>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-secondary" onclick="closeUpsellModal()">Отмена</button>
-        <button class="btn btn-primary" id="upsellSubmitBtn" onclick="submitUpsellToInvoice()">Выставить счёт →</button>
+  <section class="hero-strip">
+    <div class="container">
+      <p class="hero-strip__eyebrow">Scenor Panel V2 · Единый интерактивный прототип</p>
+      <h1 class="hero-strip__title">Витрина всех 6 экранов Scenor Panel V2</h1>
+      <p class="hero-strip__desc">
+        Все публичные страницы и экраны личного кабинета приведены к единой айдентике Scenor (Направление A — Cobalt Flow) и связаны живыми сквозными переходами без внешних запросов.
+      </p>
+      <div class="quick-links">
+        <a class="btn btn--primary" href="./landing/index.html">Открыть главную и тариф →</a>
+        <a class="btn btn--dark-ghost" href="./checkout/index.html?cfg=30d-2pc-seo1">Оформление (?cfg=30d-2pc-seo1)</a>
+        <a class="btn btn--dark-ghost" href="./help/index.html?section=docs">Документация (/docs)</a>
+        <a class="btn btn--dark-ghost" href="./help/index.html?section=wiki">Wiki и ошибки (/wiki)</a>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Renew & Change Options Modal (Next Period: increase/decrease devices, toggle modules) -->
-  <div class="modal-backdrop" id="renewModalBackdrop">
-    <div class="modal-card" style="max-width:520px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
-        <h3 style="margin:0;font-size:18px;font-weight:800;">Продление и смена опций</h3>
-        <span class="badge badge-info" id="renewLicBadge">LIC-...</span>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;" id="renewLicInfo">
-        Изменения вступят в силу со следующего оплаченного периода.
+  <main>
+    <div class="container">
+      <div class="section-head">
+        <h2>Экраны прототипа</h2>
+        <p>Открываются на 1440×900 и 390×844 с живыми переходами между разделами</p>
       </div>
 
-      <div class="opt-group" style="margin-bottom:14px;">
-        <span class="opt-label">Срок продления</span>
-        <div class="seg-control" id="renewPeriodControl">
-          <button class="seg-btn active" onclick="setRenewPeriod(30, this)">30 дней</button>
-          <button class="seg-btn" onclick="setRenewPeriod(90, this)">90 дней (-10%)</button>
-          <button class="seg-btn" onclick="setRenewPeriod(180, this)">180 дней (-15%)</button>
-        </div>
-      </div>
-
-      <div class="card card-pad" style="background:var(--surface-muted);margin-bottom:14px;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Устройства со следующего периода (можно уменьшить или увеличить)</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button class="btn btn-secondary btn-sm" onclick="changeRenewDevices(-1)">−</button>
-            <strong class="mono" style="font-size:16px;min-width:96px;text-align:center;" id="renewDevCount">2 устр.</strong>
-            <button class="btn btn-secondary btn-sm" onclick="changeRenewDevices(1)">+</button>
+      <div class="grid">
+        <a class="card" href="./landing/index.html">
+          <div class="card__top">
+            <span class="card__route">/ · /#pricing</span>
+            <span class="card__num">Экран 1 · #640</span>
           </div>
-          <span style="font-size:12px;color:var(--text-secondary);" id="renewDevDiff">Без изменений</span>
-        </div>
-        <div id="renewDevWarn" style="display:none;margin-top:8px;font-size:12px;color:var(--warning);background:var(--warning-bg);border:1px solid var(--warning-border);padding:8px 10px;border-radius:6px;"></div>
-      </div>
+          <h3 class="card__title">Главная и калькулятор тарифа</h3>
+          <p class="card__desc">Витрина Scenor Desktop, расчёт срока/ПК/SEO, 5 режимов видимости, no-JS fallback и перенос ?cfg= в оформление.</p>
+          <span class="card__cta">Открыть landing/ →</span>
+        </a>
 
-      <div class="card card-pad" style="background:var(--surface-muted);margin-bottom:14px;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:10px;">Модули со следующего периода</div>
-        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;margin-bottom:8px;">
-          <input type="checkbox" id="renewSeoCheck" onchange="recalcRenew()" style="margin-top:3px;width:16px;height:16px;accent-color:var(--primary);" />
-          <div>
-            <strong>Модуль SEO-аудитов (на всю лицензию)</strong>
-            <div style="font-size:12px;color:var(--text-muted);" id="renewSeoHint">+2 000 ₽ / 30 дн. · Можно отключить со следующего периода</div>
+        <a class="card" href="./help/index.html">
+          <div class="card__top">
+            <span class="card__route">/docs · /wiki</span>
+            <span class="card__num">Экран 2 · #638</span>
           </div>
-        </label>
-        <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;opacity:0.65;">
-          <input type="checkbox" checked disabled style="margin-top:3px;width:16px;height:16px;" />
-          <div>
-            <strong>Базовый модуль Desktop</strong>
-            <div style="font-size:12px;color:var(--text-muted);">Обязательная база тарифа</div>
+          <h3 class="card__title">Единый центр помощи</h3>
+          <p class="card__desc">Пошаговая документация (6 разделов с якорями), Wiki по 11 кодам ошибок, локальный поиск Ctrl+K. Открыт всегда без входа.</p>
+          <span class="card__cta">Открыть help/ →</span>
+        </a>
+
+        <a class="card" href="./licenses/index.html">
+          <div class="card__top">
+            <span class="card__route">/app/licenses</span>
+            <span class="card__num">Экран 3 · #614</span>
           </div>
-        </div>
+          <h3 class="card__title">Мои лицензии</h3>
+          <p class="card__desc">Список лицензий, статус допуска, ключ активации, продление, докупка устройств/SEO и переходы в устройства и оформление.</p>
+          <span class="card__cta">Открыть licenses/ →</span>
+        </a>
+
+        <a class="card" href="./devices/index.html">
+          <div class="card__top">
+            <span class="card__route">/app/devices</span>
+            <span class="card__num">Экран 4 · #619</span>
+          </div>
+          <h3 class="card__title">Устройства</h3>
+          <p class="card__desc">Привязанные ПК Windows x64, контроль лимита NODE_LIMIT, отвязка устройств и переход к инструкции /docs/devices#unlink-device.</p>
+          <span class="card__cta">Открыть devices/ →</span>
+        </a>
+
+        <a class="card" href="./billing/index.html">
+          <div class="card__top">
+            <span class="card__route">/app/billing</span>
+            <span class="card__num">Экран 5 · #623</span>
+          </div>
+          <h3 class="card__title">Баланс, счета и бонусы</h3>
+          <p class="card__desc">История счетов, баланс, автопродление, реферальные бонусы и переходы к оплате/продлению лицензий.</p>
+          <span class="card__cta">Открыть billing/ →</span>
+        </a>
+
+        <a class="card" href="./checkout/index.html">
+          <div class="card__top">
+            <span class="card__route">/app/billing/checkout</span>
+            <span class="card__num">Экран 6 · #627 / #640</span>
+          </div>
+          <h3 class="card__title">Оформление заказа и счёт</h3>
+          <p class="card__desc">Покупка, продление (вкл. снижение лимита), докупка, ручной счёт с фиксацией цены на 24 ч и подтверждение оплаты.</p>
+          <span class="card__cta">Открыть checkout/ →</span>
+        </a>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);margin-bottom:14px;">
-        <div>
-          <span style="font-weight:600;font-size:14px;">Итого к продлению:</span>
-          <div style="font-size:11px;color:var(--text-muted);" id="renewDiscountNote">С учётом персональной скидки 10%</div>
-        </div>
-        <strong class="mono" style="font-size:20px;" id="renewTotalPrice">9 900 ₽</strong>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-secondary" onclick="closeRenewModal()">Отмена</button>
-        <button class="btn btn-primary" onclick="submitRenewToInvoice()">Выставить счёт на продление →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Generic Form Modal (Trial, Transfer, Support, Buy New) -->
-  <div class="modal-backdrop" id="formModalBackdrop">
-    <div class="modal-card" style="max-width:480px;">
-      <h3 style="margin:0 0 8px;font-size:18px;font-weight:800;" id="formModalTitle">Заголовок</h3>
-      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.55;" id="formModalBody"></div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-secondary" onclick="closeFormModal()">Закрыть</button>
-        <button class="btn btn-primary" id="formModalSubmitBtn">Продолжить</button>
+      <div class="archive-box">
+        <span><strong>Архивная версия:</strong> исходный однофайловый ранний прототип сохранён для истории без изменений.</span>
+        <a href="./prototype.html">Открыть архивный prototype.html →</a>
       </div>
     </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script>
-    // ================= STATE =================
-    const state = {
-      currentScreen: 's1',
-      viewport: 'desktop',
-      pubPeriod: 30,
-      pubDevices: 2,
-      pubSeo: true,
-      licFilter: 'ALL',
-      selectedLicenseId: 'lic-1',
-      invoiceState: 'UNDER_REVIEW',
-      upsellAddDevices: 1,
-      upsellAddSeo: false,
-      invoiceData: {
-        purpose: 'Покупка новой лицензии pgF (30 дн., 2 устр., SEO)',
-        total: 7000,
-        rows: [
-          { label: 'Основной тариф pgF (30 дн., 1 базовое устр.)', amount: '8 000 ₽', color: '' },
-          { label: '+ 1 дополнительное устройство', amount: '1 000 ₽', color: '' },
-          { label: '+ Модуль SEO-аудитов (на всю лицензию)', amount: '2 000 ₽', color: '' },
-          { label: 'Промоакция «START» (новая лицензия)', amount: '−1 000 ₽', color: 'var(--success)' },
-          { label: 'Персональная скидка клиента (10%)', amount: '−1 000 ₽', color: 'var(--success)' },
-          { label: 'Списание бонусного баланса (приоритет бонусов)', amount: '−2 000 ₽', color: 'var(--info)' }
-        ]
-      },
-      helpArticle: 'activation',
-      licenses: [
-        {
-          id: 'lic-1',
-          publicId: 'LIC-A1B2C3D4E5F6',
-          name: 'Рабочая ферма #1',
-          note: 'Основной сервер Google/Яндекс',
-          source: 'Прямая покупка',
-          status: 'ACTIVE',
-          expiry: '25.12.2026',
-          daysLeft: 30,
-          autoRenew: true,
-          autoRenewSupported: true,
-          rights: ['Desktop', 'SEO'],
-          key: 'PGF-7K9M-4X2Q-8P5N-3V1R',
-          deviceLimit: 2,
-          unbindUsed: 1,
-          unbindLimit: 3,
-          devices: [
-            { id: 'dev-1', fp: 'PC-a1b2c3d4', label: 'DESKTOP-MAIN-01', version: 'pgF 0.1.0', boundAt: '01.11.2026', lastSeen: '2 ч назад', leaseUntil: '27.11.2026 08:15' },
-            { id: 'dev-2', fp: 'PC-9f8e7d6c', label: 'WORKSTATION-SEO', version: 'pgF 0.1.0', boundAt: '15.11.2026', lastSeen: '5 ч назад', leaseUntil: '27.11.2026 05:10' }
-          ],
-          history: [
-            { time: '20.11.2026 14:12', action: 'Отвязка (клиент)', fp: 'PC-77aa88bb', detail: 'Слот освобождён' },
-            { time: '15.11.2026 09:00', action: 'Привязка', fp: 'PC-9f8e7d6c', detail: 'Успешный handshake' },
-            { time: '01.11.2026 11:24', action: 'Привязка', fp: 'PC-a1b2c3d4', detail: 'Успешный handshake' }
-          ]
-        },
-        {
-          id: 'lic-2',
-          publicId: 'LIC-D4E5F6G7H8J9',
-          name: 'Офис SEO-аудит',
-          note: 'Рабочий ПК для клиентских аудитов',
-          source: 'Прямая покупка',
-          status: 'ACTIVE',
-          expiry: '10.02.2027',
-          daysLeft: 76,
-          autoRenew: true,
-          autoRenewSupported: true,
-          rights: ['Desktop', 'SEO'],
-          key: 'PGF-9M2L-6W8K-1T4R-5Z7C',
-          deviceLimit: 1,
-          unbindUsed: 0,
-          unbindLimit: 3,
-          devices: [
-            { id: 'dev-3', fp: 'PC-3c4d5e6f', label: 'OFFICE-PC-02', version: 'pgF 0.1.0', boundAt: '10.11.2026', lastSeen: '1 ч назад', leaseUntil: '27.11.2026 09:00' }
-          ],
-          history: [
-            { time: '10.11.2026 10:15', action: 'Привязка', fp: 'PC-3c4d5e6f', detail: 'Успешный handshake' }
-          ]
-        },
-        {
-          id: 'lic-3',
-          publicId: 'LIC-G7H8J9K0L1M2',
-          name: 'Тестовый ПК',
-          note: 'Архивные профили',
-          source: 'Перенесена от реселлера',
-          status: 'EXPIRED',
-          expiry: '20.11.2026',
-          daysLeft: -6,
-          autoRenew: false,
-          autoRenewSupported: true,
-          rights: ['Desktop'],
-          key: 'PGF-3B6N-8Q1V-4H9J-2K5M',
-          deviceLimit: 1,
-          unbindUsed: 0,
-          unbindLimit: 3,
-          devices: [],
-          history: []
-        },
-        {
-          id: 'lic-4',
-          publicId: 'LIC-TRIAL-0912',
-          name: 'Ноутбук (Пробная)',
-          note: 'Ознакомительный триал 14 дней',
-          source: 'Пробный период',
-          status: 'TRIAL',
-          expiry: '04.12.2026',
-          daysLeft: 8,
-          autoRenew: false,
-          autoRenewSupported: false,
-          rights: ['Desktop'],
-          key: 'PGF-TRL1-8842-9910-4421',
-          deviceLimit: 1,
-          unbindUsed: 0,
-          unbindLimit: 0,
-          devices: [
-            { id: 'dev-4', fp: 'PC-aa11bb22', label: 'LAPTOP-DEV', version: 'pgF 0.1.0', boundAt: '20.11.2026', lastSeen: '40 мин назад', leaseUntil: '27.11.2026 10:00' }
-          ],
-          history: []
-        }
-      ]
-    };
-
-    const initialLic1Devices = JSON.parse(JSON.stringify(state.licenses[0].devices));
-    const initialLic1History = JSON.parse(JSON.stringify(state.licenses[0].history));
-
-    // ================= NAVIGATION & VIEWPORT =================
-    function closeMobileMenus() {
-      document.getElementById('sideDrawer').classList.remove('open');
-      document.getElementById('sideDrawerBackdrop').classList.remove('open');
-    }
-
-    function toggleMobileMenu(mode) {
-      const drawer = document.getElementById('sideDrawer');
-      const backdrop = document.getElementById('sideDrawerBackdrop');
-      if (drawer.classList.contains('open')) {
-        closeMobileMenus();
-        return;
-      }
-
-      const title = document.getElementById('sideDrawerTitle');
-      const body = document.getElementById('sideDrawerBody');
-
-      if (mode === 'cabinet') {
-        title.textContent = 'pgF Кабинет';
-        body.innerHTML = `
-          <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;">
-            <div style="font-weight:700;color:var(--text);">alex.k@example.com</div>
-            <div style="color:var(--text-secondary);margin-top:2px;">Баланс: <strong>6 000 ₽</strong> (Осн: 4 000 · Бон: 2 000)</div>
-          </div>
-          <button class="nav-item ${state.currentScreen==='s2-home'?'active':''}" onclick="closeMobileMenus();goScreen('s2-home')">🏠 Главная кабинета</button>
-          <button class="nav-item ${['s2','s3','s4'].includes(state.currentScreen)?'active':''}" onclick="closeMobileMenus();goScreen('s2')">🔑 Мои лицензии</button>
-          <button class="nav-item ${['s5','s5-list'].includes(state.currentScreen)?'active':''}" onclick="closeMobileMenus();goScreen('s5-list')">💳 Баланс и счета</button>
-          <button class="nav-item ${state.currentScreen==='s2-referrals'?'active':''}" onclick="closeMobileMenus();goScreen('s2-referrals')">🎁 Рефералы</button>
-          <button class="nav-item ${state.currentScreen==='s2-support'?'active':''}" onclick="closeMobileMenus();goScreen('s2-support')">💬 Поддержка</button>
-          <button class="nav-item ${state.currentScreen==='s2-downloads'?'active':''}" onclick="closeMobileMenus();goScreen('s2-downloads')">⬇️ Скачать pgF</button>
-          <button class="nav-item ${state.currentScreen==='s2-settings'?'active':''}" onclick="closeMobileMenus();goScreen('s2-settings')">⚙️ Настройки</button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s6',{tab:'docs'})">📘 Документация</button>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s6',{tab:'wiki'})">🩺 Wiki и ошибки</button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" style="color:var(--danger);" onclick="closeMobileMenus();goScreen('s1')">🚪 Выйти</button>
-        `;
-      } else if (mode === 'admin') {
-        title.textContent = 'Admin V2';
-        body.innerHTML = `
-          <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;">
-            <div style="font-weight:700;color:var(--text);">admin@pgf.local</div>
-            <div style="color:var(--success);margin-top:2px;">2FA Telegram ✓</div>
-          </div>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-summary')">📊 Главная сводка</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-analytics')">📈 Статистика и когорты</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-users')">👥 Пользователи</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-licenses')">🔑 Лицензии и lease_audit</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-plans')">🏷️ Тариф, триал и промо</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-billing')">💳 Счета и балансы (3)</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-tickets')">🎫 Тикеты и споры</button>
-          <button class="nav-item" onclick="closeMobileMenus();switchAdminTab('adm-settings')">⚙️ Настройки, контент, аудит</button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s2')">🔑 В клиентский кабинет</button>
-        `;
-      } else if (mode === 'help') {
-        title.textContent = 'pgF Помощь';
-        body.innerHTML = `
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s1')">🏠 Главная</button>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s1',{scroll:'s1-pricing'})">💳 Тариф и калькулятор</button>
-          <button class="nav-item active" onclick="closeMobileMenus();selectHelpArticle('activation')">📘 Документация (/docs)</button>
-          <button class="nav-item" onclick="closeMobileMenus();selectHelpArticle('node-limit')">🩺 Wiki и ошибки (/wiki)</button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" style="color:var(--primary);font-weight:700;" onclick="closeMobileMenus();goScreen('s2')">🔑 В кабинет</button>
-        `;
-      } else {
-        title.textContent = 'pgF Platform';
-        body.innerHTML = `
-          <button class="nav-item" onclick="closeMobileMenus();scrollToEl('s1-audience')">✨ Возможности pgF</button>
-          <button class="nav-item" onclick="closeMobileMenus();scrollToEl('s1-pricing')">💳 Тариф и стоимость</button>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s6',{tab:'docs'})">📘 Документация (/docs)</button>
-          <button class="nav-item" onclick="closeMobileMenus();goScreen('s6',{tab:'wiki'})">🩺 Wiki и ошибки (/wiki)</button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" style="color:var(--primary);font-weight:700;" onclick="closeMobileMenus();goScreen('s2')">🔑 Войти в кабинет</button>
-        `;
-      }
-
-      drawer.classList.add('open');
-      backdrop.classList.add('open');
-    }
-
-    function switchAdminTab(tabId) {
-      document.querySelectorAll('#s7 .adm-tab').forEach(el => el.style.display = 'none');
-      const target = document.getElementById(tabId);
-      if (target) target.style.display = 'block';
-      document.querySelectorAll('#s7 .cab-sidebar .nav-item').forEach(n => n.classList.remove('active'));
-      const btn = document.getElementById('anav-' + tabId);
-      if (btn) btn.classList.add('active');
-      if (tabId === 'adm-analytics') renderAdminAnalytics();
-      if (tabId === 'adm-users') renderAdminUsers();
-      if (tabId === 'adm-billing') renderAdminBilling();
-      if (tabId === 'adm-settings') renderAdminAudit();
-    }
-
-    function goScreen(screenId, opts = {}) {
-      closeMobileMenus();
-      state.currentScreen = screenId;
-      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
-
-      // Show/hide cabinet shell
-      const isCabinet = ['s2', 's2-home', 's2-referrals', 's2-support', 's2-downloads', 's2-settings', 's3', 's4', 's5', 's5-list'].includes(screenId);
-      document.getElementById('cabinetShell').style.display = isCabinet ? 'block' : 'none';
-
-      // Update top proto tabs
-      const tabKey = screenId.startsWith('s2-') ? 's2' : screenId === 's5-list' ? 's5' : screenId;
-      document.querySelectorAll('.proto-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.screen === tabKey);
-      });
-
-      // Update sidebar active states
-      document.querySelectorAll('#cabinetShell .cab-sidebar .nav-item').forEach(n => n.classList.remove('active'));
-      const navBtn = document.getElementById('nav-' + screenId);
-      if (navBtn) navBtn.classList.add('active');
-
-      if (opts.licenseId) state.selectedLicenseId = opts.licenseId;
-      if (opts.article) state.helpArticle = opts.article;
-      if (opts.tab === 'wiki' && !opts.article) state.helpArticle = 'node-limit';
-      if (opts.tab === 'docs' && !opts.article) state.helpArticle = 'activation';
-
-      // Render screen-specific views
-      if (screenId === 's2') renderLicensesList();
-      if (screenId === 's3') renderLicenseCard();
-      if (screenId === 's4') renderDevicesScreen();
-      if (screenId === 's5') renderInvoiceScreen();
-      if (screenId === 's6') renderHelpArticle();
-      if (screenId === 's7') { renderAdminAnalytics(); renderAdminUsers(); renderAdminBilling(); renderAdminAudit(); }
-
-      if (opts.scroll) {
-        setTimeout(() => scrollToEl(opts.scroll), 50);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-    }
-
-    function setViewport(mode) {
-      state.viewport = mode;
-      const stage = document.getElementById('stage');
-      stage.classList.toggle('desktop-mode', mode === 'desktop');
-      stage.classList.toggle('mobile-mode', mode === 'mobile');
-      document.getElementById('vpDesktop').classList.toggle('active', mode === 'desktop');
-      document.getElementById('vpMobile').classList.toggle('active', mode === 'mobile');
-    }
-
-    function scrollToEl(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // ================= SCREEN 1: HERO PREVIEW & PRICING =================
-    const previewTabsData = {
-      'tab-projects': `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>Активные проекты (Google / Яндекс)</strong>
-          <span style="color:#34d399;font-family:var(--mono);">● Worker pool: 4/4</span>
-        </div>
-        <table class="preview-table">
-          <thead><tr><th>Проект</th><th>Очередь</th><th>Профили</th><th>Статус</th></tr></thead>
-          <tbody>
-            <tr><td>Shop-RU-Warmup</td><td>Яндекс · 142/200</td><td>48 шт</td><td style="color:#34d399;">Выполняется</td></tr>
-            <tr><td>Blog-EN-Index</td><td>Google · 85/120</td><td>24 шт</td><td style="color:#60a5fa;">В очереди</td></tr>
-            <tr><td>Audit-Tech-2026</td><td>HTTP + DOM</td><td>—</td><td style="color:#34d399;">Готово</td></tr>
-          </tbody>
-        </table>`,
-      'tab-proxies': `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>Локальные профили и прокси (DPAPI)</strong>
-          <span style="color:#94a3b8;font-family:var(--mono);">PostgreSQL 17 · localhost</span>
-        </div>
-        <table class="preview-table">
-          <thead><tr><th>Профиль</th><th>Прокси</th><th>Возраст</th><th>Состояние</th></tr></thead>
-          <tbody>
-            <tr><td>prof_msk_014</td><td>SOCKS5 · 198.51.100.12</td><td>18 дн.</td><td style="color:#34d399;">OK (42 ms)</td></tr>
-            <tr><td>prof_spb_009</td><td>HTTP · 203.0.113.44</td><td>11 дн.</td><td style="color:#34d399;">OK (65 ms)</td></tr>
-          </tbody>
-        </table>`,
-      'tab-seo': `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>SEO-аудит (HTTP + Rendered)</strong>
-          <span style="color:#60a5fa;font-family:var(--mono);">Право: SEO включено</span>
-        </div>
-        <table class="preview-table">
-          <thead><tr><th>URL (демо)</th><th>Код</th><th>Title / H1</th><th>Оценка</th></tr></thead>
-          <tbody>
-            <tr><td>https://example.org/</td><td>200</td><td>OK · 54 симв.</td><td style="color:#34d399;">96/100</td></tr>
-            <tr><td>https://example.org/catalog</td><td>200</td><td>Нет meta desc</td><td style="color:#fbbf24;">78/100</td></tr>
-          </tbody>
-        </table>`,
-      'tab-lic': `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>Статус лицензии в pgF Desktop</strong>
-          <span style="color:#34d399;font-family:var(--mono);">RSA-SHA256 Verified</span>
-        </div>
-        <div style="background:#1e293b;padding:12px;border-radius:8px;line-height:1.8;">
-          <div>Лицензия: <span class="mono">LIC-A1B2C3D4E5F6</span> · <span style="color:#34d399;">ACTIVE</span></div>
-          <div>Права: <strong>Desktop, SEO</strong> · Офлайн-допуск: <strong>до 24 ч (refresh 12 ч)</strong></div>
-          <div>Устройство: <span class="mono">PC-a1b2c3d4</span> · Проверка: 2 ч назад</div>
-        </div>`
-    };
-
-    function switchPreviewTab(btn, tabKey) {
-      document.querySelectorAll('.preview-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('previewBody').innerHTML = previewTabsData[tabKey];
-    }
-
-    function setPubPeriod(days, btn) {
-      state.pubPeriod = days;
-      document.querySelectorAll('#pubPeriodControl .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      recalcPubPrice();
-    }
-
-    function changePubDevices(delta) {
-      state.pubDevices = Math.max(1, Math.min(10, state.pubDevices + delta));
-      document.getElementById('pubDevCount').textContent = state.pubDevices + (state.pubDevices === 1 ? ' устройство' : state.pubDevices < 5 ? ' устройства' : ' устройств');
-      recalcPubPrice();
-    }
-
-    function recalcPubPrice() {
-      state.pubSeo = document.getElementById('pubSeoCheck').checked;
-      const mult = state.pubPeriod / 30;
-      const discount = state.pubPeriod === 90 ? 0.9 : state.pubPeriod === 180 ? 0.85 : 1;
-      const base = 8000 * mult;
-      const extraDev = (state.pubDevices - 1) * 1000 * mult;
-      const seoCost = state.pubSeo ? 2000 * mult : 0;
-      const total = Math.round((base + extraDev + seoCost) * discount);
-
-      document.getElementById('pubTotalPrice').textContent = total.toLocaleString('ru-RU') + ' ₽';
-      document.getElementById('pubSummaryBadge').textContent = `${state.pubPeriod} дн. · ${state.pubDevices} устр.${state.pubSeo ? ' · SEO' : ''}`;
-      document.getElementById('pubPriceBreakdown').textContent =
-        `База ${base.toLocaleString('ru-RU')} ₽` +
-        (extraDev ? ` + доп. устр. ${extraDev.toLocaleString('ru-RU')} ₽` : '') +
-        (seoCost ? ` + SEO ${seoCost.toLocaleString('ru-RU')} ₽` : '') +
-        (discount < 1 ? ` (скидка за период ${Math.round((1 - discount) * 100)}%)` : '');
-    }
-
-    // ================= SCREEN 2: MY LICENSES =================
-    function filterLicenses(status, btn) {
-      state.licFilter = status;
-      document.querySelectorAll('#licFilterPills .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderLicensesList();
-    }
-
-    function renderLicensesList() {
-      const q = (document.getElementById('licSearchInput').value || '').trim().toLowerCase();
-      const filtered = state.licenses.filter(l => {
-        if (state.licFilter !== 'ALL' && l.status !== state.licFilter) return false;
-        if (q && !l.name.toLowerCase().includes(q) && !l.publicId.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      document.getElementById('licTotalCount').textContent = `(${state.licenses.length})`;
-
-      const container = document.getElementById('licensesListContainer');
-      if (!filtered.length) {
-        container.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted);">Лицензии по фильтру не найдены.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(l => {
-        const statusBadge = l.status === 'ACTIVE'
-          ? `<span class="badge badge-active">ACTIVE</span>`
-          : l.status === 'TRIAL'
-            ? `<span class="badge badge-info">TRIAL</span>`
-            : `<span class="badge badge-danger">EXPIRED</span>`;
-
-        const termText = l.daysLeft >= 0
-          ? `До: <strong>${l.expiry}</strong> (осталось ${l.daysLeft} дн.)`
-          : `<span style="color:var(--danger);">Истекла: <strong>${l.expiry}</strong></span>`;
-
-        const autoTag = l.autoRenew
-          ? `<span class="autorenew-tag"><span class="autorenew-dot"></span> Автопродление включено</span>`
-          : `<span class="autorenew-off">Автопродление выключено</span>`;
-
-        const rightsHtml = l.rights.map(r => `<span class="badge badge-neutral">${r}</span>`).join(' ');
-
-        return `
-          <div class="lic-card">
-            <div class="lic-card-top">
-              <div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <a href="javascript:void(0)" onclick="goScreen('s3',{licenseId:'${l.id}'})" style="font-size:16px;font-weight:800;color:var(--text);">${l.name}</a>
-                  <span class="mono" style="font-size:12px;color:var(--text-muted);">${l.publicId}</span>
-                </div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Источник: ${l.source}</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                ${autoTag}
-                ${statusBadge}
-              </div>
-            </div>
-
-            <div class="lic-meta-row">
-              <span>${termText}</span>
-              <span>·</span>
-              <span style="display:inline-flex;gap:6px;align-items:center;">Права: ${rightsHtml}</span>
-            </div>
-
-            <div class="lic-key-row">
-              <div>
-                <span style="font-size:11px;color:var(--text-muted);display:block;">ТЕКУЩИЙ КЛЮЧ</span>
-                <code class="mono" style="font-size:13px;font-weight:700;">${l.key}</code>
-              </div>
-              <button class="btn btn-secondary btn-sm" onclick="copyText('${l.key}','Ключ ${l.publicId} скопирован')">Копировать</button>
-            </div>
-
-            <div class="lic-actions-row">
-              <span style="font-size:13px;color:var(--text-secondary);">
-                Устройства: <strong class="mono">${l.devices.length} / ${l.deviceLimit}</strong>
-              </span>
-              <div class="btn-group" style="display:flex;gap:8px;flex-wrap:wrap;">
-                ${l.status === 'EXPIRED' ? `<button class="btn btn-primary btn-sm" onclick="goScreen('s5')">Продлить</button>` : ''}
-                <button class="btn btn-secondary btn-sm" onclick="goScreen('s4',{licenseId:'${l.id}'})">Устройства (${l.devices.length}/${l.deviceLimit}) →</button>
-                <button class="btn btn-primary btn-sm" onclick="goScreen('s3',{licenseId:'${l.id}'})">Открыть карточку →</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    // ================= SCREEN 3: LICENSE CARD =================
-    function getSelectedLicense() {
-      return state.licenses.find(l => l.id === state.selectedLicenseId) || state.licenses[0];
-    }
-
-    function renderLicenseCard() {
-      const l = getSelectedLicense();
-      document.getElementById('s3Name').textContent = l.name;
-      document.getElementById('s3Meta').textContent = `Public ID: ${l.publicId} · Источник: ${l.source}`;
-      document.getElementById('s3Note').textContent = `«${l.note}»`;
-
-      const badge = document.getElementById('s3StatusBadge');
-      badge.textContent = l.status;
-      badge.className = 'badge ' + (l.status === 'ACTIVE' ? 'badge-active' : l.status === 'TRIAL' ? 'badge-info' : 'badge-danger');
-
-      document.getElementById('s3Expiry').textContent = l.daysLeft >= 0
-        ? `До ${l.expiry} (осталось ${l.daysLeft} дн.)`
-        : `Истекла ${l.expiry}`;
-
-      document.getElementById('s3DeviceSummary').textContent = `${l.devices.length} из ${l.deviceLimit} занято`;
-      document.getElementById('s3Rights').innerHTML = l.rights.map(r =>
-        `<span class="badge badge-info">✓ ${r === 'SEO' ? 'SEO (на всю лицензию)' : r}</span>`
-      ).join('');
-
-      const arBadge = document.getElementById('s3AutoRenewBadge');
-      const arBtn = document.getElementById('s3AutoRenewBtn');
-      const arNote = document.getElementById('s3AutoRenewNote');
-      if (!l.autoRenewSupported) {
-        arBadge.className = 'autorenew-off';
-        arBadge.innerHTML = 'Автопродление недоступно на триале';
-        arBtn.style.display = 'none';
-        arNote.textContent = 'Для продолжения работы после триала оформите платную лицензию.';
-      } else if (l.autoRenew) {
-        arBadge.className = 'autorenew-tag';
-        arBadge.innerHTML = '<span class="autorenew-dot"></span> Автопродление включено';
-        arBtn.style.display = 'inline-flex';
-        arBtn.textContent = 'Выключить';
-        arNote.textContent = `Следующее списание: ${l.expiry} (10 000 ₽) с внутреннего баланса по актуальной цене.`;
-      } else {
-        arBadge.className = 'autorenew-off';
-        arBadge.innerHTML = 'Автопродление выключено';
-        arBtn.style.display = 'inline-flex';
-        arBtn.textContent = 'Включить';
-        arNote.textContent = 'Продление выполняется вручную до или после окончания срока.';
-      }
-
-      document.getElementById('s3KeyValue').textContent = l.key;
-      document.getElementById('s3DevicesBtn').textContent = `Устройства этой лицензии (${l.devices.length} / ${l.deviceLimit}) →`;
-    }
-
-    function toggleAutoRenew() {
-      const l = getSelectedLicense();
-      l.autoRenew = !l.autoRenew;
-      renderLicenseCard();
-      showToast(l.autoRenew ? 'Автопродление включено' : 'Автопродление выключено');
-    }
-
-    function copyCurrentKey() {
-      const l = getSelectedLicense();
-      copyText(l.key, 'Лицензионный ключ скопирован в буфер обмена');
-    }
-
-    function renameCurrentLicense() {
-      const l = getSelectedLicense();
-      const val = prompt('Новое название лицензии:', l.name);
-      if (val && val.trim()) {
-        l.name = val.trim();
-        renderLicenseCard();
-        showToast('Название лицензии обновлено');
-      }
-    }
-
-    function editNoteCurrentLicense() {
-      const l = getSelectedLicense();
-      const val = prompt('Личное примечание:', l.note);
-      if (val !== null) {
-        l.note = val.trim() || 'Без примечания';
-        renderLicenseCard();
-        showToast('Примечание сохранено');
-      }
-    }
-
-    function openRotateKeyModal() {
-      const l = getSelectedLicense();
-      openModal(
-        'Заменить лицензионный ключ?',
-        `Текущий ключ <code class="mono">${l.key}</code> перестанет приниматься сразу после замены. Оплаченный срок, права и привязанные устройства (${l.devices.length}/${l.deviceLimit}) сохранятся.`,
-        'Заменить ключ',
-        () => {
-          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-          const seg = () => Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
-          l.key = `PGF-${seg()}-${seg()}-${seg()}-${seg()}`;
-          renderLicenseCard();
-          closeModal();
-          showToast('Ключ успешно заменён на месте');
-        }
-      );
-    }
-
-    // ================= SCREEN 4: DEVICES OF SELECTED LICENSE =================
-    function renderDevicesScreen() {
-      const l = getSelectedLicense();
-      document.getElementById('s4BackBtn').textContent = `← Назад к карточке «${l.name}»`;
-      document.getElementById('s4Title').textContent = `Устройства лицензии «${l.name}»`;
-      document.getElementById('s4SubId').textContent = `Public ID: ${l.publicId}`;
-
-      const used = l.devices.length;
-      const limit = l.deviceLimit;
-      document.getElementById('s4SlotCounter').textContent = `${used} из ${limit}`;
-      const slotBadge = document.getElementById('s4SlotBadge');
-      if (used >= limit) {
-        slotBadge.className = 'badge badge-warning';
-        slotBadge.textContent = 'Все слоты заняты';
-      } else {
-        slotBadge.className = 'badge badge-active';
-        slotBadge.textContent = `Свободно: ${limit - used}`;
-      }
-
-      if (l.status === 'TRIAL') {
-        document.getElementById('s4UnbindQuota').textContent = 'Недоступно на триале';
-        document.getElementById('s4QuotaLeft').textContent = 'Запрещено';
-      } else {
-        document.getElementById('s4UnbindQuota').textContent = `Использовано ${l.unbindUsed} из ${l.unbindLimit}`;
-        document.getElementById('s4QuotaLeft').textContent = `Осталось ${Math.max(0, l.unbindLimit - l.unbindUsed)}`;
-      }
-
-      document.getElementById('s4ActiveHeading').textContent = `Активные устройства (${used})`;
-      document.getElementById('s4ResetBtn').style.display = (l.id === 'lic-1' && used < 2) ? 'inline-flex' : 'none';
-
-      const listEl = document.getElementById('s4DevicesList');
-      if (!used) {
-        listEl.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted);">Нет привязанных устройств. Введите ключ <code class="mono">${l.key}</code> в pgF на ПК.</div>`;
-      } else {
-        listEl.innerHTML = l.devices.map(d => `
-          <div class="device-row">
-            <div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
-                <strong class="mono" style="font-size:15px;">${d.fp}</strong>
-                <span class="badge badge-neutral">${d.label}</span>
-                <span class="badge badge-info">${d.version}</span>
-              </div>
-              <div style="font-size:12px;color:var(--text-secondary);">
-                Привязано: ${d.boundAt} · Последняя проверка: <strong>${d.lastSeen}</strong> · Офлайн-допуск до: ${d.leaseUntil}
-              </div>
-            </div>
-            <button class="btn btn-danger" ${l.status === 'TRIAL' ? 'disabled title="Смена устройства на пробном периоде недоступна"' : ''} onclick="confirmUnbindDevice('${d.id}')">
-              Отвязать
-            </button>
-          </div>
-        `).join('');
-      }
-
-      const histEl = document.getElementById('s4HistoryList');
-      if (!l.history.length) {
-        histEl.innerHTML = `<div style="color:var(--text-muted);">Записей пока нет.</div>`;
-      } else {
-        histEl.innerHTML = l.history.map(h => `
-          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div>
-              <span class="mono" style="color:var(--text-muted);margin-right:10px;">${h.time}</span>
-              <strong>${h.action}</strong> · <code class="mono">${h.fp}</code>
-            </div>
-            <span style="color:var(--text-secondary);">${h.detail}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    function confirmUnbindDevice(deviceId) {
-      const l = getSelectedLicense();
-      const dev = l.devices.find(d => d.id === deviceId);
-      if (!dev) return;
-
-      openModal(
-        `Отвязать устройство ${dev.fp}?`,
-        `Устройство <strong>${dev.label}</strong> (<code class="mono">${dev.fp}</code>) будет немедленно отключено от лицензии, а слот освободится (${l.devices.length - 1} из ${l.deviceLimit}).<br><br>` +
-        `<span style="color:var(--warning);">Примечание:</span> ранее выданный офлайн-допуск на этом ПК может действовать до следующей проверки (≤ 12 ч). Будет использована 1 из ${l.unbindLimit} отвязок за 30 дней.`,
-        'Подтвердить отвязку',
-        () => {
-          l.devices = l.devices.filter(d => d.id !== deviceId);
-          l.unbindUsed += 1;
-          l.history.unshift({
-            time: '26.11.2026 01:02',
-            action: 'Отвязка (клиент)',
-            fp: dev.fp,
-            detail: `Слот освобождён (${l.devices.length} из ${l.deviceLimit})`
-          });
-          closeModal();
-          renderDevicesScreen();
-          showToast(`Устройство ${dev.fp} отвязано. Занято ${l.devices.length} из ${l.deviceLimit}.`);
-        }
-      );
-    }
-
-    function resetDevicesDemo() {
-      const l = state.licenses[0];
-      l.devices = JSON.parse(JSON.stringify(initialLic1Devices));
-      l.history = JSON.parse(JSON.stringify(initialLic1History));
-      l.unbindUsed = 1;
-      renderDevicesScreen();
-      showToast('Демо-состояние устройств сброшено на 2 из 2');
-    }
-
-    // ================= SCREEN 5: MANUAL INVOICE =================
-    function setInvoiceState(newState, btn) {
-      state.invoiceState = newState;
-      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderInvoiceScreen();
-    }
-
-    function renderInvoiceScreen() {
-      const badge = document.getElementById('s5StatusBadge');
-      const banner = document.getElementById('s5StateBanner');
-      const proofCard = document.getElementById('s5ProofCard');
-      const inv = state.invoiceData;
-
-      document.getElementById('s5Purpose').innerHTML = `Назначение: <strong>${inv.purpose}</strong>`;
-      document.getElementById('s5InvoiceTable').innerHTML =
-        inv.rows.map(r => `
-          <tr>
-            <td style="${r.color ? 'color:' + r.color + ';' : ''}">${r.label}</td>
-            <td style="text-align:right;${r.color ? 'color:' + r.color + ';' : ''}" class="mono">${r.amount}</td>
-          </tr>
-        `).join('') + `
-          <tr class="invoice-total-row">
-            <td>ИТОГО К ОПЛАТЕ (прямая оплата заказа)</td>
-            <td style="text-align:right;" class="mono">${inv.total.toLocaleString('ru-RU')} ₽</td>
-          </tr>`;
-
-      const usdt = (inv.total / 96.55).toFixed(2);
-      document.getElementById('s5TransferSum').innerHTML =
-        `Сумма к переводу: <strong>${inv.total.toLocaleString('ru-RU')} ₽</strong> (эквивалент ${usdt} USDT на момент выставления).`;
-
-      document.querySelectorAll('#s5StateSwitch .seg-btn').forEach(b => {
-        const txt = b.textContent.trim();
-        b.classList.toggle('active',
-          (state.invoiceState === 'AWAITING' && txt === 'Ожидает') ||
-          (state.invoiceState === 'UNDER_REVIEW' && txt === 'На проверке') ||
-          (state.invoiceState === 'PAID' && txt === 'Оплачен')
-        );
-      });
-
-      if (state.invoiceState === 'UNDER_REVIEW') {
-        badge.className = 'badge badge-warning';
-        badge.textContent = '● Подтверждение на проверке';
-        banner.className = 'callout callout-warning';
-        banner.innerHTML = `
-          <span style="font-size:16px;">⏳</span>
-          <div>
-            <strong>Срок оплаты: до 27.11.2026 10:30 (осталось 22 ч 15 мин)</strong><br />
-            Цена, валюта, состав заказа и условия лицензии <strong>зафиксированы при выставлении</strong>. Так как подтверждение подано в срок, условия сохраняются до решения администратора.
-          </div>`;
-        proofCard.innerHTML = `
-          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Подтверждение оплаты</div>
-          <div class="callout callout-warning" style="margin-bottom:12px;">
-            <span>🔎</span>
-            <div><strong>Подтверждение на проверке у администратора.</strong><br/>Загрузка скриншота сама не зачисляет оплату — администратор проверяет фактическое поступление средств.</div>
-          </div>
-          <div style="font-size:13px;line-height:1.7;">
-            <div>Хэш транзакции: <code class="mono">0x8f4c7a12...92b1e4</code></div>
-            <div>Квитанция: <strong>receipt_inv_000142.png</strong> (342 КБ)</div>
-            <div>Отправлено: 26.11.2026 в 00:45</div>
-          </div>`;
-      } else if (state.invoiceState === 'AWAITING') {
-        badge.className = 'badge badge-info';
-        badge.textContent = '● Ожидает оплаты';
-        banner.className = 'callout callout-info';
-        banner.innerHTML = `
-          <span style="font-size:16px;">🕒</span>
-          <div>
-            <strong>Срок оплаты: до 27.11.2026 10:30 (осталось 22 ч 15 мин)</strong><br />
-            Цена <strong>${inv.total.toLocaleString('ru-RU')} ₽</strong> и состав заказа зафиксированы на 24 часа с момента выставления счёта.
-          </div>`;
-        proofCard.innerHTML = `
-          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Шаг 2. Отправьте подтверждение перевода</div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <input type="text" class="input mono" placeholder="Хэш транзакции или номер перевода" value="0x8f4c7a12...92b1e4" />
-            <div style="font-size:12px;color:var(--text-secondary);">Файл квитанции: PNG / JPG / PDF (прикреплён: receipt.png)</div>
-            <button class="btn btn-primary" onclick="submitProofDemo()">Отправить на проверку администратору</button>
-          </div>`;
-      } else {
-        badge.className = 'badge badge-active';
-        badge.textContent = '✓ Оплачен и подтверждён';
-        banner.className = 'callout callout-success';
-        banner.innerHTML = `
-          <span style="font-size:16px;">✅</span>
-          <div>
-            <strong>Счёт подтверждён администратором 26.11.2026 в 01:05.</strong><br />
-            Условия заказа применены к лицензии в разделе «Мои лицензии».
-          </div>`;
-        proofCard.innerHTML = `
-          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Результат проверки</div>
-          <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary);">Платёж по транзакции <code class="mono">0x8f4c7a12...92b1e4</code> подтверждён.</p>
-          <button class="btn btn-primary" onclick="goScreen('s2')">Перейти к «Моим лицензиям» →</button>`;
-      }
-    }
-
-    function openUpsellModal() {
-      const l = getSelectedLicense();
-      state.upsellAddDevices = 1;
-      const hasSeo = l.rights.includes('SEO');
-      state.upsellAddSeo = false;
-
-      document.getElementById('upsellLicBadge').textContent = l.publicId;
-      const days = Math.max(1, l.daysLeft > 0 ? l.daysLeft : 30);
-      document.getElementById('upsellLicInfo').textContent =
-        `Лицензия «${l.name}» · Остаток периода: ${days} дн. (пропорциональный расчёт).`;
-
-      const seoCheck = document.getElementById('upsellSeoCheck');
-      const seoNote = document.getElementById('upsellSeoNote');
-      if (hasSeo) {
-        seoCheck.checked = true;
-        seoCheck.disabled = true;
-        seoNote.textContent = '✓ Уже включён в эту лицензию';
-      } else {
-        seoCheck.checked = false;
-        seoCheck.disabled = false;
-        const seoPrice = Math.round(2000 * (days / 30));
-        seoNote.textContent = `+${seoPrice.toLocaleString('ru-RU')} ₽ за остаток ${days} дн. (на всю лицензию)`;
-      }
-
-      recalcUpsell();
-      document.getElementById('upsellModalBackdrop').classList.add('open');
-    }
-
-    function closeUpsellModal() {
-      document.getElementById('upsellModalBackdrop').classList.remove('open');
-    }
-
-    function changeUpsellDevices(delta) {
-      state.upsellAddDevices = Math.max(0, Math.min(10, state.upsellAddDevices + delta));
-      recalcUpsell();
-    }
-
-    function recalcUpsell() {
-      const l = getSelectedLicense();
-      const days = Math.max(1, l.daysLeft > 0 ? l.daysLeft : 30);
-      const hasSeo = l.rights.includes('SEO');
-      const addSeo = !hasSeo && document.getElementById('upsellSeoCheck').checked;
-      state.upsellAddSeo = addSeo;
-
-      const perDev = Math.round(1000 * (days / 30));
-      const devTotal = state.upsellAddDevices * perDev;
-      const seoTotal = addSeo ? Math.round(2000 * (days / 30)) : 0;
-      const total = devTotal + seoTotal;
-
-      document.getElementById('upsellDevAddCount').textContent = `+${state.upsellAddDevices} устр.`;
-      document.getElementById('upsellDevNewLimit').textContent =
-        `Лимит: ${l.deviceLimit} → ${l.deviceLimit + state.upsellAddDevices} устр.`;
-      document.getElementById('upsellDevPriceHint').textContent =
-        `${perDev.toLocaleString('ru-RU')} ₽ за 1 устройство (за остаток ${days} дн.)`;
-      document.getElementById('upsellTotalPrice').textContent = `${total.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('upsellSubmitBtn').disabled = total === 0;
-    }
-
-    function submitUpsellToInvoice() {
-      const l = getSelectedLicense();
-      const days = Math.max(1, l.daysLeft > 0 ? l.daysLeft : 30);
-      const perDev = Math.round(1000 * (days / 30));
-      const devTotal = state.upsellAddDevices * perDev;
-      const seoTotal = state.upsellAddSeo ? Math.round(2000 * (days / 30)) : 0;
-      const total = devTotal + seoTotal;
-
-      const rows = [];
-      if (state.upsellAddDevices > 0) {
-        rows.push({
-          label: `+ ${state.upsellAddDevices} доп. устройств(а) для ${l.publicId} (${days} дн.)`,
-          amount: `${devTotal.toLocaleString('ru-RU')} ₽`,
-          color: ''
-        });
-      }
-      if (state.upsellAddSeo) {
-        rows.push({
-          label: `+ Модуль SEO-аудитов (на всю лицензию ${l.publicId}, ${days} дн.)`,
-          amount: `${seoTotal.toLocaleString('ru-RU')} ₽`,
-          color: ''
-        });
-      }
-
-      const parts = [];
-      if (state.upsellAddDevices > 0) parts.push(`+${state.upsellAddDevices} устр.`);
-      if (state.upsellAddSeo) parts.push('+SEO');
-
-      state.invoiceData = {
-        purpose: `Докупка опций для «${l.name}» (${parts.join(', ')})`,
-        total,
-        rows
-      };
-      state.invoiceState = 'AWAITING';
-      closeUpsellModal();
-      goScreen('s5');
-      showToast('Счёт на доплату сформирован');
-    }
-
-    // ================= RENEW & CHANGE OPTIONS (NEXT PERIOD) =================
-    let renewPeriod = 30;
-    let renewDevices = 2;
-
-    function openRenewModal() {
-      const l = getSelectedLicense();
-      renewPeriod = 30;
-      renewDevices = l.deviceLimit;
-
-      document.getElementById('renewLicBadge').textContent = l.publicId;
-      document.getElementById('renewLicInfo').textContent = l.daysLeft > 0
-        ? `Лицензия «${l.name}» · Новая конфигурация вступит в силу с ${l.expiry}. Текущий оплаченный период не меняется.`
-        : `Продление истекшей лицензии «${l.name}» с момента подтверждения оплаты.`;
-
-      document.querySelectorAll('#renewPeriodControl .seg-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
-      document.getElementById('renewSeoCheck').checked = l.rights.includes('SEO');
-      recalcRenew();
-      document.getElementById('renewModalBackdrop').classList.add('open');
-    }
-
-    function closeRenewModal() {
-      document.getElementById('renewModalBackdrop').classList.remove('open');
-    }
-
-    function setRenewPeriod(days, btn) {
-      renewPeriod = days;
-      document.querySelectorAll('#renewPeriodControl .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      recalcRenew();
-    }
-
-    function changeRenewDevices(delta) {
-      renewDevices = Math.max(1, Math.min(10, renewDevices + delta));
-      recalcRenew();
-    }
-
-    function recalcRenew() {
-      const l = getSelectedLicense();
-      const mult = renewPeriod / 30;
-      const periodDisc = renewPeriod === 90 ? 0.9 : renewPeriod === 180 ? 0.85 : 1;
-      const seoOn = document.getElementById('renewSeoCheck').checked;
-
-      const base = 8000 * mult;
-      const extraDev = (renewDevices - 1) * 1000 * mult;
-      const seoCost = seoOn ? 2000 * mult : 0;
-      const afterPeriodDisc = Math.round((base + extraDev + seoCost) * periodDisc);
-      const personalDisc = Math.round(afterPeriodDisc * 0.1);
-      const total = afterPeriodDisc - personalDisc;
-
-      document.getElementById('renewDevCount').textContent = `${renewDevices} устр.`;
-      const diffEl = document.getElementById('renewDevDiff');
-      if (renewDevices < l.deviceLimit) {
-        diffEl.textContent = `Уменьшение: ${l.deviceLimit} → ${renewDevices} устр.`;
-        diffEl.style.color = 'var(--warning)';
-      } else if (renewDevices > l.deviceLimit) {
-        diffEl.textContent = `Увеличение: ${l.deviceLimit} → ${renewDevices} устр.`;
-        diffEl.style.color = 'var(--primary)';
-      } else {
-        diffEl.textContent = 'Без изменений';
-        diffEl.style.color = 'var(--text-secondary)';
-      }
-
-      const warnEl = document.getElementById('renewDevWarn');
-      if (renewDevices < l.devices.length) {
-        warnEl.style.display = 'block';
-        warnEl.innerHTML = `⚠️ Сейчас привязано <strong>${l.devices.length} устр.</strong> Перед началом нового периода отвяжите лишнее устройство в разделе «Устройства», иначе сработает ошибка <code class="mono">NODE_LIMIT</code>.`;
-      } else {
-        warnEl.style.display = 'none';
-      }
-
-      document.getElementById('renewSeoHint').textContent = seoOn
-        ? `+${Math.round(2000 * mult * periodDisc).toLocaleString('ru-RU')} ₽ · Можно отключить со следующего периода`
-        : 'Отключён со следующего периода (текущий период не затрагивается)';
-
-      document.getElementById('renewTotalPrice').textContent = `${total.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('renewDiscountNote').textContent = `Персональная скидка −${personalDisc.toLocaleString('ru-RU')} ₽ (10%)`;
-    }
-
-    function submitRenewToInvoice() {
-      const l = getSelectedLicense();
-      const mult = renewPeriod / 30;
-      const periodDisc = renewPeriod === 90 ? 0.9 : renewPeriod === 180 ? 0.85 : 1;
-      const seoOn = document.getElementById('renewSeoCheck').checked;
-
-      const base = Math.round(8000 * mult * periodDisc);
-      const extraDev = Math.round((renewDevices - 1) * 1000 * mult * periodDisc);
-      const seoCost = seoOn ? Math.round(2000 * mult * periodDisc) : 0;
-      const subtotal = base + extraDev + seoCost;
-      const personalDisc = Math.round(subtotal * 0.1);
-      const total = subtotal - personalDisc;
-
-      const rows = [
-        { label: `Продление тарифа pgF (${renewPeriod} дн., 1 базовое устр.)`, amount: `${base.toLocaleString('ru-RU')} ₽`, color: '' }
-      ];
-      if (renewDevices > 1) {
-        rows.push({ label: `+ ${renewDevices - 1} доп. устройств(а) со след. периода`, amount: `${extraDev.toLocaleString('ru-RU')} ₽`, color: '' });
-      }
-      if (seoOn) {
-        rows.push({ label: '+ Модуль SEO-аудитов со след. периода', amount: `${seoCost.toLocaleString('ru-RU')} ₽`, color: '' });
-      } else if (l.rights.includes('SEO')) {
-        rows.push({ label: 'Модуль SEO-аудитов отключён со след. периода', amount: '0 ₽', color: 'var(--text-muted)' });
-      }
-      rows.push({ label: 'Персональная скидка клиента (10%)', amount: `−${personalDisc.toLocaleString('ru-RU')} ₽`, color: 'var(--success)' });
-
-      state.invoiceData = {
-        purpose: `Продление «${l.name}» (${renewPeriod} дн., ${renewDevices} устр., ${seoOn ? 'SEO вкл.' : 'без SEO'})`,
-        total,
-        rows
-      };
-      state.invoiceState = 'AWAITING';
-      closeRenewModal();
-      goScreen('s5');
-      showToast('Счёт на продление с новыми опциями сформирован');
-    }
-
-    // ================= BUY NEW, TRIAL, TRANSFER, SUPPORT MODALS =================
-    function closeFormModal() {
-      document.getElementById('formModalBackdrop').classList.remove('open');
-    }
-
-    function openFormModal(title, bodyHtml, btnLabel, onSubmit) {
-      document.getElementById('formModalTitle').textContent = title;
-      document.getElementById('formModalBody').innerHTML = bodyHtml;
-      const btn = document.getElementById('formModalSubmitBtn');
-      btn.textContent = btnLabel;
-      btn.style.display = btnLabel ? 'inline-flex' : 'none';
-      btn.onclick = onSubmit || closeFormModal;
-      document.getElementById('formModalBackdrop').classList.add('open');
-    }
-
-    function openBuyNewModal() {
-      openFormModal(
-        'Купить новую лицензию pgF',
-        `Выберите конфигурацию новой лицензии:<br/><br/>
-        <div class="card card-pad" style="background:var(--surface-muted);">
-          <div style="margin-bottom:10px;">
-            <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;">Название лицензии</label>
-            <input id="newLicNameInput" class="input" style="width:100%;" value="Новая ферма #2" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-            <div>
-              <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;">Срок</label>
-              <select id="newLicDays" class="input" style="width:100%;">
-                <option value="30">30 дней</option>
-                <option value="90">90 дней (-10%)</option>
-                <option value="180">180 дней (-15%)</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;">Устройства</label>
-              <select id="newLicDevs" class="input" style="width:100%;">
-                <option value="1">1 (базовое)</option>
-                <option value="2" selected>2 устройства</option>
-                <option value="3">3 устройства</option>
-                <option value="5">5 устройств</option>
-              </select>
-            </div>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
-            <input type="checkbox" id="newLicSeo" checked style="accent-color:var(--primary);" />
-            <span>Подключить модуль SEO-аудитов (+2 000 ₽ / 30 дн.)</span>
-          </label>
-        </div>`,
-        'Перейти к счёту →',
-        () => {
-          const name = (document.getElementById('newLicNameInput').value || 'Новая лицензия').trim();
-          const days = parseInt(document.getElementById('newLicDays').value, 10);
-          const devs = parseInt(document.getElementById('newLicDevs').value, 10);
-          const seo = document.getElementById('newLicSeo').checked;
-          const mult = days / 30;
-          const disc = days === 90 ? 0.9 : days === 180 ? 0.85 : 1;
-          const base = Math.round(8000 * mult * disc);
-          const extra = Math.round((devs - 1) * 1000 * mult * disc);
-          const seoCost = seo ? Math.round(2000 * mult * disc) : 0;
-          const sub = base + extra + seoCost;
-          const total = Math.max(0, sub - 2000);
-          const rows = [
-            { label: `Основной тариф pgF (${days} дн., 1 базовое устр.)`, amount: `${base.toLocaleString('ru-RU')} ₽`, color: '' }
-          ];
-          if (devs > 1) rows.push({ label: `+ ${devs - 1} доп. устройств(а)`, amount: `${extra.toLocaleString('ru-RU')} ₽`, color: '' });
-          if (seo) rows.push({ label: '+ Модуль SEO-аудитов (на всю лицензию)', amount: `${seoCost.toLocaleString('ru-RU')} ₽`, color: '' });
-          rows.push({ label: 'Списание бонусного баланса', amount: '−2 000 ₽', color: 'var(--info)' });
-          state.invoiceData = {
-            purpose: `Покупка «${name}» (${days} дн., ${devs} устр.${seo ? ', SEO' : ''})`,
-            total,
-            rows
-          };
-          state.invoiceState = 'AWAITING';
-          closeFormModal();
-          goScreen('s5');
-          showToast('Счёт на новую лицензию выставлен');
-        }
-      );
-    }
-
-    function openTrialModal() {
-      openFormModal(
-        'Пробный период pgF (14 дней)',
-        `Пробный период предоставляется <strong>один раз на аккаунт и устройство</strong> при подтверждённом email. Смена устройства на пробном периоде недоступна.`,
-        'Понятно',
-        closeFormModal
-      );
-    }
-
-    function openTransferModal() {
-      openFormModal(
-        'Перенос лицензии от реселлера',
-        `Введите Public ID лицензии и одноразовый код подтверждения от вашего реселлера:<br/><br/>
-        <input class="input mono" style="width:100%;margin-bottom:10px;" placeholder="Public ID (например, LIC-XXXX...)" />
-        <input class="input mono" style="width:100%;" placeholder="Код подтверждения переноса" />`,
-        'Проверить и перенести',
-        () => { closeFormModal(); showToast('Запрос на перенос лицензии отправлен (демо)'); }
-      );
-    }
-
-    function openSupportModal() {
-      const l = getSelectedLicense();
-      openFormModal(
-        'Новое обращение в поддержку',
-        `<div style="margin-bottom:10px;">Привязанная лицензия: <strong class="mono">${l.publicId}</strong></div>
-        <div class="callout callout-warning" style="margin-bottom:12px;">
-          <span>⚠️</span>
-          <div><strong>Никогда не вставляйте секретный ключ PGF-...</strong> в текст обращения — используйте только Public ID.</div>
-        </div>
-        <textarea class="input" rows="3" style="width:100%;resize:vertical;" placeholder="Опишите проблему (например, ошибка NODE_LIMIT или вопрос по счёту)..."></textarea>`,
-        'Отправить тикет',
-        () => { closeFormModal(); showToast(`Тикет по ${l.publicId} создан`); }
-      );
-    }
-
-    function submitProofDemo() {
-      state.invoiceState = 'UNDER_REVIEW';
-      const btns = document.querySelectorAll('#s5 .seg-control .seg-btn');
-      btns.forEach((b, i) => b.classList.toggle('active', i === 1));
-      renderInvoiceScreen();
-      showToast('Подтверждение отправлено. Статус: Подтверждение на проверке.');
-    }
-
-    function setPayMethod(method, btn) {
-      document.querySelectorAll('#s5PayMethodSwitch .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const box = document.getElementById('s5RequisitesBox');
-      if (method === 'BANK') {
-        box.innerHTML = `
-          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
-            Способ: <strong>Банковский перевод (СБП / карта, из админки)</strong>
-          </div>
-          <div class="lic-key-row" style="margin-bottom:8px;">
-            <code class="mono" style="font-size:12px;">2200 7001 0042 8891 (СБП +7 900 000-00-00)</code>
-            <button class="btn btn-secondary btn-sm" onclick="copyText('2200700100428891','Реквизиты скопированы')">Копировать</button>
-          </div>`;
-      } else {
-        box.innerHTML = `
-          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
-            Способ: <strong>Криптовалюта USDT (сеть TRC-20)</strong>
-          </div>
-          <div class="lic-key-row" style="margin-bottom:8px;">
-            <code class="mono" style="font-size:12px;word-break:break-all;">TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t</code>
-            <button class="btn btn-secondary btn-sm" onclick="copyText('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t','Адрес кошелька скопирован')">Копировать</button>
-          </div>`;
-      }
-    }
-
-    function submitTopupToInvoice() {
-      const amt = Math.max(100, parseInt(document.getElementById('topupAmountInput').value || '5000', 10) || 5000);
-      state.invoiceData = {
-        purpose: 'Пополнение основного баланса',
-        total: amt,
-        rows: [
-          { label: 'Пополнение основного баланса (на счёт аккаунта)', amount: `${amt.toLocaleString('ru-RU')} ₽`, color: '' },
-          { label: '⚠️ После зачисления будут автоматически продлены просроченные лицензии с автопродлением', amount: '—', color: 'var(--warning)' }
-        ]
-      };
-      state.invoiceState = 'AWAITING';
-      goScreen('s5');
-      showToast('Счёт на пополнение баланса выставлен');
-    }
-
-    // ================= SCREEN 6: DOCS & WIKI =================
-    const helpArticles = {
-      'activation': {
-        badge: 'ДОКУМЕНТАЦИЯ · /docs/activation',
-        badgeClass: 'badge-info',
-        title: 'Триал и активация ключа pgF (политика 24 ч / 12 ч)',
-        html: `
-          <ol style="padding-left:18px;line-height:1.75;margin:12px 0;">
-            <li>Откройте <a href="javascript:void(0)" onclick="goScreen('s2')">«Мои лицензии»</a> или <a href="javascript:void(0)" onclick="goScreen('s3')">карточку нужной лицензии</a> и нажмите <strong>«Копировать ключ»</strong>.</li>
-            <li>Запустите <strong>pgF</strong> на Windows 10/11 x64 и вставьте ключ формата <code class="mono">PGF-XXXX-XXXX-XXXX-XXXX</code>.</li>
-            <li>Приложение выполнит проверку подписи (<code class="mono">POST /api/licenses/handshake</code>) и получит локальный допуск на <strong>24 часа</strong> (автообновление каждые <strong>12 часов</strong>).</li>
-            <li>При активной работе устройство автоматически появится в разделе <a href="javascript:void(0)" onclick="goScreen('s4')">«Устройства лицензии»</a>.</li>
-          </ol>
-          <div class="callout callout-info" style="margin-bottom:0;">
-            <span>💡</span>
-            <div>Если при активации возникает ошибка лимита мест, откройте статью Wiki <a href="javascript:void(0)" onclick="selectHelpArticle('node-limit')"><strong>NODE_LIMIT — Лимит устройств</strong></a>.</div>
-          </div>`
-      },
-      'node-limit': {
-        badge: 'WIKI И ОШИБКИ · /wiki/error-node-limit',
-        badgeClass: 'badge-warning',
-        title: 'NODE_LIMIT — Превышен лимит устройств лицензии',
-        html: `
-          <div style="display:grid;gap:12px;margin-top:12px;">
-            <div><strong>Симптом:</strong> При запуске или активации pgF сообщает об ошибке <code class="mono">NODE_LIMIT</code> (все слоты лицензии заняты).</div>
-            <div><strong>Причина:</strong> Лимит устройств исчерпан (например, занято <strong>2 из 2</strong> мест) или pgF был удалён с прежнего ПК без предварительной отвязки в веб-панели.</div>
-            <div><strong>Проверка:</strong> Откройте карточку лицензии и посмотрите счётчик <code class="mono">Занято / Лимит</code>.</div>
-            <div><strong>Решение:</strong>
-              <ol style="padding-left:18px;margin:6px 0 0;line-height:1.7;">
-                <li>Перейдите на экран устройств выбранной лицензии и нажмите <strong>«Отвязать»</strong> на неиспользуемом ПК (лимит: 3 отвязки за 30 дней для платной лицензии).</li>
-                <li>Либо нажмите <strong>«+ Докупить устройство»</strong>, если нужно работать одновременно на большем числе машин.</li>
-              </ol>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:6px;">
-              <button class="btn btn-primary" onclick="goScreen('s4')">Открыть «Устройства лицензии» →</button>
-              <button class="btn btn-secondary" onclick="selectHelpArticle('unlink-doc')">Подробная инструкция в /docs</button>
-            </div>
-          </div>`
-      },
-      'requirements': {
-        badge: 'ДОКУМЕНТАЦИЯ · /docs/requirements',
-        badgeClass: 'badge-info',
-        title: 'Системные требования pgF',
-        html: `<p>Windows 10/11 x64, локальная БД PostgreSQL 17, шифрование секретов через Windows DPAPI, доступ в интернет минимум раз в 24 часа для обновления подписанного допуска.</p>`
-      },
-      'unlink-doc': {
-        badge: 'ДОКУМЕНТАЦИЯ · /docs/devices#unlink-device',
-        badgeClass: 'badge-info',
-        title: 'Управление устройствами и отвязка (лимит 3 за 30 дней)',
-        html: `<p>Удаление папки pgF на компьютере не освобождает слот на сервере. Для освобождения слота откройте <a href="javascript:void(0)" onclick="goScreen('s4')">экран устройств</a>, нажмите «Отвязать» и подтвердите действие. Слот освобождается мгновенно.</p>`
-      },
-      'invoice': {
-        badge: 'ДОКУМЕНТАЦИЯ · /docs/billing',
-        badgeClass: 'badge-info',
-        title: 'Оплата по ручному счёту и автопродление',
-        html: `<p>При выставлении ручного счёта цена, валюта и состав заказа фиксируются на 24 часа. Если вы загрузили подтверждение в срок, условия сохраняются на время проверки администратором (<a href="javascript:void(0)" onclick="goScreen('s5')">пример счёта</a>).</p>`
-      },
-      'lease-expired': {
-        badge: 'WIKI И ОШИБКИ · /wiki/error-lease-expired',
-        badgeClass: 'badge-warning',
-        title: 'LEASE_EXPIRED — Истёк локальный допуск (24 ч)',
-        html: `<p>Проверьте подключение к сети и системное время Windows, затем перезапустите проверку лицензии в pgF.</p>`
-      },
-      'trial': {
-        badge: 'WIKI И ОШИБКИ · /wiki/error-trial-local-data-too-old',
-        badgeClass: 'badge-warning',
-        title: 'TRIAL_LOCAL_DATA_TOO_OLD — Пробный период недоступен',
-        html: `<p>Пробный период недоступен: в локальной базе обнаружены записи старше допустимого порога. Для продолжения работы оформите платную лицензию.</p>`
-      },
-      'seo-missing': {
-        badge: 'WIKI И ОШИБКИ · /wiki/error-job-license-feature-missing',
-        badgeClass: 'badge-warning',
-        title: 'JOB_LICENSE_FEATURE_MISSING — Нет права на модуль SEO',
-        html: `<p>Текущая лицензия включает только базовый режим Desktop. Докупите модуль SEO в <a href="javascript:void(0)" onclick="goScreen('s3')">карточке лицензии</a> (приобретается на всю лицензию целиком).</p>`
-      }
-    };
-
-    function selectHelpArticle(key) {
-      state.helpArticle = key;
-      document.querySelectorAll('#docsNavList .doc-link-item, #wikiNavList .doc-link-item').forEach(el => el.classList.remove('active'));
-      const activeEl = document.getElementById('doc-item-' + key) || document.getElementById('wiki-item-' + key);
-      if (activeEl) activeEl.classList.add('active');
-      renderHelpArticle();
-    }
-
-    function renderHelpArticle() {
-      const art = helpArticles[state.helpArticle] || helpArticles['activation'];
-      document.getElementById('helpArticleReader').innerHTML = `
-        <div style="margin-bottom:8px;"><span class="badge ${art.badgeClass}">${art.badge}</span></div>
-        <h2 style="margin:0 0 8px;font-size:20px;font-weight:800;">${art.title}</h2>
-        <div style="font-size:14px;color:var(--text-secondary);">${art.html}</div>
-      `;
-    }
-
-    function filterHelp() {
-      const q = (document.getElementById('helpSearchInput').value || '').trim().toLowerCase();
-      document.querySelectorAll('#docsNavList .doc-link-item, #wikiNavList .doc-link-item').forEach(el => {
-        const text = (el.textContent + ' ' + (el.dataset.search || '')).toLowerCase();
-        el.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
-      });
-      if (q.includes('лимит') || q.includes('node')) selectHelpArticle('node-limit');
-      else if (q.includes('актив')) selectHelpArticle('activation');
-    }
-
-    function quickHelpSearch(query, articleKey) {
-      document.getElementById('helpSearchInput').value = query;
-      filterHelp();
-      selectHelpArticle(articleKey);
-    }
-
-    // ================= MODAL, COPY & TOAST =================
-    let modalAction = null;
-    function openModal(title, bodyHtml, confirmLabel, onConfirm) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = bodyHtml;
-      const btn = document.getElementById('modalConfirmBtn');
-      btn.textContent = confirmLabel;
-      modalAction = onConfirm;
-      btn.onclick = () => { if (modalAction) modalAction(); };
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-      modalAction = null;
-    }
-
-    function copyText(text, msg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      showToast(msg || 'Скопировано');
-    }
-
-    function showToast(msg) {
-      const wrap = document.getElementById('toastContainer');
-      const t = document.createElement('div');
-      t.className = 'toast';
-      t.textContent = '✓ ' + msg;
-      wrap.appendChild(t);
-      setTimeout(() => { t.remove(); }, 2800);
-    }
-
-    // Ctrl+K shortcut to jump to Docs & Wiki search
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        goScreen('s6');
-        setTimeout(() => document.getElementById('helpSearchInput').focus(), 50);
-      }
-    });
-
-    // ================= ADMIN FILTER RENDERERS (§3.4, §13, §14) =================
-    const adminAnalyticsData = {
-      nov: { label: 'Ноябрь 2026', inflow: '412 000 ₽', balSpend: '94 000 ₽', bonuses: '38 000 ₽', refunds: '−11 400 ₽', diff: '+14.2% к Октябрю' },
-      '7d': { label: 'Последние 7 дней', inflow: '108 000 ₽', balSpend: '22 000 ₽', bonuses: '9 500 ₽', refunds: '0 ₽', diff: '+6.8% к пред. 7 дн.' },
-      oct: { label: 'Октябрь 2026', inflow: '360 700 ₽', balSpend: '81 000 ₽', bonuses: '31 000 ₽', refunds: '−4 200 ₽', diff: '+9.1% к Сентябрю' }
-    };
-
-    function renderAdminAnalytics() {
-      const p = document.getElementById('admPeriodFilter').value;
-      const cmp = document.getElementById('admCompareToggle').checked;
-      const d = adminAnalyticsData[p] || adminAnalyticsData.nov;
-      document.getElementById('admAnalyticsCards').innerHTML = `
-        <div class="card card-pad">
-          <div style="font-weight:700;margin-bottom:10px;">Финансовые ряды (${d.label})</div>
-          <div style="font-size:13px;line-height:1.9;">
-            <div>Внешние поступления (<code class="mono">REAL_EXTERNAL_INFLOW</code>): <strong>${d.inflow}</strong> ${cmp ? `<span class="badge badge-active">${d.diff}</span>` : ''}</div>
-            <div>Списания с ранее внесённого баланса: <strong>${d.balSpend}</strong></div>
-            <div>Применено бонусов: <strong>${d.bonuses}</strong></div>
-            <div>Возвраты (реселлерам / по спорам): <strong style="color:var(--danger);">${d.refunds}</strong></div>
-          </div>
-        </div>
-        <div class="card card-pad">
-          <div style="font-weight:700;margin-bottom:10px;">Когортная конверсия триала (D+14 / D+30)</div>
-          <div style="font-size:13px;line-height:1.9;">
-            <div>Когорта 01.11–10.11 (завершена): 42 триала → <strong>13 оплат (31.0%)</strong></div>
-            <div>Когорта 15.11–26.11: 19 триалов · <span class="badge badge-info">in_progress</span></div>
-          </div>
-        </div>`;
-    }
-
-    const adminUsersData = [
-      { id: 'U-1024', email: 'alex.k@example.com', tg: '@alex_pgf', role: 'USER', status: 'ACTIVE', balance: 6000, hasActiveLic: true, discount: '10%', invite: 'ВКЛ', keyMatch: 'pgf-7k9m' },
-      { id: 'U-1088', email: 'reseller_msk@example.com', tg: '@rsl_msk', role: 'RESELLER', status: 'ACTIVE', balance: 45000, hasActiveLic: true, discount: '25% (рес.)', invite: 'ВКЛ', keyMatch: 'pgf-rsl' },
-      { id: 'U-1102', email: 'blocked_user@example.com', tg: '@blk99', role: 'USER', status: 'BANNED', balance: 0, hasActiveLic: false, discount: '0%', invite: 'ВЫКЛ', keyMatch: '' },
-      { id: 'U-0001', email: 'admin@pgf.local', tg: '@pgf_admin', role: 'ADMIN', status: 'ACTIVE', balance: 0, hasActiveLic: false, discount: '0%', invite: 'ВКЛ', keyMatch: '' }
-    ];
-
-    function renderAdminUsers() {
-      const q = (document.getElementById('admUserSearch').value || '').trim().toLowerCase();
-      const role = document.getElementById('admUserRole').value;
-      const status = document.getElementById('admUserStatus').value;
-      const lic = document.getElementById('admUserLic').value;
-      const bal = document.getElementById('admUserBal').value;
-
-      const list = adminUsersData.filter(u => {
-        if (role !== 'ALL' && u.role !== role) return false;
-        if (status !== 'ALL' && u.status !== status) return false;
-        if (lic === 'HAS_ACTIVE' && !u.hasActiveLic) return false;
-        if (lic === 'NONE' && u.hasActiveLic) return false;
-        if (bal === 'POSITIVE' && u.balance <= 0) return false;
-        if (q && !u.id.toLowerCase().includes(q) && !u.email.toLowerCase().includes(q) && !u.tg.toLowerCase().includes(q) && !(u.keyMatch && u.keyMatch.includes(q))) return false;
-        return true;
-      });
-
-      const el = document.getElementById('admUsersList');
-      if (!list.length) {
-        el.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted);">Пользователи по заданным фильтрам не найдены.</div>`;
-        return;
-      }
-      el.innerHTML = list.map(u => `
-        <div class="card card-pad" style="margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-            <div>
-              <strong style="font-size:15px;">${u.email}</strong>
-              <span class="badge ${u.role==='ADMIN'?'badge-info':u.role==='RESELLER'?'badge-warning':'badge-neutral'}">${u.role}</span>
-              <span class="badge ${u.status==='ACTIVE'?'badge-active':'badge-danger'}">${u.status}</span>
-              <div class="mono" style="font-size:12px;color:var(--text-muted);margin-top:3px;">
-                ID: ${u.id} · Telegram: ${u.tg} · Баланс: ${u.balance.toLocaleString('ru-RU')} ₽ · Скидка: ${u.discount} · Приглашать: ${u.invite}
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" onclick="showToast('Персональная скидка обновлена (демо)')">Изм. скидку</button>
-              <button class="btn btn-secondary btn-sm" onclick="showToast('Права обновлены (демо)')">Роль / права</button>
-            </div>
-          </div>
-          <div style="padding-top:8px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">3 раздельных блокировки (§13):</span>
-            <button class="btn btn-danger btn-sm" onclick="showToast('Заблокирован только вход в кабинет (${u.id})')">1. Блок. кабинет</button>
-            <button class="btn btn-danger btn-sm" onclick="showToast('Заблокирована выбранная лицензия (${u.id})')">2. Блок. лицензию</button>
-            <button class="btn btn-danger-solid btn-sm" onclick="showToast('Полная блокировка аккаунта ${u.id}')">3. Полный бан</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    const adminBillingData = [
-      { id: '#INV-2026-000142', status: 'UNDER_REVIEW', email: 'alex.k@example.com', sum: '7 000 ₽', note: 'tx: 0x8f4c...92b1e4', badge: 'badge-warning' },
-      { id: '#INV-2026-000140', status: 'LATE_PAYMENT_REVIEW', email: 'oleg.v@example.com', sum: '10 000 ₽', note: 'Оплата поступила после истечения 24 ч', badge: 'badge-warning' },
-      { id: '#INV-2026-000139', status: 'DUPLICATE_PROOF_DETECTED', email: 'user99@example.com', sum: '8 000 ₽', note: 'Повторно отправлен чужой tx_hash', badge: 'badge-danger' }
-    ];
-
-    function renderAdminBilling() {
-      const st = document.getElementById('admBillStatus').value;
-      const q = (document.getElementById('admBillSearch').value || '').trim().toLowerCase();
-      const list = adminBillingData.filter(b =>
-        (st === 'ALL' || b.status === st) &&
-        (!q || b.id.toLowerCase().includes(q) || b.email.toLowerCase().includes(q))
-      );
-      const el = document.getElementById('admBillingList');
-      if (!list.length) {
-        el.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--text-muted);">Счета не найдены.</div>`;
-        return;
-      }
-      el.innerHTML = list.map(b => `
-        <div class="card card-pad" style="margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div>
-              <strong class="mono">${b.id}</strong> · <span class="badge ${b.badge}">${b.status}</span>
-              <div style="font-size:13px;margin-top:4px;">${b.email} · Сумма: <strong>${b.sum}</strong> · ${b.note}</div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-primary btn-sm" onclick="showToast('Счёт ${b.id} подтверждён!')">✓ Подтвердить</button>
-              <button class="btn btn-danger btn-sm" onclick="showToast('Счёт ${b.id} отклонён')">✕ Отклонить</button>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    const adminAuditData = [
-      { ts: '26.11.2026 01:05', actor: 'admin@pgf.local', event: 'INVOICE_APPROVE', target: '#INV-2026-000142 (alex.k@example.com)' },
-      { ts: '20.11.2026 14:12', actor: 'alex.k@example.com', event: 'UNBIND', target: 'LIC-A1B2C3D4E5F6 · PC-77aa88bb' },
-      { ts: '19.11.2026 18:30', actor: 'admin@pgf.local', event: 'PLAN_UPDATE', target: 'pgF Pro: цена 8 000 ₽ (без влияния на счета)' },
-      { ts: '18.11.2026 11:02', actor: 'admin@pgf.local', event: 'BAN', target: 'U-1102 (blocked_user@example.com)' }
-    ];
-
-    function renderAdminAudit() {
-      const ev = document.getElementById('admAuditEvent').value;
-      const q = (document.getElementById('admAuditSearch').value || '').trim().toLowerCase();
-      const list = adminAuditData.filter(a =>
-        (ev === 'ALL' || a.event === ev) &&
-        (!q || a.actor.toLowerCase().includes(q) || a.target.toLowerCase().includes(q))
-      );
-      document.getElementById('admAuditList').innerHTML = list.length ? list.map(a => `
-        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border);">
-          <div><span class="mono" style="color:var(--text-muted);margin-right:8px;">${a.ts}</span><strong>${a.event}</strong> · ${a.actor}</div>
-          <span class="mono" style="color:var(--text-secondary);">${a.target}</span>
-        </div>
-      `).join('') : `<div style="color:var(--text-muted);">Записей не найдено.</div>`;
-    }
-
-    // Init
-    document.getElementById('previewBody').innerHTML = previewTabsData['tab-projects'];
-    recalcPubPrice();
-    renderLicensesList();
-    renderHelpArticle();
-  </script>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Scenor Panel V2 · Направление A (Cobalt Flow) · Локальные шрифты Manrope &amp; JetBrains Mono</span>
+      <span>0 внешних запросов · WCAG 2.2 AA</span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   pgF PANEL-V2 — Landing Page & Pricing Calculator Logic (Zero dependencies)
+   Scenor PANEL-V2 — Landing Page & Pricing Calculator Logic (Zero dependencies)
    Supports: Design V2 screen tabs, mobile menu, FAQ accordion, period/device/SEO
    pricing calculator, authenticated discounts/promo/bonuses, cfg transfer
    across login/register -> checkout, and K2/K3 storefront state simulation.
@@ -24,8 +24,9 @@
       personalDiscountPct: 10,
       bonusBalance: 500,
       promoCodes: {
-        PGF500: { type: 'fixed', value: 500, label: 'Промокод PGF500 (−500 ₽)' },
-        START5: { type: 'pct',   value: 5,   label: 'Промокод START5 (−5%)' }
+        SCENOR500: { type: 'fixed', value: 500, label: 'Промокод SCENOR500 (−500 ₽)' },
+        PGF500:    { type: 'fixed', value: 500, label: 'Промокод PGF500 (−500 ₽)' },
+        START5:    { type: 'pct',   value: 5,   label: 'Промокод START5 (−5%)' }
       }
     }
   };
@@ -216,6 +217,10 @@
       setOpen(!drawer.classList.contains('is-open'));
     });
 
+    window.matchMedia('(max-width: 1140px)').addEventListener('change', function (e) {
+      if (!e.matches && drawer.classList.contains('is-open')) setOpen(false);
+    });
+
     qsa('a', drawer).forEach(function (link) {
       link.addEventListener('click', function () {
         setOpen(false);
@@ -381,14 +386,23 @@
 
     var cfg = encodeCfg();
     state.flowCfg = cfg;
-    if (routeHintEl) {
-      routeHintEl.textContent = 'cfg: ' + cfg;
-    }
-
     // Error / unavailable config & Buy button state
     var errMsg = getUnavailableMessage();
     var errBox = qs('#calc-error-box');
     var buyBtn = qs('#buy-subscription-btn');
+    if (routeHintEl) {
+      routeHintEl.textContent = '';
+      if (errMsg) {
+        routeHintEl.textContent = 'cfg: ' + cfg;
+      } else {
+        routeHintEl.appendChild(document.createTextNode('cfg: '));
+        var directLink = document.createElement('a');
+        directLink.setAttribute('href', '../checkout/index.html?cfg=' + encodeURIComponent(cfg));
+        directLink.textContent = cfg + ' →';
+        directLink.style.textDecoration = 'underline';
+        routeHintEl.appendChild(directLink);
+      }
+    }
     if (errBox) {
       errBox.textContent = errMsg;
       errBox.classList.toggle('is-hidden', !errMsg);
@@ -465,7 +479,7 @@
           state.promoError = '';
         } else {
           state.promoCode = '';
-          state.promoError = 'Промокод «' + code + '» не найден (попробуйте PGF500 или START5).';
+          state.promoError = 'Промокод «' + code + '» не найден (попробуйте SCENOR500 или START5).';
         }
         updateCalculatorUI();
       });
@@ -527,10 +541,10 @@
     var privMaintBanner = qs('#private-banner-maintenance');
     if (privMaintBanner) privMaintBanner.classList.toggle('is-hidden', !state.maintenance);
 
-    // 5.3 Auth links (Header, Banners, Step 2, Final CTA, Footer): Войти (/login) vs В кабинет (/app)
+    // 5.3 Auth links (Header, Banners, Step 2, Final CTA, Footer): Войти (/login) vs В кабинет (../licenses/index.html)
     qsa('[data-auth-link]').forEach(function (el) {
       el.textContent = isUser ? 'В кабинет' : 'Войти';
-      el.setAttribute('href', isUser ? '/app' : '/login');
+      el.setAttribute('href', isUser ? '../licenses/index.html' : '/login');
     });
 
     // 5.4 Primary pricing CTA in Header, Hero, Mobile Drawer, Final CTA
@@ -595,7 +609,7 @@
         notes.push('Пробный период временно отключён в настройках панели. Доступны расчёт основного тарифа и открытая справка.');
       }
       if (state.salesPaused) {
-        notes.push('Оформление новых покупок и пополнение баланса временно приостановлены. Действующие лицензии pgF продолжают работу.');
+        notes.push('Оформление новых покупок и пополнение баланса временно приостановлены. Действующие лицензии Scenor продолжают работу.');
       }
       heroNote.textContent = notes.join(' ');
       heroNote.classList.toggle('is-hidden', notes.length === 0);
@@ -684,7 +698,7 @@
         } else if (hasCfg) {
           titleEl.textContent = isReg ? 'Регистрация перед оформлением подписки' : 'Вход перед оформлением подписки';
         } else {
-          titleEl.textContent = isReg ? 'Регистрация аккаунта pgF' : 'Вход в личный кабинет pgF';
+          titleEl.textContent = isReg ? 'Регистрация аккаунта Scenor' : 'Вход в личный кабинет Scenor';
         }
       }
 
@@ -732,7 +746,7 @@
       if (titleEl) {
         titleEl.textContent = state.flowNext === 'trial'
           ? 'Оформление пробного периода (14 дней*)'
-          : 'Оформление подписки pgF';
+          : 'Оформление подписки Scenor';
       }
 
       var cfgCodeEl = qs('#flow-checkout-cfg-code');
@@ -740,31 +754,57 @@
         cfgCodeEl.textContent = state.flowNext === 'trial' ? 'trial=1' : 'cfg=' + cfg;
       }
 
+      var openCheckoutLink = qs('#flow-open-checkout-page');
+      if (openCheckoutLink) {
+        var liveHref = state.flowNext === 'trial'
+          ? '../checkout/index.html?trial=1'
+          : '../checkout/index.html?cfg=' + encodeURIComponent(cfg);
+        openCheckoutLink.setAttribute('href', liveHref);
+      }
+
       var rowsEl = qs('#flow-checkout-rows');
       if (rowsEl) {
+        rowsEl.textContent = '';
+        function addCheckoutRow(label, value, bold, large, suffix) {
+          var tr = document.createElement('tr');
+          var tdLabel = document.createElement('td');
+          tdLabel.style.color = 'var(--text-muted)';
+          tdLabel.textContent = label;
+          var tdVal = document.createElement('td');
+          if (bold) {
+            var strong = document.createElement('strong');
+            if (large) strong.style.fontSize = '15px';
+            strong.textContent = value;
+            tdVal.appendChild(strong);
+            if (suffix) tdVal.appendChild(document.createTextNode(suffix));
+          } else {
+            tdVal.textContent = value;
+          }
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdVal);
+          rowsEl.appendChild(tr);
+        }
+
         if (state.flowNext === 'trial') {
-          rowsEl.innerHTML =
-            '<tr><td style="color:var(--text-muted);">Тип лицензии</td><td>Пробный период (демо-срок 14 дней*)</td></tr>' +
-            '<tr><td style="color:var(--text-muted);">Устройства</td><td>1 ПК (сменить ПК на триале нельзя)</td></tr>' +
-            '<tr><td style="color:var(--text-muted);">Подтверждение email</td><td>Обязательно перед активацией</td></tr>' +
-            '<tr><td style="color:var(--text-muted);">К оплате</td><td><strong>0 ₽</strong></td></tr>';
+          addCheckoutRow('Тип лицензии', 'Пробный период (демо-срок 14 дней*)', false);
+          addCheckoutRow('Устройства', '1 ПК (сменить ПК на триале нельзя)', false);
+          addCheckoutRow('Подтверждение email', 'Обязательно перед активацией', false);
+          addCheckoutRow('К оплате', '0 ₽', true);
         } else {
-          var html =
-            '<tr><td style="color:var(--text-muted);">Срок подписки</td><td><strong>' + calc.period.label + '</strong></td></tr>' +
-            '<tr><td style="color:var(--text-muted);">Количество устройств</td><td><strong>' + calc.totalDevices + ' ПК</strong> (база 1 + доп. ' + state.extraDevices + ')</td></tr>' +
-            '<tr><td style="color:var(--text-muted);">Опция SEO-аудита</td><td><strong>' + seoLabel + '</strong></td></tr>' +
-            '<tr><td style="color:var(--text-muted);">Стоимость конфигурации</td><td>' + formatRub(calc.grossTotal) + '</td></tr>';
+          addCheckoutRow('Срок подписки', calc.period.label, true);
+          addCheckoutRow('Количество устройств', calc.totalDevices + ' ПК', true, false, ' (база 1 + доп. ' + state.extraDevices + ')');
+          addCheckoutRow('Опция SEO-аудита', seoLabel, true);
+          addCheckoutRow('Стоимость конфигурации', formatRub(calc.grossTotal), false);
           if (calc.personalDiscountAmt > 0) {
-            html += '<tr><td style="color:var(--text-muted);">Персональная скидка (10%)</td><td>−' + formatRub(calc.personalDiscountAmt) + '</td></tr>';
+            addCheckoutRow('Персональная скидка (10%)', '−' + formatRub(calc.personalDiscountAmt), false);
           }
           if (calc.promoDiscountAmt > 0) {
-            html += '<tr><td style="color:var(--text-muted);">Промокод (' + state.promoCode + ')</td><td>−' + formatRub(calc.promoDiscountAmt) + '</td></tr>';
+            addCheckoutRow('Промокод (' + state.promoCode + ')', '−' + formatRub(calc.promoDiscountAmt), false);
           }
           if (calc.bonusAppliedAmt > 0) {
-            html += '<tr><td style="color:var(--text-muted);">Списание с бонусного баланса</td><td>−' + formatRub(calc.bonusAppliedAmt) + '</td></tr>';
+            addCheckoutRow('Списание с бонусного баланса', '−' + formatRub(calc.bonusAppliedAmt), false);
           }
-          html += '<tr><td style="color:var(--text-muted);">Итого к оплате (демо)</td><td><strong style="font-size:15px;">' + formatRub(calc.netTotal) + '</strong></td></tr>';
-          rowsEl.innerHTML = html;
+          addCheckoutRow('Итого к оплате (демо)', formatRub(calc.netTotal), true, true);
         }
       }
 
@@ -854,7 +894,7 @@
         if (buyBtn.disabled || getUnavailableMessage()) return;
         var cfg = encodeCfg();
         if (state.auth === 'user') {
-          openFlow('checkout', '/app/billing/checkout', cfg);
+          window.location.href = '../checkout/index.html?cfg=' + encodeURIComponent(cfg);
         } else {
           openFlow('auth', '/app/billing/checkout', cfg);
         }
@@ -865,7 +905,7 @@
       trialBtn.addEventListener('click', function () {
         if (trialBtn.disabled) return;
         if (state.auth === 'user') {
-          openFlow('checkout', 'trial', '');
+          window.location.href = '../checkout/index.html?trial=1';
         } else {
           openFlow('auth', 'trial', '');
         }
@@ -1056,7 +1096,16 @@
   function showRouteToast(routeText) {
     var toast = qs('#route-toast');
     if (!toast) return;
-    toast.innerHTML = 'Переход в PANEL-V2: <code>' + routeText + '</code> (статический макет главной <code>/</code>)';
+    toast.textContent = '';
+    toast.appendChild(document.createTextNode('Переход в Scenor Panel V2: '));
+    var routeCode = document.createElement('code');
+    routeCode.textContent = String(routeText || '');
+    toast.appendChild(routeCode);
+    toast.appendChild(document.createTextNode(' (статический макет главной '));
+    var slashCode = document.createElement('code');
+    slashCode.textContent = '/';
+    toast.appendChild(slashCode);
+    toast.appendChild(document.createTextNode(')'));
     toast.classList.add('is-visible');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
