@@ -460,6 +460,7 @@
   var state = {
     tab: "overview",
     billingSubTab: "queue",
+    paymentMethodsTab: "manual",
     viewState: "ready",
     scenario: "default",
     invoices: buildInitialInvoices(),
@@ -1067,43 +1068,165 @@
     var card = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Управляемые способы оплаты (§5.1)" }),
-          el("p", { className: "card__desc", text: "Независимое включение, реквизиты, лимиты, комиссии и доступность по ролям" })
-        ])
+          el("h2", { className: "card__title", text: "Способы оплаты (§5.1)" }),
+          el("p", { className: "card__desc", text: "Разделение на ручную проверку (V1) и будущие автоматические шлюзы за портом PaymentGateway (Этап R2)" })
+        ]),
+        state.paymentMethodsTab === "manual"
+          ? el("button", { type: "button", className: "btn btn--primary btn--sm", id: "btn-add-pm", text: "+ Добавить ручной способ" })
+          : el("span", { className: "badge badge--plan", text: "Этап R2 · PaymentGateway" })
       ])
     ]);
 
-    var stack = el("div", { className: "action-stack" });
-    state.paymentMethods.forEach(function (pm) {
-      var toggleBtn = el("button", {
-        type: "button",
-        className: pm.enabled ? "btn btn--warn btn--sm" : "btn btn--ok btn--sm",
-        text: pm.enabled ? "Отключить" : "Включить"
-      });
-      toggleBtn.addEventListener("click", function () {
-        pm.enabled = !pm.enabled;
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Способ оплаты «" + pm.name + "»: " + (pm.enabled ? "ВКЛ" : "ВЫКЛ"));
-        showToast("Способ оплаты «" + pm.name + "» " + (pm.enabled ? "включён." : "отключён."));
-        renderBilling();
-      });
+    var addPmBtn = card.querySelector("#btn-add-pm");
+    if (addPmBtn) addPmBtn.addEventListener("click", openAddPaymentMethodModal);
 
-      var editBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Настроить" });
-      editBtn.addEventListener("click", function () { openEditPaymentMethodModal(pm); });
-
-      stack.appendChild(el("div", { className: "mode-row" }, [
-        el("div", { className: "mode-row__info" }, [
-          el("div", { className: "action-row" }, [
-            el("span", { className: "mode-row__title", text: pm.name }),
-            el("span", { className: "badge " + (pm.enabled ? "badge--ok" : "badge--neutral"), text: pm.enabled ? "Активен" : "Отключён" })
-          ]),
-          el("span", { className: "mode-row__desc", text: pm.requisites }),
-          el("span", { className: "mode-row__desc", text: "Лимиты: " + formatRubPlain(pm.minRub) + " – " + formatRubPlain(pm.maxRub) + " · Комиссия: " + pm.feePct + "% · Роли: " + pm.roles })
-        ]),
-        el("div", { className: "action-row" }, [editBtn, toggleBtn])
-      ]));
+    // Вкладки разделения: Ручные (V1) | Автоматические (R2)
+    var pmTabs = el("div", { className: "filter-pills", role: "tablist", style: "margin-bottom: 14px;", "aria-label": "Тип способов оплаты" });
+    var tabManual = el("button", {
+      type: "button",
+      className: "filter-pill",
+      role: "tab",
+      "aria-pressed": state.paymentMethodsTab === "manual" ? "true" : "false",
+      text: "Ручные способы (" + state.paymentMethods.length + ")"
     });
+    var tabAuto = el("button", {
+      type: "button",
+      className: "filter-pill",
+      role: "tab",
+      "aria-pressed": state.paymentMethodsTab === "auto" ? "true" : "false",
+      text: "Автоматические шлюзы (Этап R2)"
+    });
+    tabManual.addEventListener("click", function () { state.paymentMethodsTab = "manual"; renderBilling(); });
+    tabAuto.addEventListener("click", function () { state.paymentMethodsTab = "auto"; renderBilling(); });
+    pmTabs.appendChild(tabManual);
+    pmTabs.appendChild(tabAuto);
+    card.appendChild(pmTabs);
+
+    var stack = el("div", { className: "action-stack" });
+
+    if (state.paymentMethodsTab === "manual") {
+      state.paymentMethods.forEach(function (pm) {
+        var toggleBtn = el("button", {
+          type: "button",
+          className: pm.enabled ? "btn btn--warn btn--sm" : "btn btn--ok btn--sm",
+          text: pm.enabled ? "Отключить" : "Включить"
+        });
+        toggleBtn.addEventListener("click", function () {
+          pm.enabled = !pm.enabled;
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Способ оплаты «" + pm.name + "»: " + (pm.enabled ? "ВКЛ" : "ВЫКЛ"));
+          showToast("Способ оплаты «" + pm.name + "» " + (pm.enabled ? "включён." : "отключён."));
+          renderBilling();
+        });
+
+        var editBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Настроить" });
+        editBtn.addEventListener("click", function () { openEditPaymentMethodModal(pm); });
+
+        stack.appendChild(el("div", { className: "mode-row" }, [
+          el("div", { className: "mode-row__info" }, [
+            el("div", { className: "action-row" }, [
+              el("span", { className: "mode-row__title", text: pm.name }),
+              el("span", { className: "badge " + (pm.enabled ? "badge--ok" : "badge--neutral"), text: pm.enabled ? "Активен" : "Отключён" })
+            ]),
+            el("span", { className: "mode-row__desc", text: pm.requisites }),
+            el("span", { className: "mode-row__desc", text: "Лимиты: " + formatRubPlain(pm.minRub) + " – " + formatRubPlain(pm.maxRub) + " · Комиссия: " + pm.feePct + "% · Роли: " + pm.roles })
+          ]),
+          el("div", { className: "action-row" }, [editBtn, toggleBtn])
+        ]));
+      });
+    } else {
+      card.appendChild(el("div", { className: "alert alert--info", style: "margin-bottom: 12px;" }, [
+        el("div", { className: "alert__title", text: "Заложено архитектурно (порт PaymentGateway, ТЗ §5.1 / §18)" }),
+        el("div", { text: "В первом релизе (V1) работают ручные переводы с проверкой в веб-панели. Автоматические шлюзы подключаются на этапе R2 без переделки счетов и балансов — каждый провайдер реализует единый порт PaymentGateway." })
+      ]));
+
+      var plannedGateways = [
+        {
+          name: "Банковский эквайринг и СБП API",
+          desc: "Мгновенная оплата по QR-коду СБП и картами с автоматическим webhook-подтверждением и 1-к-1 привязкой external_op_id.",
+          meta: "Порт: PaymentGateway · Webhook подпись HMAC · Идемпотентность"
+        },
+        {
+          name: "Крипто-процессинг (USDT / TON / BTC)",
+          desc: "Автоматический мониторинг входящих транзакций по уникальному адресу/memo и автоматическая сверка суммы с price_snapshot.",
+          meta: "Порт: PaymentGateway · settlement_key = (network, tx_hash, vout)"
+        },
+        {
+          name: "Автоматические фискальные чеки и возвраты",
+          desc: "Формирование чеков и программный возврат при спорах/переплатах без ручного перевода.",
+          meta: "Этап R2 · После подключения платёжных провайдеров"
+        }
+      ];
+
+      plannedGateways.forEach(function (gw) {
+        stack.appendChild(el("div", { className: "mode-row" }, [
+          el("div", { className: "mode-row__info" }, [
+            el("div", { className: "action-row" }, [
+              el("span", { className: "mode-row__title", text: gw.name }),
+              el("span", { className: "badge badge--plan", text: "Запланировано · R2" })
+            ]),
+            el("span", { className: "mode-row__desc", text: gw.desc }),
+            el("span", { className: "mode-row__desc mono", style: "font-size: 11.5px;", text: gw.meta })
+          ]),
+          el("button", { type: "button", className: "btn btn--secondary btn--sm", disabled: true, text: "Доступно в R2" })
+        ]));
+      });
+    }
+
     card.appendChild(stack);
     root.appendChild(card);
+  }
+
+  function openAddPaymentMethodModal() {
+    openModal("Добавить ручной способ оплаты", function (body) {
+      var nameInput = el("input", { type: "text", className: "input", id: "new-pm-name", placeholder: "Например: Криптовалюта (USDT TON) или Тинькофф" });
+      var chSel = el("select", { className: "select", id: "new-pm-ch" }, [
+        el("option", { value: "BANK_TRANSFER", text: "Банковский перевод / СБП" }),
+        el("option", { value: "CRYPTO", text: "Криптовалюта (сеть / адрес)" }),
+        el("option", { value: "MANUAL_INVOICE", text: "Счёт по реквизитам" })
+      ]);
+      var reqInput = el("textarea", { className: "textarea", id: "new-pm-req", placeholder: "Реквизиты, сеть/кошелёк и инструкции клиенту..." });
+      var minInput = el("input", { type: "number", className: "input", id: "new-pm-min", value: "500" });
+      var maxInput = el("input", { type: "number", className: "input", id: "new-pm-max", value: "200000" });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "new-pm-name", text: "Название способа" }), nameInput]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "new-pm-ch", text: "Тип канала" }), chSel]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "new-pm-req", text: "Реквизиты и инструкция" }), reqInput]));
+      body.appendChild(el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "new-pm-min", text: "Мин. сумма (₽)" }), minInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "new-pm-max", text: "Макс. сумма (₽)" }), maxInput])
+      ]));
+      body.appendChild(errBox);
+
+      var addBtn = el("button", { type: "button", className: "btn btn--primary", text: "Добавить способ" });
+      addBtn.addEventListener("click", function () {
+        var name = nameInput.value.trim();
+        var req = reqInput.value.trim();
+        if (name.length < 3 || req.length < 5) {
+          errBox.textContent = "Укажите название и реквизиты способа оплаты.";
+          errBox.hidden = false;
+          return;
+        }
+        state.paymentMethods.push({
+          id: "pm-" + Date.now(),
+          name: name,
+          channel: chSel.value,
+          enabled: true,
+          requisites: req,
+          minRub: Number(minInput.value) || 0,
+          maxRub: Number(maxInput.value) || 0,
+          feePct: 0,
+          roles: "USER, RESELLER"
+        });
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Добавлен ручной способ оплаты «" + name + "»");
+        closeModal();
+        showToast("Ручной способ оплаты «" + name + "» добавлен.");
+        renderBilling();
+      });
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [addBtn, cancelBtn]));
+    });
   }
 
   function openEditPaymentMethodModal(pm) {
