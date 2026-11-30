@@ -1408,6 +1408,7 @@
     var nameInput = el("input", { type: "text", className: "input", id: "plan-name", value: state.plan.name });
     var priceMInput = el("input", { type: "number", className: "input", id: "plan-price-m", value: String(state.plan.priceMonthRub) });
     var priceYInput = el("input", { type: "number", className: "input", id: "plan-price-y", value: String(state.plan.priceYearRub) });
+    var baseDevInput = el("input", { type: "number", className: "input", id: "plan-base-devices", min: "1", value: String(state.plan.baseDevices) });
     var extraDevInput = el("input", { type: "number", className: "input", id: "plan-extra-dev", value: String(state.plan.extraDeviceRub) });
     var trialDaysInput = el("input", { type: "number", className: "input", id: "plan-trial-days", value: String(state.plan.trialDays) });
 
@@ -1418,10 +1419,13 @@
         el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-y", text: "База 365 дн. (₽)" }), priceYInput])
       ]),
       el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-extra-dev", text: "Доп. устройство (₽/мес)" }), extraDevInput]),
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput])
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-base-devices", text: "Устройств в базовом тарифе (шт.)" }), baseDevInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-extra-dev", text: "Доп. устройство (₽/мес)" }), extraDevInput])
       ]),
-      el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
+      el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput]),
+        el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
+      ])
     ]));
 
     // Блок модулей тарифа (SEO, Browser AI и новые модули)
@@ -1498,6 +1502,7 @@
       state.plan.name = nameInput.value.trim() || "Scenor Pro";
       state.plan.priceMonthRub = Number(priceMInput.value) || 1900;
       state.plan.priceYearRub = Number(priceYInput.value) || 19000;
+      state.plan.baseDevices = Math.max(1, Number(baseDevInput.value) || 1);
       state.plan.extraDeviceRub = Number(extraDevInput.value) || 600;
       state.plan.trialDays = Number(trialDaysInput.value) || 14;
       var modSummaryParts = [];
@@ -1513,7 +1518,7 @@
         version: nextVer,
         date: "30.11.2026 сейчас",
         author: "admin@scenor.ru",
-        summary: "База: " + state.plan.priceMonthRub + "/" + state.plan.priceYearRub + " ₽ · " + modSummaryParts.join(", ") + " · Триал: " + state.plan.trialDays + " дн."
+        summary: "База (" + state.plan.baseDevices + " устр.): " + state.plan.priceMonthRub + "/" + state.plan.priceYearRub + " ₽ · " + modSummaryParts.join(", ") + " · Триал: " + state.plan.trialDays + " дн."
       });
       showToast("Сохранена версия " + nextVer + " единого тарифа. Действующие счета не изменены.");
       renderPlans();
