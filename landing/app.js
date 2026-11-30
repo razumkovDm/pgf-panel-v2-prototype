@@ -25,7 +25,6 @@
       bonusBalance: 500,
       promoCodes: {
         SCENOR500: { type: 'fixed', value: 500, label: 'Промокод SCENOR500 (−500 ₽)' },
-        PGF500:    { type: 'fixed', value: 500, label: 'Промокод PGF500 (−500 ₽)' },
         START5:    { type: 'pct',   value: 5,   label: 'Промокод START5 (−5%)' }
       }
     }
@@ -734,32 +733,50 @@
         }
       }
     } else {
-      // Checkout simulation view (/app/billing/checkout?cfg=...)
+      // Checkout / trial simulation view
       authView.classList.add('is-hidden');
       checkoutView.classList.remove('is-hidden');
 
-      var checkoutPath = state.flowNext === 'trial'
+      var isTrial = state.flowNext === 'trial';
+      var checkoutPath = isTrial
         ? '/app/billing/checkout?trial=1'
         : '/app/billing/checkout?cfg=' + cfg;
 
       if (routeBadge) routeBadge.textContent = checkoutPath;
       if (titleEl) {
-        titleEl.textContent = state.flowNext === 'trial'
+        titleEl.textContent = isTrial
           ? 'Оформление пробного периода (14 дней*)'
           : 'Оформление подписки Scenor';
       }
 
+      var checkoutInfoEl = qs('#flow-checkout-info');
+      var trialInfoEl = qs('#flow-trial-info');
+      if (checkoutInfoEl) checkoutInfoEl.classList.toggle('is-hidden', isTrial);
+      if (trialInfoEl) trialInfoEl.classList.toggle('is-hidden', !isTrial);
+
+      var detailsTitleEl = qs('#flow-checkout-details-title');
+      if (detailsTitleEl) {
+        detailsTitleEl.textContent = isTrial
+          ? 'Параметры пробного периода'
+          : 'Состав заказа (перенесён с главной)';
+      }
+
       var cfgCodeEl = qs('#flow-checkout-cfg-code');
       if (cfgCodeEl) {
-        cfgCodeEl.textContent = state.flowNext === 'trial' ? 'trial=1' : 'cfg=' + cfg;
+        cfgCodeEl.textContent = isTrial ? 'trial=1' : 'cfg=' + cfg;
       }
 
       var openCheckoutLink = qs('#flow-open-checkout-page');
       if (openCheckoutLink) {
-        var liveHref = state.flowNext === 'trial'
-          ? '../checkout/index.html?trial=1'
-          : '../checkout/index.html?cfg=' + encodeURIComponent(cfg);
-        openCheckoutLink.setAttribute('href', liveHref);
+        if (isTrial) {
+          openCheckoutLink.setAttribute('href', '../licenses/index.html');
+          openCheckoutLink.textContent = 'Перейти в Мои лицензии →';
+          openCheckoutLink.classList.add('is-hidden');
+        } else {
+          openCheckoutLink.setAttribute('href', '../checkout/index.html?cfg=' + encodeURIComponent(cfg));
+          openCheckoutLink.textContent = 'Перейти к оформлению →';
+          openCheckoutLink.classList.remove('is-hidden');
+        }
       }
 
       var rowsEl = qs('#flow-checkout-rows');
@@ -785,7 +802,7 @@
           rowsEl.appendChild(tr);
         }
 
-        if (state.flowNext === 'trial') {
+        if (isTrial) {
           addCheckoutRow('Тип лицензии', 'Пробный период (демо-срок 14 дней*)', false);
           addCheckoutRow('Устройства', '1 ПК (сменить ПК на триале нельзя)', false);
           addCheckoutRow('Подтверждение email', 'Обязательно перед активацией', false);
@@ -809,10 +826,14 @@
       }
 
       var invoiceBox = qs('#flow-invoice-created');
+      var trialBox = qs('#flow-trial-created');
       var createInvoiceBtn = qs('#flow-create-invoice-btn');
       if (invoiceBox) invoiceBox.classList.add('is-hidden');
+      if (trialBox) trialBox.classList.add('is-hidden');
       if (createInvoiceBtn) {
-        createInvoiceBtn.textContent = state.flowNext === 'trial' ? 'Активировать пробный период (демо)' : 'Выставить счёт (демо)';
+        createInvoiceBtn.textContent = isTrial ? 'Активировать пробный период (демо)' : 'Выставить счёт (демо)';
+        createInvoiceBtn.classList.toggle('btn--primary', isTrial);
+        createInvoiceBtn.classList.toggle('btn--secondary', !isTrial);
         createInvoiceBtn.disabled = false;
       }
     }
@@ -905,7 +926,7 @@
       trialBtn.addEventListener('click', function () {
         if (trialBtn.disabled) return;
         if (state.auth === 'user') {
-          window.location.href = '../checkout/index.html?trial=1';
+          openFlow('checkout', 'trial', '');
         } else {
           openFlow('auth', 'trial', '');
         }
@@ -948,7 +969,7 @@
           renderFlowModal();
         } else {
           closeFlow();
-          showRouteToast('/app (вход выполнен)');
+          showRouteToast('/app/licenses (вход выполнен)');
         }
       });
     }
@@ -956,8 +977,23 @@
     if (createInvBtn) {
       createInvBtn.addEventListener('click', function () {
         var invoiceBox = qs('#flow-invoice-created');
-        if (invoiceBox) invoiceBox.classList.remove('is-hidden');
-        createInvBtn.disabled = true;
+        var trialBox = qs('#flow-trial-created');
+        var openCheckoutLink = qs('#flow-open-checkout-page');
+        if (state.flowNext === 'trial') {
+          if (trialBox) trialBox.classList.remove('is-hidden');
+          if (invoiceBox) invoiceBox.classList.add('is-hidden');
+          createInvBtn.textContent = 'Пробный период активирован';
+          createInvBtn.disabled = true;
+          if (openCheckoutLink) {
+            openCheckoutLink.setAttribute('href', '../licenses/index.html');
+            openCheckoutLink.textContent = 'Перейти в Мои лицензии →';
+            openCheckoutLink.classList.remove('is-hidden');
+          }
+        } else {
+          if (invoiceBox) invoiceBox.classList.remove('is-hidden');
+          if (trialBox) trialBox.classList.add('is-hidden');
+          createInvBtn.disabled = true;
+        }
       });
     }
 
@@ -1156,7 +1192,7 @@
         state.auth = 'user';
         syncPreviewPanelInputs();
         applyStorefrontState();
-        showRouteToast('/app (вход из закрытой витрины)');
+        showRouteToast('/app/licenses (вход из закрытой витрины)');
       });
     }
   }

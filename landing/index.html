@@ -1554,14 +1554,19 @@
 
       <!-- Checkout view (/app/billing/checkout?cfg=...) -->
       <div id="flow-checkout-view" class="is-hidden" style="display: flex; flex-direction: column; gap: 12px;">
-        <div class="flow-box-info">
+        <div id="flow-checkout-info" class="flow-box-info">
           <strong>Итог до выставления счёта — предварительный расчёт.</strong>
           На сервере цены и права перепроверяются, а при нажатии «Выставить счёт» сумма и точный состав заказа фиксируются в счёте на 24 часа.
         </div>
 
+        <div id="flow-trial-info" class="flow-box-info is-hidden">
+          <strong>Пробный период оформляется без оплаты и счёта (0 ₽).</strong>
+          Выдаётся один раз на аккаунт с подтверждённым email; отсчёт 14 дней* начинается при первой активации ключа в Scenor Desktop.
+        </div>
+
         <div id="flow-checkout-details" class="dv2-card">
           <div class="dv2-card__head">
-            <span>Состав заказа (перенесён с главной)</span>
+            <span id="flow-checkout-details-title">Состав заказа (перенесён с главной)</span>
             <span id="flow-checkout-cfg-code" class="dv2-mono" style="color: var(--text-muted);"></span>
           </div>
           <div class="dv2-table-wrap">
@@ -1574,6 +1579,11 @@
         <div id="flow-invoice-created" class="flow-box-ok is-hidden">
           <strong>Демонстрационный счёт INV-DEMO-1024 выставлен (AWAITING_PAYMENT).</strong><br>
           Цена и состав зафиксированы на 24 часа. После подтверждения оплаты администратором ключ лицензии появится в разделе <a href="../licenses/index.html" style="text-decoration: underline;">Мои лицензии (<code>/app/licenses</code>)</a> и в карточке лицензии (<code>/app/licenses/[id]</code>).
+        </div>
+
+        <div id="flow-trial-created" class="flow-box-ok is-hidden">
+          <strong>Пробный период активирован (14 дней*, 1 ПК, 0 ₽).</strong><br>
+          Счёт на оплату не выставляется. Ключ и статус пробной лицензии доступны в разделе <a href="../licenses/index.html" style="text-decoration: underline;">Мои лицензии (<code>/app/licenses</code>)</a>.
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">

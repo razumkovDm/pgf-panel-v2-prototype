@@ -23,7 +23,7 @@
     },
     personalDiscountPct: 10,
     promoCodes: {
-      PGF500: { code: 'PGF500', type: 'fixed', value: 500, label: 'Промокод PGF500 (−500 ₽)' },
+      SCENOR500: { code: 'SCENOR500', type: 'fixed', value: 500, label: 'Промокод SCENOR500 (−500 ₽)' },
       START5: { code: 'START5', type: 'pct',   value: 5,   label: 'Промокод START5 (−5%)' }
     },
     channels: {
@@ -128,8 +128,8 @@
 
     // Slice 4 state
     balancePreset: 'sufficient', // sufficient | insufficient
-    promoCode: 'PGF500',
-    promoFeedback: 'Применён промокод PGF500 (−500 ₽, только для новой лицензии).',
+    promoCode: 'SCENOR500',
+    promoFeedback: 'Применён промокод SCENOR500 (−500 ₽, только для новой лицензии).',
     promoIsError: false,
     paymentMethod: 'direct', // direct | balance | combined
     paymentChannel: 'usdt_trc20',
@@ -1307,7 +1307,7 @@
         state.promoIsError = false;
       } else {
         state.promoCode = '';
-        state.promoFeedback = 'Промокод «' + code + '» не найден. Попробуйте PGF500 или START5.';
+        state.promoFeedback = 'Промокод «' + code + '» не найден. Попробуйте SCENOR500 или START5.';
         state.promoIsError = true;
       }
       render();
