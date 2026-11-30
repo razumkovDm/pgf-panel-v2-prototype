@@ -18,6 +18,10 @@
       </div>
       <button class="compare__toggle" type="button" aria-expanded="false" aria-controls="audit-changes">Список изменений аудита</button>
     </div>
+    <div class="compare__destination" hidden>
+      <span id="destination-name">Общий экран</span>
+      <button id="return-to-landing" type="button">К главной</button>
+    </div>
     <div id="audit-changes" class="compare__changes" hidden>
       <ul>
         <li>Первый экран показывает результат работы и главное действие.</li>
@@ -30,7 +34,9 @@
     <noscript><div class="compare__changes"><a href="./old/index.html">Открыть старую версию</a> · <a href="./new/index.html">Открыть новую версию</a></div></noscript>
   </header>
   <main id="version-panel" role="tabpanel" aria-labelledby="tab-new">
-    <iframe id="version-frame" title="Новая версия главной Scenor" src="./new/index.html"></iframe>
+    <iframe data-landing="old" title="Старая версия главной Scenor" hidden></iframe>
+    <iframe data-landing="new" title="Новая версия главной Scenor" src="./new/index.html"></iframe>
+    <iframe id="shared-frame" title="Общий экран Scenor" hidden></iframe>
   </main>
 </body>
 </html>
