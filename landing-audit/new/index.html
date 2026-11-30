@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scenor — браузерные задания и SEO-аудит для Windows</title>
+  <meta name="description" content="Соберите проекты, браузерные профили, прокси и очереди в Scenor Desktop. Изучите примеры работы и рассчитайте подписку.">
+  <link rel="icon" type="image/svg+xml" href="./assets/svg/direction-a-mark-compact-16.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="public-shell">
+    <a class="skip-link" href="#top">К содержанию</a>
+    <div id="banner-maintenance" class="system-banner is-hidden" role="status">
+      <div class="container banner-content">
+        <p><strong>Техобслуживание.</strong> Действующие лицензии и открытая справка доступны.</p>
+        <a href="../../help/index.html?section=docs">Документация</a>
+        <a href="../../help/index.html?section=wiki">Wiki</a>
+      </div>
+    </div>
+    <div id="banner-sales-paused" class="system-banner is-hidden" role="status">
+      <div class="container banner-content">
+        <p><strong>Пауза продаж.</strong> Действующие лицензии продолжают работать.</p>
+        <a href="../../help/index.html?section=docs">Документация</a>
+        <a href="../../help/index.html?section=wiki">Wiki</a>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="#top">
+          <img src="./assets/svg/direction-a-lockup-light-outlined.svg" alt="Scenor" width="124" height="32">
+        </a>
+        <nav class="site-nav" aria-label="Основная навигация">
+          <a href="#features">Возможности</a>
+          <a href="#pricing" data-pricing-nav-link>Тариф</a>
+          <a href="#faq">Вопросы</a>
+          <a href="../../help/index.html?section=docs">Документация</a>
+          <a href="../../help/index.html?section=wiki">Wiki</a>
+        </nav>
+        <div class="site-header__actions">
+          <a class="btn btn--ghost" href="/login" data-auth-link>Войти</a>
+          <button id="nav-toggle" class="nav-toggle is-hidden" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Открыть меню">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Мобильное меню">
+        <a href="#features">Возможности</a>
+        <a href="#pricing" data-pricing-nav-link>Тариф</a>
+        <a aria-disabled="true" tabindex="-1" data-trial-cta>Пробный период</a>
+        <a href="#faq">Частые вопросы</a>
+        <a href="../../help/index.html?section=docs">Документация</a>
+        <a href="../../help/index.html?section=wiki">Wiki и ошибки</a>
+      </nav>
+    </header>
+
+    <main id="top" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Рабочая среда для Windows</p>
+            <h1>Готовьте и запускайте браузерные задания <span>из&nbsp;одного окна</span></h1>
+            <p class="hero-description">Соберите профили и прокси по проектам. Запускайте прогрев и очереди Google и Яндекса. Проверяйте статусы заданий и сравнивайте HTML со страницей после JavaScript в SEO-аудите.</p>
+            <div class="hero-actions">
+              <a class="btn btn--primary btn--lg" aria-disabled="true" tabindex="-1" data-primary-pricing-cta>Тариф и стоимость</a>
+              <a class="btn btn--secondary btn--lg" href="../../help/index.html?section=docs&amp;slug=install">Документация</a>
+            </div>
+            <p class="hero-trial"><a aria-disabled="true" tabindex="-1" data-trial-cta>Условия пробного периода →</a></p>
+            <p id="hero-status-note" class="hero-status is-hidden"></p>
+            <p class="hero-specs">Windows 10/11 x64 <span>·</span> PostgreSQL 17 на вашем ПК <span>·</span> Секреты под защитой DPAPI</p>
+          </div>
+
+          <div id="showcase" class="showcase">
+            <div class="showcase-heading">
+              <div>
+                <p class="eyebrow">Scenor Desktop · Design V2</p>
+                <h2>Как выглядит работа в Scenor</h2>
+              </div>
+              <span>Учебные данные</span>
+            </div>
+            <div class="showcase__tabs is-hidden" role="tablist" aria-label="Экраны Scenor Desktop">
+              <button id="screen-tab-projects" type="button" role="tab" aria-selected="true" aria-controls="screen-projects" data-screen-tab="projects">Очередь</button>
+              <button id="screen-tab-profiles" type="button" role="tab" aria-selected="false" aria-controls="screen-profiles" tabindex="-1" data-screen-tab="profiles">Профили</button>
+              <button id="screen-tab-seo" type="button" role="tab" aria-selected="false" aria-controls="screen-seo" tabindex="-1" data-screen-tab="seo">SEO-аудит</button>
+              <button id="screen-tab-license" type="button" role="tab" aria-selected="false" aria-controls="screen-license" tabindex="-1" data-screen-tab="license">Лицензия</button>
+            </div>
+            <div class="desktop-window">
+              <div class="desktop-title"><img src="./assets/svg/direction-a-mark-compact-16.svg" alt="" width="16" height="16"> Scenor Desktop <span aria-hidden="true">− &nbsp; □ &nbsp; ×</span></div>
+              <div class="desktop-body">
+                <ul class="desktop-rail" aria-hidden="true">
+                  <li data-dv2-nav="projects">Проекты</li>
+                  <li data-dv2-nav="profiles">Ресурсы</li>
+                  <li data-dv2-nav="seo">SEO-аудит</li>
+                  <li data-dv2-nav="license">Лицензия</li>
+                </ul>
+                <section id="screen-projects" class="screen" role="tabpanel" aria-labelledby="screen-tab-projects" data-screen-panel="projects" tabindex="0">
+                  <div class="screen-heading"><h3>Очередь проекта «Каталог»</h3><span class="status status--blue">3 задания</span></div>
+                  <ul class="screen-rows">
+                    <li><div><strong>Яндекс · Прогрев</strong><small>Отчёт сохранён</small></div><span class="status status--ok">Завершено</span></li>
+                    <li><div><strong>Google · Маршрут</strong><small>Шаг 2 из 4</small></div><span class="status status--blue">В работе</span></li>
+                    <li><div><strong>Яндекс · Проверка</strong><small>Ждёт свободного профиля</small></div><span class="status status--warn">Ожидает</span></li>
+                  </ul>
+                  <p class="screen-note">В одной очереди видны ход задания, причина ожидания и результат.</p>
+                </section>
+                <section id="screen-profiles" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-profiles" data-screen-panel="profiles" tabindex="0">
+                  <div class="screen-heading"><h3>Готовность ресурсов</h3><span class="status status--blue">Пул «Каталог»</span></div>
+                  <ul class="screen-rows">
+                    <li><div><strong>Профили</strong><small>8 из 8 проверены</small></div><span class="status status--ok">Готово</span></li>
+                    <li><div><strong>Прокси</strong><small>1 из 4 требует замены</small></div><span class="status status--warn">Проверить</span></li>
+                    <li><div><strong>Параллельный запуск</strong><small>3 свободных слота</small></div><span class="status status--blue">Доступно</span></li>
+                  </ul>
+                  <p class="screen-note">Проверьте ресурсы до запуска и замените прокси, который не отвечает.</p>
+                </section>
+                <section id="screen-seo" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-seo" data-screen-panel="seo" tabindex="0">
+                  <div class="screen-heading"><h3>SEO-аудит страницы</h3><span class="status status--blue">Опция</span></div>
+                  <ul class="screen-rows">
+                    <li><div><strong>Заголовок H1</strong><small>HTML: отсутствует · JS: 1</small></div><span class="status status--warn">Отличается</span></li>
+                    <li><div><strong>Метаописание</strong><small>HTML и JS: совпадают</small></div><span class="status status--ok">Совпадает</span></li>
+                    <li><div><strong>Внутренние ссылки</strong><small>HTML: 6 · JS: 14</small></div><span class="status status--warn">Отличается</span></li>
+                  </ul>
+                  <p class="screen-note">Сравните исходный HTML и страницу после JavaScript, чтобы увидеть, что меняется при рендеринге.</p>
+                </section>
+                <section id="screen-license" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-license" data-screen-panel="license" tabindex="0">
+                  <div class="screen-heading"><h3>Статус лицензии</h3><span class="status status--ok">Активна</span></div>
+                  <ul class="screen-rows">
+                    <li><div><strong>Устройства</strong><small>Занято 1 из 2 слотов</small></div><span class="status status--blue">1 свободен</span></li>
+                    <li><div><strong>Локальная база</strong><small>PostgreSQL 17</small></div><span class="status status--ok">Подключена</span></li>
+                    <li><div><strong>Проверка доступа</strong><small>Последняя проверка в 10:40</small></div><span class="status status--ok">Пройдена</span></li>
+                  </ul>
+                  <p class="screen-note">Проверьте состояние доступа и свободные места перед подключением ещё одного ПК.</p>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section__head">
+            <h2>Что можно сделать в Scenor</h2>
+          </div>
+          <div class="audience-grid">
+            <article class="audience-card">
+              <p class="eyebrow">SEO-специалисту</p>
+              <h3>Найти отличия после рендеринга</h3>
+              <p>Проверьте, какие заголовки, метаданные и ссылки появляются после JavaScript. Сохраняйте результаты аудита в проекте.</p>
+              <a href="#showcase" data-show-screen="seo">Открыть пример аудита →</a>
+            </article>
+            <article class="audience-card">
+              <p class="eyebrow">Специалисту по автоматизации</p>
+              <h3>Проверить ресурсы до запуска</h3>
+              <p>Подготовьте группы профилей и прокси, проверьте их готовность и следите за ходом заданий в очереди.</p>
+              <a href="#showcase" data-show-screen="profiles">Открыть пример проверки →</a>
+            </article>
+            <article class="audience-card">
+              <p class="eyebrow">Команде или агентству</p>
+              <h3>Подключить рабочие ПК</h3>
+              <p>Добавляйте устройства к лицензии или управляйте несколькими лицензиями с отдельными лимитами из одного кабинета.</p>
+              <a href="#pricing" data-pricing-nav-link>Рассчитать тариф для команды →</a>
+            </article>
+          </div>
+          <p class="planned-note"><strong>В планах</strong> · Браузерный движок с локальным ИИ.</p>
+        </div>
+      </section>
+
+      <section id="pricing" class="section pricing-section" aria-labelledby="pricing-title">
+        <div class="container">
+          <div class="section__head">
+            <h2 id="pricing-title">Тариф под ваш срок и число ПК</h2>
+            <p>Одна подписка Scenor Desktop включает 1 ПК. Дополнительные устройства и SEO можно добавить при настройке лицензии.</p>
+          </div>
+          <noscript><p class="notice">Включите JavaScript, чтобы изменять настройки, оформить подписку или начать пробный период. Документация и Wiki доступны сейчас.</p></noscript>
+          <div id="pricing-grid" class="pricing-grid">
+            <article class="plan-card" aria-labelledby="paid-title">
+              <div class="plan-card__head">
+                <h3 id="paid-title">Подписка Scenor Desktop</h3>
+                <span id="plan-demo-badge" class="demo-price-badge">Демо-цены</span>
+              </div>
+              <div id="price-public-block" class="price-layout">
+                <div class="price-controls">
+                  <fieldset class="period-group">
+                    <legend>Срок подписки</legend>
+                    <div class="period-pills">
+                      <label class="period-pill"><input type="radio" name="period" data-period="30" checked disabled><span>30 дней</span><span class="period-pill__hint">2 900 ₽</span></label>
+                      <label class="period-pill"><input type="radio" name="period" data-period="90" disabled><span>90 дней</span><span class="period-pill__hint">8 100 ₽</span></label>
+                      <label class="period-pill"><input type="radio" name="period" data-period="180" disabled><span>180 дней</span><span class="period-pill__hint">15 000 ₽</span></label>
+                      <label class="period-pill"><input type="radio" name="period" data-period="365" disabled><span>365 дней</span><span class="period-pill__hint">27 600 ₽</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="plan-option-row">
+                    <div><strong>Дополнительные ПК</strong><small id="demo-extra-dev-unit-price">+700 ₽ за ПК</small></div>
+                    <div class="stepper" role="group" aria-label="Дополнительные устройства">
+                      <button id="demo-dev-minus" type="button" aria-label="Уменьшить число дополнительных устройств" disabled>−</button>
+                      <span id="demo-devices-count" class="tabular">0</span>
+                      <button id="demo-dev-plus" type="button" aria-label="Увеличить число дополнительных устройств" disabled>+</button>
+                    </div>
+                  </div>
+                  <div id="demo-seo-row" class="plan-option-row">
+                    <label><input id="demo-seo-toggle" type="checkbox" aria-describedby="demo-seo-hint" disabled> SEO-аудит</label>
+                    <span id="demo-seo-badge" class="seo-state-badge">+1 200 ₽</span>
+                  </div>
+                  <p id="demo-seo-hint" class="plan-option-hint">На все ПК выбранной лицензии.</p>
+                  <div id="user-benefits-box" class="user-benefits is-hidden">
+                    <p><strong>Персональная скидка 10%</strong> учтена в смете.</p>
+                    <form id="demo-promo-form">
+                      <label for="demo-promo-input">Промокод</label>
+                      <div class="promo-field">
+                        <input id="demo-promo-input" type="text" placeholder="Например, SCENOR500" maxlength="32" autocomplete="off">
+                        <button id="demo-promo-apply" type="submit" class="btn btn--secondary">Применить</button>
+                      </div>
+                    </form>
+                    <p id="demo-promo-status" class="promo-status is-hidden" role="status"></p>
+                    <div class="plan-option-row">
+                      <label><input id="demo-bonus-toggle" type="checkbox"> Использовать 500 ₽ бонусов</label>
+                      <span id="demo-bonus-applied" class="tabular">0 ₽</span>
+                    </div>
+                  </div>
+                  <p id="guest-benefits-note" class="plan-option-hint">Скидка, промокод и бонусы доступны после входа.</p>
+                </div>
+                <div class="price-receipt">
+                  <p class="eyebrow">Предварительный расчёт</p>
+                  <div class="price-total" role="status" aria-atomic="true">
+                    <strong id="demo-price-amount" class="tabular">2 900 ₽</strong>
+                    <s id="demo-price-before-discount" class="tabular is-hidden"></s>
+                    <span><span id="demo-period-label">30 дней</span> · <span id="demo-total-devices">1</span> ПК</span>
+                  </div>
+                  <dl id="demo-price-breakdown" class="price-breakdown"><div><dt>Desktop · 1 ПК</dt><dd>2 900 ₽</dd></div></dl>
+                  <p id="calc-error-box" class="calc-error is-hidden" role="alert"></p>
+                  <button id="buy-subscription-btn" type="button" class="btn btn--primary btn--lg btn--disabled" disabled aria-disabled="true">Перейти к оформлению</button>
+                  <p class="plan-option-hint">Состав и цена фиксируются на 24 часа после выставления счёта.</p>
+                </div>
+              </div>
+              <div id="price-auth-gate" class="price-gate is-hidden">
+                <p>Войдите, чтобы выбрать срок, устройства и SEO и увидеть расчёт.</p>
+                <a id="login-to-see-prices-btn" class="btn btn--primary" href="/login?next=/%23pricing">Войти, чтобы увидеть цены</a>
+              </div>
+            </article>
+
+            <article id="trial" class="plan-card trial-card" aria-labelledby="trial-title">
+              <div>
+                <p class="eyebrow">Пробный период</p>
+                <h3 id="trial-title"><span data-trial-days>14</span> дней на первый запуск</h3>
+                <p>0 ₽ · 1 ПК · срок задаётся в панели</p>
+              </div>
+              <ul>
+                <li>Один раз на аккаунт и устройство, если покупок ещё не было. Подтвердите email.</li>
+                <li>Срок начинается при первой активации ключа. Смена ПК во время триала недоступна.</li>
+                <li>Нужна новая локальная база. Записи проектов и профилей должны быть созданы с момента начала триала или позже.</li>
+              </ul>
+              <div class="trial-actions">
+                <button id="trial-start-btn" type="button" class="btn btn--secondary btn--lg btn--disabled" data-trial-cta disabled aria-disabled="true">Оформить пробный период</button>
+                <a href="../../help/index.html?section=docs&amp;slug=activation">Инструкция по активации →</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="start" class="section">
+        <div class="container">
+          <div class="section__head"><h2>От выбора тарифа до первого запуска</h2></div>
+          <ol class="start-grid">
+            <li><h3>Выберите доступ</h3><p>Настройте подписку или проверьте условия пробного периода.</p><a href="#pricing" data-pricing-nav-link>К расчёту →</a></li>
+            <li><h3>Возьмите ключ в кабинете</h3><p>Ключ подписки доступен после подтверждения оплаты. Для пробного периода подтвердите email.</p><a href="/login" data-auth-link>Войти</a></li>
+            <li><h3>Активируйте Scenor</h3><p>Установите PostgreSQL 17, запустите приложение и введите ключ.</p><a href="../../help/index.html?section=docs&amp;slug=install">Инструкция по установке →</a></li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="trust" class="section trust-section">
+        <div class="container trust-grid">
+          <div>
+            <h2>Что хранится на вашем ПК</h2>
+            <p>Проекты, профили и история работы хранятся в локальной PostgreSQL 17. Windows DPAPI защищает локальные секреты. Сервер панели проверяет лицензию.</p>
+            <a href="../../help/index.html?section=docs&amp;slug=install">Требования и установка →</a>
+          </div>
+          <dl class="trust-facts">
+            <div><dt>Windows 10/11 x64</dt><dd>Playwright Chromium нужен для SEO-рендеринга.</dd></div>
+            <div><dt>Офлайн-допуск до 24 ч</dt><dd>Плановая политика при сбое сервера лицензий. Только по ранее выданному допуску, с последней успешной проверки и в пределах оплаченного срока.</dd></div>
+            <div><dt>Данные после окончания подписки</dt><dd>База остаётся на ПК. Запуск новых заданий приостанавливается до продления.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="container faq-grid">
+          <div>
+            <h2>Частые вопросы</h2>
+            <p>Документация и Wiki открыты при любом режиме витрины.</p>
+            <ul class="help-links">
+              <li><a href="../../help/index.html?section=docs&amp;slug=install">Установка и системные требования →</a></li>
+              <li><a href="../../help/index.html?section=wiki">Wiki и ошибки →</a></li>
+            </ul>
+          </div>
+          <div class="faq-list">
+            <details><summary>Когда фиксируется цена и где будет ключ?</summary><p>Сумма в калькуляторе предварительная. Выставленный счёт фиксирует цену и состав на 24 часа. После подтверждения оплаты ключ появится в разделе «Мои лицензии».</p></details>
+            <details><summary>Можно ли перенести лицензию на другой ПК?</summary><p>Для платной лицензии отвяжите старый ПК в кабинете. Доступны 3 отвязки за скользящие 30 дней. Удаление программы не освобождает слот. На пробном периоде отвязка недоступна.</p></details>
+            <details><summary>Как начисляется доплата за SEO?</summary><p>Опция применяется ко всей лицензии. В настройках тарифа SEO может быть включён, доступен за доплату или отключён.</p></details>
+            <details><summary>Что будет с проектами после окончания подписки?</summary><p>Данные остаются в локальной базе. Новые задания снова можно запускать после продления.</p></details>
+            <details><summary>Что работает во время обслуживания панели?</summary><p>Действующие лицензии и открытая справка продолжают работать. При сбое сервера лицензий плановая политика допускает работу по ранее выданному допуску до 24 часов в пределах оплаченного срока.</p></details>
+            <details><summary>Можно ли использовать несколько лицензий?</summary><p>В одном аккаунте можно иметь несколько лицензий. У каждой свой срок, лимит ПК и опция SEO. В кабинете можно назвать лицензию, включить автопродление или заменить ключ с сохранением срока.</p></details>
+            <details><summary>Подойдёт ли существующая база для триала?</summary><p>Триал рассчитан на новую локальную базу. Если в базе есть проекты или профили, созданные раньше начала пробного периода, условие триала не выполнено.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div class="container final-cta__inner">
+          <h2>Выберите конфигурацию Scenor для своего ПК</h2>
+          <a class="btn btn--primary btn--lg" aria-disabled="true" tabindex="-1" data-primary-pricing-cta>Тариф и стоимость</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a class="brand" href="#top"><img src="./assets/svg/direction-a-lockup-dark-outlined.svg" alt="Scenor" width="124" height="32"></a>
+        <nav aria-label="Ссылки в подвале">
+          <a href="#pricing" data-pricing-nav-link>Тариф</a>
+          <span id="footer-trial-item"><a aria-disabled="true" tabindex="-1" data-trial-cta>Пробный период</a></span>
+          <a href="../../help/index.html?section=docs">Документация</a>
+          <a href="../../help/index.html?section=wiki">Wiki</a>
+          <a href="/login" data-auth-link>Войти</a>
+          <a href="/legal/terms">Условия</a>
+          <a href="/legal/privacy">Конфиденциальность</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <div id="private-shell" class="private-view is-hidden">
+    <div id="private-banner-maintenance" class="system-banner is-hidden" role="status">
+      <div class="container banner-content">
+        <p><strong>Техобслуживание.</strong> Действующие лицензии и открытая справка доступны.</p>
+        <a href="../../help/index.html?section=docs">Документация</a>
+        <a href="../../help/index.html?section=wiki">Wiki</a>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <span class="brand"><img src="./assets/svg/direction-a-lockup-light-outlined.svg" alt="Scenor" width="124" height="32"></span>
+        <div class="site-header__actions">
+          <a href="../../help/index.html?section=docs">Документация</a>
+          <a href="../../help/index.html?section=wiki">Wiki</a>
+        </div>
+      </div>
+    </header>
+    <main class="private-view__main">
+      <div class="private-card">
+        <h1>Вход в кабинет Scenor</h1>
+        <p>Войдите, чтобы открыть витрину, управлять лицензиями и рассчитать подписку.</p>
+        <form id="private-login-form">
+          <p class="plan-option-hint">Демонстрационный вход. Используйте подставленные данные.</p>
+          <div class="form-field"><label for="priv-email">Email</label><input id="priv-email" type="email" value="user@example.com" autocomplete="off" required></div>
+          <div class="form-field"><label for="priv-password">Пароль</label><input id="priv-password" type="password" value="demo-only" autocomplete="off" required></div>
+          <button type="submit" class="btn btn--primary">Войти в кабинет</button>
+        </form>
+        <div class="private-card__links">
+          <a id="private-register-link" href="/register">Создать аккаунт</a>
+          <span id="private-invite-note" class="is-hidden">Регистрация только по приглашению</span>
+          <a href="/forgot-password">Забыли пароль?</a>
+          <a href="/legal/terms">Условия</a>
+          <a href="/legal/privacy">Конфиденциальность</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="flow-backdrop" class="flow-backdrop is-hidden" aria-labelledby="flow-modal-title">
+    <div class="flow-modal">
+      <div class="flow-modal__head">
+        <div>
+          <span id="flow-route-badge" class="flow-modal__route">/login</span>
+          <h2 id="flow-modal-title">Вход в аккаунт</h2>
+        </div>
+        <button id="flow-close-btn" class="flow-modal__close" type="button" aria-label="Закрыть окно" autofocus>×</button>
+      </div>
+      <div id="flow-cfg-summary" class="flow-summary is-hidden">
+        <strong>Выбранная конфигурация</strong>
+        <span id="flow-cfg-text"></span>
+        <span id="flow-cfg-price"></span>
+      </div>
+      <div id="flow-auth-view">
+        <p class="plan-option-hint">Это демонстрация. Используйте подставленные данные.</p>
+        <div class="flow-tabs" role="group" aria-label="Вход или регистрация">
+          <button id="flow-tab-login" type="button" class="btn btn--secondary" aria-pressed="true">Вход</button>
+          <button id="flow-tab-register" type="button" class="btn btn--secondary" aria-pressed="false">Регистрация</button>
+        </div>
+        <form id="flow-auth-form">
+          <div id="flow-invite-field" class="form-field is-hidden"><label for="flow-invite-input">Код приглашения</label><input id="flow-invite-input" maxlength="96" placeholder="Например, INVITE-DEMO" autocomplete="off"></div>
+          <div class="form-field"><label for="flow-email-input">Email</label><input id="flow-email-input" type="email" value="user@example.com" autocomplete="off" required></div>
+          <div class="form-field"><label for="flow-pass-input">Пароль</label><input id="flow-pass-input" type="password" value="demo-only" autocomplete="off" required></div>
+          <p id="flow-auth-error" class="calc-error is-hidden" role="alert"></p>
+          <button id="flow-auth-submit" type="submit" class="btn btn--primary">Войти и продолжить</button>
+        </form>
+        <p id="flow-auth-hint" class="plan-option-hint"></p>
+      </div>
+      <div id="flow-checkout-view" class="is-hidden">
+        <p class="notice">Цена и состав заказа фиксируются на 24 часа после выставления счёта.</p>
+        <table class="checkout-details"><caption>Состав заказа <code id="flow-checkout-cfg-code"></code></caption><tbody id="flow-checkout-rows"></tbody></table>
+        <p id="flow-invoice-created" class="notice is-hidden" role="status">
+          Демо-счёт выставлен. После подтверждения оплаты ключ будет доступен в разделе <a href="../../licenses/index.html">«Мои лицензии»</a>.
+        </p>
+        <p id="flow-trial-activated" class="notice is-hidden" role="status">Активация пробного периода смоделирована.</p>
+        <div class="flow-actions">
+          <a id="flow-open-checkout-page" class="btn btn--primary" href="../../checkout/index.html?cfg=30d-1pc-seo0">Перейти к оформлению →</a>
+          <button id="flow-create-invoice-btn" type="button" class="btn btn--secondary">Выставить счёт (демо)</button>
+          <button id="flow-back-to-calc-btn" type="button" class="btn btn--ghost">Изменить настройки</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <details id="preview-controls" class="preview-controls is-hidden">
+    <summary>Режимы витрины</summary>
+    <div class="preview-controls__panel">
+      <div class="form-field">
+        <label for="ctrl-visibility">Видимость витрины</label>
+        <select id="ctrl-visibility">
+          <option value="PUBLIC_WITH_PRICES">Витрина и цены открыты</option>
+          <option value="PUBLIC_PRICES_AUTH_ONLY">Цены после входа</option>
+          <option value="PRIVATE_AUTH_ONLY">Закрытая витрина</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="ctrl-auth">Сессия</label>
+        <select id="ctrl-auth"><option value="guest">Гость</option><option value="user">Авторизован</option></select>
+      </div>
+      <div class="form-field">
+        <label for="ctrl-registration">Регистрация</label>
+        <select id="ctrl-registration"><option value="OPEN">Открыта</option><option value="INVITE_ONLY">По приглашению</option></select>
+      </div>
+      <div class="form-field">
+        <label for="ctrl-seo-mode">SEO в тарифе</label>
+        <select id="ctrl-seo-mode"><option value="addon">За доплату</option><option value="included">Включён</option><option value="disabled">Отключён</option></select>
+      </div>
+      <label><input id="ctrl-trial" type="checkbox" checked> Триал включён</label>
+      <label><input id="ctrl-paused" type="checkbox"> Пауза продаж</label>
+      <label><input id="ctrl-maintenance" type="checkbox"> Техобслуживание</label>
+      <label><input id="ctrl-invalid-cfg" type="checkbox"> Недоступная конфигурация</label>
+    </div>
+  </details>
+  <div id="route-toast" class="route-toast" role="status"></div>
+</body>
+</html>

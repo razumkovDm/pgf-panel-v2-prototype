@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scenor — сравнение главной страницы</title>
+  <link rel="icon" href="./new/assets/svg/direction-a-mark-compact-16.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="compare">
+    <div class="compare__bar">
+      <span class="compare__name">Сравнение главной Scenor</span>
+      <div class="compare__tabs" role="tablist" aria-label="Версия главной страницы">
+        <button id="tab-old" type="button" role="tab" aria-selected="false" aria-controls="version-panel" tabindex="-1" data-version="old">Старая версия</button>
+        <button id="tab-new" type="button" role="tab" aria-selected="true" aria-controls="version-panel" data-version="new">Новая версия</button>
+      </div>
+      <button class="compare__toggle" type="button" aria-expanded="false" aria-controls="audit-changes">Список изменений аудита</button>
+    </div>
+    <div id="audit-changes" class="compare__changes" hidden>
+      <ul>
+        <li>Первый экран показывает результат работы и главное действие.</li>
+        <li>Четыре примера интерфейса читаются и на телефоне.</li>
+        <li>Смета показывает каждую доплату и скидку. Условия триала видны до оформления.</li>
+        <li>Вопросы об оплате, данных и доступе собраны рядом с открытой справкой.</li>
+      </ul>
+      <a href="./AUDIT_RU.md">Полный аудит</a>
+    </div>
+    <noscript><div class="compare__changes"><a href="./old/index.html">Открыть старую версию</a> · <a href="./new/index.html">Открыть новую версию</a></div></noscript>
+  </header>
+  <main id="version-panel" role="tabpanel" aria-labelledby="tab-new">
+    <iframe id="version-frame" title="Новая версия главной Scenor" src="./new/index.html"></iframe>
+  </main>
+</body>
+</html>
