@@ -71,6 +71,7 @@
     OVERPAID_REVIEW: { short: "Переплата", label: "Переплата (OVERPAID_REVIEW)", cls: "badge--info" },
     DUPLICATE_PROOF_DETECTED: { short: "Дубль чека", label: "Дубль чека (DUPLICATE_PROOF_DETECTED)", cls: "badge--err" },
     PAID: { short: "Подтверждён", label: "Подтверждён (PAID)", cls: "badge--ok" },
+    CREDITED_TO_BALANCE: { short: "Зачтён на баланс", label: "Зачтён на баланс (CREDITED_TO_BALANCE)", cls: "badge--info" },
     REJECTED: { short: "Отклонён", label: "Отклонён (REJECTED)", cls: "badge--neutral" },
     DUPLICATE_INFLOW_LINKED: { short: "Дубль выписки", label: "Дубль выписки (DUPLICATE_INFLOW_LINKED)", cls: "badge--neutral" }
   };
@@ -532,6 +533,9 @@
       { code: "SCENOR-INV-8F3A", uses: "1 / 5", createdBy: "admin@scenor.ru", active: true },
       { code: "SCENOR-INV-2D9C", uses: "0 / 1", createdBy: "admin@scenor.ru", active: true }
     ],
+    confirmedSettlements: {
+      "bank_sber_1|2026-11-29|590000|rub|40817***8821|line-412": "INV-2026-000138"
+    },
     auditLog: [
       "30.11 04:00 · SYSTEM · Бэкап чистой БД V2 завершён (142 МБ, проверка восстановления PASS)",
       "29.11 21:14 · admin@scenor.ru · Подтверждён счёт INV-2026-000138 (settlement_key: bank_sber_1|...|line-412)"
@@ -583,7 +587,10 @@
 
   function countPendingReviews() {
     return state.invoices.filter(function (inv) {
-      return inv.status !== "PAID" && inv.status !== "REJECTED" && inv.status !== "DUPLICATE_INFLOW_LINKED";
+      return inv.status !== "PAID" &&
+        inv.status !== "CREDITED_TO_BALANCE" &&
+        inv.status !== "REJECTED" &&
+        inv.status !== "DUPLICATE_INFLOW_LINKED";
     }).length;
   }
 
@@ -1025,17 +1032,60 @@
         el("span", { className: "field__hint", text: "Одно поступление нельзя привязать ко второму счёту (UNIQUE settlement_key → 409 DUPLICATE_PAYMENT_SETTLEMENT)." })
       ]));
 
-      var isFinal = selected.status === "PAID" || selected.status === "REJECTED" || selected.status === "DUPLICATE_INFLOW_LINKED";
+      var skErrBox = el("div", { className: "alert alert--err", id: "settlement-error", hidden: true, style: "margin-bottom: 12px;" });
+      detailCard.appendChild(skErrBox);
+
+      var isFinal = selected.status === "PAID" ||
+        selected.status === "CREDITED_TO_BALANCE" ||
+        selected.status === "REJECTED" ||
+        selected.status === "DUPLICATE_INFLOW_LINKED";
+
+      function findDuplicateSettlementOwner(rawKey, currentInvoiceId) {
+        var norm = rawKey.trim().toLowerCase();
+        if (!norm) return null;
+        if (state.confirmedSettlements[norm] && state.confirmedSettlements[norm] !== currentInvoiceId) {
+          return state.confirmedSettlements[norm];
+        }
+        var clash = state.invoices.find(function (inv) {
+          if (inv.id === currentInvoiceId) return false;
+          if (inv.status === "REJECTED" || inv.status === "DUPLICATE_INFLOW_LINKED") return false;
+          return inv.settlementKey && inv.settlementKey.trim().toLowerCase() === norm;
+        });
+        return clash ? clash.id : null;
+      }
 
       function finalizeWithSettlement(statusToSet, logSuffix, toastText) {
         var val = skInput.value.trim();
         if (!val) {
+          clearNode(skErrBox);
+          skErrBox.appendChild(el("div", { className: "alert__title", text: "Требуется settlement_key" }));
+          skErrBox.appendChild(el("div", { text: "Укажите ключ фактического поступления для 1-к-1 привязки." }));
+          skErrBox.hidden = false;
           showToast("Укажите settlement_key для 1-к-1 привязки поступления.");
           skInput.focus();
           return;
         }
+        var dupOwner = findDuplicateSettlementOwner(val, selected.id);
+        if (dupOwner) {
+          clearNode(skErrBox);
+          skErrBox.appendChild(el("div", { className: "alert__title", text: "409 DUPLICATE_PAYMENT_SETTLEMENT" }));
+          skErrBox.appendChild(el("div", { text: "Поступление «" + val + "» уже закреплено за счётом " + dupOwner + ". Повторное исполнение невозможно (UNIQUE settlement_key)." }));
+          skErrBox.hidden = false;
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · 409 DUPLICATE_PAYMENT_SETTLEMENT для " + selected.id + " (ключ «" + val + "» уже закреплён за " + dupOwner + ")");
+          showToast("409 DUPLICATE_PAYMENT_SETTLEMENT: поступление уже закреплено за " + dupOwner + ". Второго исполнения нет.");
+          skInput.focus();
+          return;
+        }
+        skErrBox.hidden = true;
         selected.settlementKey = val;
         selected.status = statusToSet;
+        state.confirmedSettlements[val.toLowerCase()] = selected.id;
+        if (statusToSet === "CREDITED_TO_BALANCE") {
+          var creditedUser = state.users.find(function (u) { return u.id === selected.userId; });
+          if (creditedUser) {
+            creditedUser.mainBalanceMinor += (selected.actualMinor || 0);
+          }
+        }
         state.auditLog.unshift("Сейчас · admin@scenor.ru · " + selected.id + " → " + logSuffix + " (settlement_key: " + val + ")");
         showToast(toastText);
         syncChrome();
@@ -1047,7 +1097,11 @@
       if (selected.status === "UNDERPAID_REVIEW" && !isFinal) {
         var btnUnderCredit = el("button", { type: "button", className: "btn btn--primary", text: "Зачесть факт (" + formatRub(selected.actualMinor) + ") на баланс" });
         btnUnderCredit.addEventListener("click", function () {
-          finalizeWithSettlement("PAID", "недоплата зачтена на основной баланс", "Фактическая сумма " + formatRub(selected.actualMinor) + " зачтена на основной баланс. Лицензия не выдана.");
+          finalizeWithSettlement(
+            "CREDITED_TO_BALANCE",
+            "недоплата зачтена на основной баланс (CREDITED_TO_BALANCE, без выдачи лицензии)",
+            "Фактическая сумма " + formatRub(selected.actualMinor) + " зачтена на основной баланс (CREDITED_TO_BALANCE). Лицензия не выдана."
+          );
         });
         actRow.appendChild(btnUnderCredit);
       } else if (selected.status === "OVERPAID_REVIEW" && !isFinal) {
@@ -1765,10 +1819,7 @@
           });
           toggleLicBtn.addEventListener("click", function () {
             if (lic.status === "BLOCKED") {
-              lic.status = "ACTIVE";
-              state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирована лицензия " + lic.id);
-              showToast("Лицензия " + lic.id + " разблокирована.");
-              renderUsers();
+              openUnblockLicenseModal(lic);
             } else {
               state.licenseSearch = lic.id;
               switchTab("licenses");
@@ -1791,7 +1842,13 @@
       userDetail.appendChild(el("hr", { className: "divider" }));
       userDetail.appendChild(el("h4", { style: "margin: 0 0 8px; font-size: 13.5px;", text: "Три раздельных действия блокировки (§13)" }));
       var b1 = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "1. Блокировка кабинета (authEpoch+1)" });
-      var b2 = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "2. Блокировка конкретной лицензии" });
+      var b2 = el("button", {
+        type: "button",
+        className: "btn btn--secondary btn--sm",
+        disabled: !userLics.length,
+        title: userLics.length ? "Заблокировать выбранную лицензию пользователя" : "У пользователя нет лицензий",
+        text: userLics.length ? "2. Блокировка конкретной лицензии" : "2. Блокировка конкретной лицензии (нет лицензий)"
+      });
       var b3 = el("button", { type: "button", className: "btn btn--danger btn--sm", text: "3. Полная блокировка аккаунта + лицензий (authEpoch+1)" });
 
       b1.addEventListener("click", function () { openBlockModal(selUser, "cabinet", isLastActiveAdmin); });
@@ -1800,15 +1857,12 @@
 
       var blockStack = el("div", { className: "action-stack" }, [b1, b2, b3]);
       if (selUser.cabinetStatus !== "ACTIVE") {
-        var unblockBtn = el("button", { type: "button", className: "btn btn--ok btn--sm", text: "Разблокировать пользователя" });
+        var unblockLabel = selUser.cabinetStatus === "FULL_ACCOUNT_BLOCKED"
+          ? "Разблокировать аккаунт (с причиной)"
+          : "Разблокировать кабинет (с причиной)";
+        var unblockBtn = el("button", { type: "button", className: "btn btn--ok btn--sm", text: unblockLabel });
         unblockBtn.addEventListener("click", function () {
-          selUser.cabinetStatus = "ACTIVE";
-          state.licenses.forEach(function (l) {
-            if (l.ownerId === selUser.id && l.status === "BLOCKED") l.status = "ACTIVE";
-          });
-          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирован аккаунт " + selUser.id);
-          showToast("Аккаунт " + selUser.id + " разблокирован.");
-          renderUsers();
+          openUnblockUserModal(selUser);
         });
         blockStack.appendChild(unblockBtn);
       }
@@ -1931,12 +1985,9 @@
       });
       btnBlockToggle.addEventListener("click", function () {
         if (lic.status === "BLOCKED") {
-          lic.status = "ACTIVE";
-          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирована лицензия " + lic.id);
-          showToast("Лицензия " + lic.id + " разблокирована.");
-          renderLicenses();
+          openUnblockLicenseModal(lic);
         } else {
-          var owner = state.users.find(function (u) { return u.id === lic.ownerId; }) || state.users[1];
+          var owner = state.users.find(function (u) { return u.id === lic.ownerId; }) || { id: lic.ownerId, email: lic.ownerEmail, authEpoch: 1 };
           openBlockModal(owner, "license", false, lic.id);
         }
       });
@@ -2202,11 +2253,23 @@
 
       if (kind === "license") {
         var userLics = state.licenses.filter(function (l) { return l.ownerId === user.id; });
+        if (!userLics.length) {
+          body.appendChild(el("div", { className: "alert alert--warn" }, [
+            el("div", { className: "alert__title", text: "Нет лицензий для блокировки" }),
+            el("div", { text: "У пользователя " + user.id + " (" + user.email + ") нет лицензий. Действие недоступно." })
+          ]));
+          var closeEmptyBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+          closeEmptyBtn.addEventListener("click", closeModal);
+          body.appendChild(closeEmptyBtn);
+          return;
+        }
         var licSel = el("select", { className: "select", id: "block-lic-select" });
-        (userLics.length ? userLics : state.licenses.slice(0, 1)).forEach(function (l) {
+        userLics.forEach(function (l) {
           licSel.appendChild(el("option", { value: l.id, text: l.id + " (" + l.modules + ")" }));
         });
-        if (preselectedLicId) licSel.value = preselectedLicId;
+        if (preselectedLicId && userLics.some(function (l) { return l.id === preselectedLicId; })) {
+          licSel.value = preselectedLicId;
+        }
         body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "block-lic-select", text: "Лицензия к блокировке" }), licSel]));
       } else {
         body.appendChild(el("div", { className: "alert alert--info", text: "Будет выполнен немедленный инкремент authEpoch (" + user.authEpoch + " → " + (user.authEpoch + 1) + ") и запись в append-only аудит." }));
@@ -2228,20 +2291,125 @@
         if (kind === "cabinet") {
           user.cabinetStatus = "CABINET_BLOCKED";
           user.authEpoch += 1;
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка кабинета (вид 1, authEpoch=" + user.authEpoch + ") для " + user.id + ": " + reason);
         } else if (kind === "full") {
           user.cabinetStatus = "FULL_ACCOUNT_BLOCKED";
           user.authEpoch += 1;
           state.licenses.forEach(function (l) {
-            if (l.ownerId === user.id) l.status = "BLOCKED";
+            if (l.ownerId === user.id) {
+              if (l.status !== "BLOCKED") {
+                l.status = "BLOCKED";
+                l.blockScope = "full";
+              } else if (!l.blockScope) {
+                l.blockScope = "full";
+              }
+            }
           });
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Полная блокировка аккаунта и лицензий (вид 3, authEpoch=" + user.authEpoch + ") для " + user.id + ": " + reason);
         } else {
           var targetLicId = body.querySelector("#block-lic-select").value;
-          var targetLic = state.licenses.find(function (l) { return l.id === targetLicId; });
-          if (targetLic) targetLic.status = "BLOCKED";
+          var targetLic = state.licenses.find(function (l) { return l.id === targetLicId && l.ownerId === user.id; });
+          if (!targetLic) {
+            errBox.textContent = "Лицензия не принадлежит пользователю " + user.id + ".";
+            errBox.hidden = false;
+            return;
+          }
+          targetLic.status = "BLOCKED";
+          targetLic.blockScope = "license";
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка лицензии " + targetLic.id + " (вид 2) для " + user.id + ": " + reason);
         }
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка (" + kind + ") для " + user.id + ": " + reason);
         closeModal();
         showToast("Блокировка (" + kind + ") применена и записана в аудит.");
+        renderActiveTab();
+      });
+
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [applyBtn, cancelBtn]));
+    });
+  }
+
+  function openUnblockUserModal(user) {
+    var isFull = user.cabinetStatus === "FULL_ACCOUNT_BLOCKED";
+    var title = isFull
+      ? "Разблокировка аккаунта — вид 3 (" + user.id + ")"
+      : "Разблокировка кабинета — вид 1 (" + user.id + ")";
+    openModal(title, function (body) {
+      var infoText = isFull
+        ? "Снимается полная блокировка аккаунта (вид 3) и связанные с ней блокировки лицензий. Лицензии с независимой блокировкой (вид 2) останутся заблокированными."
+        : "Снимается только блокировка кабинета (вид 1). Независимые блокировки отдельных лицензий (вид 2) не затрагиваются.";
+      body.appendChild(el("div", { className: "alert alert--info", text: infoText }));
+
+      var reasonInput = el("textarea", { className: "textarea", id: "unblock-user-reason", placeholder: "Обязательная причина разблокировки..." });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "unblock-user-reason", text: "Причина разблокировки (обязательно)" }), reasonInput]));
+      body.appendChild(errBox);
+
+      var applyBtn = el("button", { type: "button", className: "btn btn--ok", text: isFull ? "Разблокировать аккаунт" : "Разблокировать кабинет" });
+      applyBtn.addEventListener("click", function () {
+        var reason = reasonInput.value.trim();
+        if (reason.length < 5) {
+          errBox.textContent = "Укажите обязательную причину разблокировки (минимум 5 символов).";
+          errBox.hidden = false;
+          return;
+        }
+        user.cabinetStatus = "ACTIVE";
+        if (isFull) {
+          var keptIndependent = 0;
+          state.licenses.forEach(function (l) {
+            if (l.ownerId === user.id && l.status === "BLOCKED") {
+              if (l.blockScope === "license") {
+                keptIndependent += 1;
+              } else {
+                l.status = "ACTIVE";
+                l.blockScope = null;
+              }
+            }
+          });
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка аккаунта (вид 3) для " + user.id + ": " + reason);
+          closeModal();
+          showToast(keptIndependent
+            ? "Аккаунт " + user.id + " разблокирован; независимо заблокированных лицензий осталось: " + keptIndependent + "."
+            : "Аккаунт " + user.id + " и его лицензии разблокированы.");
+        } else {
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка кабинета (вид 1) для " + user.id + ": " + reason);
+          closeModal();
+          showToast("Кабинет " + user.id + " разблокирован. Независимые блокировки лицензий не затронуты.");
+        }
+        renderActiveTab();
+      });
+
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [applyBtn, cancelBtn]));
+    });
+  }
+
+  function openUnblockLicenseModal(lic) {
+    openModal("Разблокировка лицензии — вид 2 (" + lic.id + ")", function (body) {
+      body.appendChild(el("div", {
+        className: "alert alert--info",
+        text: "Снимается блокировка лицензии " + lic.id + " (" + lic.maskedKey + "). Статус кабинета владельца (" + lic.ownerId + ") не изменяется."
+      }));
+
+      var reasonInput = el("textarea", { className: "textarea", id: "unblock-lic-reason", placeholder: "Обязательная причина разблокировки лицензии..." });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "unblock-lic-reason", text: "Причина разблокировки (обязательно)" }), reasonInput]));
+      body.appendChild(errBox);
+
+      var applyBtn = el("button", { type: "button", className: "btn btn--ok", text: "Разблокировать лицензию" });
+      applyBtn.addEventListener("click", function () {
+        var reason = reasonInput.value.trim();
+        if (reason.length < 5) {
+          errBox.textContent = "Укажите обязательную причину разблокировки (минимум 5 символов).";
+          errBox.hidden = false;
+          return;
+        }
+        lic.status = "ACTIVE";
+        lic.blockScope = null;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка лицензии " + lic.id + " (" + lic.ownerId + "): " + reason);
+        closeModal();
+        showToast("Лицензия " + lic.id + " разблокирована и записана в аудит.");
         renderActiveTab();
       });
 
