@@ -1187,6 +1187,66 @@ a:hover {
   font-weight: 800;
 }
 
+#modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Поисковый выбор пользователя в модалках (масштабируется на 2000+ пользователей) */
+.user-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.user-picker__selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #B6CCF9;
+  background: var(--brand-primary-soft);
+  font-size: 13.5px;
+  flex-wrap: wrap;
+}
+
+.user-picker__list {
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-sm);
+  background: var(--brand-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-picker__item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--brand-border);
+  background: transparent;
+  padding: 8px 11px;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--brand-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.user-picker__item:last-child {
+  border-bottom: 0;
+}
+
+.user-picker__item:hover {
+  background: var(--brand-surface-subtle);
+}
+
 /* Тост уведомлений */
 .toast {
   position: fixed;

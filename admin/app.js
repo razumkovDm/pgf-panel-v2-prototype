@@ -1217,6 +1217,99 @@
     });
   }
 
+  function createUserPicker(inputId, preselectedUserId) {
+    var selectedUser = preselectedUserId
+      ? (state.users.find(function (u) { return u.id === preselectedUserId; }) || null)
+      : null;
+
+    var wrap = el("div", { className: "user-picker" });
+    var searchInput = el("input", {
+      type: "search",
+      className: "input",
+      id: inputId,
+      placeholder: "Введите ID, email или @telegram..."
+    });
+    var selectedBox = el("div", { className: "user-picker__selected", hidden: true });
+    var listBox = el("div", { className: "user-picker__list" });
+    var hintEl = el("span", {
+      className: "field__hint",
+      text: "Живой поиск на сервере (макс. 5 совпадений) — удобно при 2 000+ пользователей."
+    });
+
+    function renderPicker() {
+      clearNode(selectedBox);
+      clearNode(listBox);
+
+      if (selectedUser) {
+        searchInput.hidden = true;
+        listBox.hidden = true;
+        hintEl.hidden = true;
+        selectedBox.hidden = false;
+
+        var changeBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Изменить" });
+        changeBtn.addEventListener("click", function () {
+          selectedUser = null;
+          searchInput.value = "";
+          renderPicker();
+          searchInput.focus();
+        });
+
+        selectedBox.appendChild(el("div", null, [
+          el("span", { className: "mono", style: "font-weight: 700;", text: selectedUser.id }),
+          el("span", { text: " · " + selectedUser.email + " (" + selectedUser.telegram + ")" })
+        ]));
+        selectedBox.appendChild(changeBtn);
+        return;
+      }
+
+      searchInput.hidden = false;
+      hintEl.hidden = false;
+      selectedBox.hidden = true;
+
+      var q = searchInput.value.trim().toLowerCase();
+      var matches = state.users.filter(function (u) {
+        if (!q) return true;
+        return u.id.toLowerCase().indexOf(q) !== -1 ||
+          u.email.toLowerCase().indexOf(q) !== -1 ||
+          u.telegram.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 5);
+
+      if (!matches.length) {
+        listBox.hidden = false;
+        listBox.appendChild(el("div", { className: "muted", style: "padding: 8px 11px; font-size: 13px;", text: "Пользователи не найдены — уточните ID, email или @telegram." }));
+        return;
+      }
+
+      listBox.hidden = false;
+      matches.forEach(function (u) {
+        var itemBtn = el("button", { type: "button", className: "user-picker__item" }, [
+          el("span", null, [
+            el("span", { className: "mono", style: "font-weight: 700;", text: u.id }),
+            el("span", { text: " · " + u.email })
+          ]),
+          el("span", { className: "muted", style: "font-size: 12px;", text: u.telegram })
+        ]);
+        itemBtn.addEventListener("click", function () {
+          selectedUser = u;
+          renderPicker();
+        });
+        listBox.appendChild(itemBtn);
+      });
+    }
+
+    searchInput.addEventListener("input", renderPicker);
+    wrap.appendChild(searchInput);
+    wrap.appendChild(selectedBox);
+    wrap.appendChild(listBox);
+    wrap.appendChild(hintEl);
+    renderPicker();
+
+    return {
+      root: wrap,
+      getSelectedUser: function () { return selectedUser; }
+    };
+  }
+
   function openBalanceAdjustModal(preselectedUserId) {
     openModal("Ручная корректировка баланса", function (body) {
       body.appendChild(el("div", { className: "alert alert--warn" }, [
@@ -1224,11 +1317,7 @@
         el("div", { text: "Ручное начисление — не учитывается как реальное поступление денег в отчётах и сводке (§3.4, §4)." })
       ]));
 
-      var userSel = el("select", { className: "select", id: "adj-user-select" });
-      state.users.slice(0, 10).forEach(function (u) {
-        userSel.appendChild(el("option", { value: u.id, text: u.id + " · " + u.email }));
-      });
-      if (preselectedUserId) userSel.value = preselectedUserId;
+      var picker = createUserPicker("adj-user-search", preselectedUserId);
 
       var typeSel = el("select", { className: "select", id: "adj-type-select" }, [
         el("option", { value: "main", text: "Основной баланс (main_balance)" }),
@@ -1238,7 +1327,7 @@
       var reasonInput = el("textarea", { className: "textarea", id: "adj-reason-input", placeholder: "Обязательная причина корректировки..." });
       var errBox = el("div", { className: "alert alert--err", hidden: true });
 
-      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-user-select", text: "Пользователь" }), userSel]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-user-search", text: "Пользователь (поиск)" }), picker.root]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-type-select", text: "Тип счёта баланса" }), typeSel]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-amount-input", text: "Сумма корректировки (₽, можно отрицательную)" }), amtInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-reason-input", text: "Причина (обязательно)" }), reasonInput]));
@@ -1246,6 +1335,12 @@
 
       var saveBtn = el("button", { type: "button", className: "btn btn--primary", text: "Применить корректировку" });
       saveBtn.addEventListener("click", function () {
+        var target = picker.getSelectedUser();
+        if (!target) {
+          errBox.textContent = "Выберите пользователя через поиск.";
+          errBox.hidden = false;
+          return;
+        }
         var reason = reasonInput.value.trim();
         var rub = Number(amtInput.value);
         if (!Number.isFinite(rub) || rub === 0) {
@@ -1258,15 +1353,12 @@
           errBox.hidden = false;
           return;
         }
-        var target = state.users.find(function (u) { return u.id === userSel.value; });
-        if (target) {
-          if (typeSel.value === "main") {
-            target.mainBalanceMinor = Math.max(0, target.mainBalanceMinor + Math.round(rub * 100));
-          } else {
-            target.bonusBalanceMinor = Math.max(0, target.bonusBalanceMinor + Math.round(rub * 100));
-          }
+        if (typeSel.value === "main") {
+          target.mainBalanceMinor = Math.max(0, target.mainBalanceMinor + Math.round(rub * 100));
+        } else {
+          target.bonusBalanceMinor = Math.max(0, target.bonusBalanceMinor + Math.round(rub * 100));
         }
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная корректировка " + typeSel.value + " для " + userSel.value + " на " + rub + " ₽ (MANUAL_ADMIN_ADJUSTMENT): " + reason);
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная корректировка " + typeSel.value + " для " + target.id + " на " + rub + " ₽ (MANUAL_ADMIN_ADJUSTMENT): " + reason);
         closeModal();
         showToast("Корректировка применена с пометкой «не реальное поступление денег».");
         renderActiveTab();
@@ -1803,11 +1895,7 @@
 
   function openIssueLicenseModal(preselectedUserId) {
     openModal("Ручная выдача лицензии", function (body) {
-      var userSel = el("select", { className: "select", id: "iss-user" });
-      state.users.slice(0, 10).forEach(function (u) {
-        userSel.appendChild(el("option", { value: u.id, text: u.id + " · " + u.email }));
-      });
-      if (preselectedUserId) userSel.value = preselectedUserId;
+      var picker = createUserPicker("iss-user-search", preselectedUserId);
 
       var moduleChecks = [];
       var modWrap = el("div", { className: "action-stack" }, [
@@ -1826,7 +1914,7 @@
       var reasonInput = el("textarea", { className: "textarea", id: "iss-reason", placeholder: "Причина / ссылка на inbound_settlements..." });
       var errBox = el("div", { className: "alert alert--err", hidden: true });
 
-      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-user", text: "Пользователь" }), userSel]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-user-search", text: "Пользователь (поиск)" }), picker.root]));
       body.appendChild(modWrap);
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-days", text: "Срок действия (дней)" }), daysInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-reason", text: "Основание выдачи (обязательно)" }), reasonInput]));
@@ -1834,13 +1922,18 @@
 
       var btn = el("button", { type: "button", className: "btn btn--primary", text: "Выдать лицензию" });
       btn.addEventListener("click", function () {
+        var target = picker.getSelectedUser();
+        if (!target) {
+          errBox.textContent = "Выберите пользователя через поиск.";
+          errBox.hidden = false;
+          return;
+        }
         var r = reasonInput.value.trim();
         if (r.length < 4) {
           errBox.textContent = "Укажите основание выдачи.";
           errBox.hidden = false;
           return;
         }
-        var target = state.users.find(function (u) { return u.id === userSel.value; });
         var newId = "LIC-" + String(9013 + state.licenses.length);
         var chosenMods = ["Desktop"];
         moduleChecks.forEach(function (item) {
@@ -1850,15 +1943,15 @@
           id: newId,
           maskedKey: "PGF-••••-" + String(1000 + state.licenses.length),
           rawKeyForSearchOnly: "PGF-2026-MAN-" + String(1000 + state.licenses.length),
-          ownerId: userSel.value,
-          ownerEmail: target ? target.email : userSel.value,
+          ownerId: target.id,
+          ownerEmail: target.email,
           modules: chosenMods.join(" + "),
           status: "ACTIVE",
           periodEnd: "2026-12-30",
           unbindsUsed: 0,
           unbindsLimit: 3
         });
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная выдача " + newId + " для " + userSel.value + ": " + r);
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная выдача " + newId + " для " + target.id + ": " + r);
         closeModal();
         showToast("Лицензия " + newId + " выдана (Cache-Control: no-store).");
         renderActiveTab();
