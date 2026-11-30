@@ -378,7 +378,11 @@
         status: "ACTIVE",
         periodEnd: "2027-08-12",
         unbindsUsed: 2,
-        unbindsLimit: 3
+        unbindsLimit: 3,
+        devices: [
+          { id: "DEV-101", name: "WORKSTATION-WIN11", hwid: "hwid:8a2f...c910", lastSeen: "30.11 05:10 UTC" },
+          { id: "DEV-102", name: "LAPTOP-OFFICE", hwid: "hwid:4b11...e224", lastSeen: "29.11 19:44 UTC" }
+        ]
       },
       {
         id: "LIC-9011",
@@ -390,7 +394,10 @@
         status: "ACTIVE",
         periodEnd: "2026-12-30",
         unbindsUsed: 0,
-        unbindsLimit: 3
+        unbindsLimit: 3,
+        devices: [
+          { id: "DEV-103", name: "HOME-PC-01", hwid: "hwid:99c1...a012", lastSeen: "30.11 04:20 UTC" }
+        ]
       },
       {
         id: "LIC-9010",
@@ -402,7 +409,10 @@
         status: "ACTIVE",
         periodEnd: "2026-12-15",
         unbindsUsed: 3,
-        unbindsLimit: 3
+        unbindsLimit: 3,
+        devices: [
+          { id: "DEV-104", name: "SEO-SERVER-02", hwid: "hwid:33fa...7781", lastSeen: "30.11 05:00 UTC" }
+        ]
       },
       {
         id: "LIC-9009",
@@ -414,7 +424,8 @@
         status: "TRIAL_BLOCKED",
         periodEnd: "—",
         unbindsUsed: 0,
-        unbindsLimit: 0
+        unbindsLimit: 0,
+        devices: []
       }
     ];
   }
@@ -502,12 +513,25 @@
       devices: 2,
       selectedModules: { seo: true }
     },
+    plansSubTab: "plan",
+    discounts: {
+      referralPct: 10,
+      promos: [
+        { code: "WELCOME15", discountPct: 15, expiresAt: "2026-12-31", uses: "18 / 100", active: true },
+        { code: "YEARLY20", discountPct: 20, expiresAt: "2026-12-15", uses: "7 / 50", active: true }
+      ]
+    },
     settings: {
       visibility: "PUBLIC_WITH_PRICES",
       registration: "OPEN",
       salesPaused: false,
-      maintenance: false
+      maintenance: false,
+      invoiceTtlHours: 24
     },
+    invites: [
+      { code: "SCENOR-INV-8F3A", uses: "1 / 5", createdBy: "admin@scenor.ru", active: true },
+      { code: "SCENOR-INV-2D9C", uses: "0 / 1", createdBy: "admin@scenor.ru", active: true }
+    ],
     auditLog: [
       "30.11 04:00 · SYSTEM · Бэкап чистой БД V2 завершён (142 МБ, проверка восстановления PASS)",
       "29.11 21:14 · admin@scenor.ru · Подтверждён счёт INV-2026-000138 (settlement_key: bank_sber_1|...|line-412)"
@@ -1692,11 +1716,17 @@
         ? "RESELLER (скидка " + (selUser.resellerDiscountPct || 20) + "%) · authEpoch = " + selUser.authEpoch
         : selUser.role + " · authEpoch = " + selUser.authEpoch;
 
+      var perksSummary = "Скидка: " + (selUser.personalDiscountPct || 0) + "% · Реф.: " +
+        (selUser.role === "RESELLER" ? "откл. (Q-REF-1)" : (selUser.referralPct !== undefined ? selUser.referralPct : state.discounts.referralPct) + "%") +
+        " · Инвайты: " + (selUser.canInvite ? "разрешены" : "нет");
+
       userDetail.appendChild(el("dl", { className: "kv-list", style: "margin-bottom: 12px;" }, [
         el("dt", { text: "Роль / authEpoch" }),
         el("dd", { text: roleDesc }),
         el("dt", { text: "Основной / бонусный" }),
         el("dd", { text: formatRub(selUser.mainBalanceMinor) + " / " + formatRub(selUser.bonusBalanceMinor) }),
+        el("dt", { text: "Скидка и рефералка" }),
+        el("dd", { text: perksSummary }),
         el("dt", { text: "Статус триала" }),
         el("dd", { text: selUser.trialRefusal ? selUser.trialRefusal : "Отказов нет" })
       ]));
@@ -1706,9 +1736,11 @@
       quickIssueBtn.addEventListener("click", function () { openIssueLicenseModal(selUser.id); });
       var quickRoleBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-change-role", text: "Роль и права (RBAC)" });
       quickRoleBtn.addEventListener("click", function () { openRoleModal(selUser, isLastActiveAdmin); });
+      var quickPerksBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-user-perks", text: "Скидка и рефералка" });
+      quickPerksBtn.addEventListener("click", function () { openUserPerksModal(selUser); });
       var quickBalBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Корректировка баланса" });
       quickBalBtn.addEventListener("click", function () { openBalanceAdjustModal(selUser.id); });
-      var quickRow = el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [quickIssueBtn, quickRoleBtn, quickBalBtn]);
+      var quickRow = el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [quickIssueBtn, quickRoleBtn, quickPerksBtn, quickBalBtn]);
       if (selUser.trialRefusal) {
         var resetTrialBtn = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Сбросить отказ триала (Q-TRIAL-1)" });
         resetTrialBtn.addEventListener("click", function () { openResetTrialModal(selUser); });
@@ -1886,13 +1918,10 @@
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Перевыпуск ключа " + lic.id + " (raw-ключ не логируется)");
       });
 
-      var btnUnbind = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Сброс отвязок" });
+      var devCount = (lic.devices || []).length;
+      var btnUnbind = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Устройства (" + devCount + ") / отвязки" });
       btnUnbind.addEventListener("click", function () {
-        lic.unbindsUsed = 0;
-        lic.unbindsLimit = Math.max(3, lic.unbindsLimit);
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Сброшен счётчик отвязок для " + lic.id + " (лимит " + lic.unbindsLimit + "/30 дн.)");
-        showToast("Лимит отвязок для " + lic.id + " сброшен (0/" + lic.unbindsLimit + " за 30 дн.).");
-        renderLicenses();
+        openLicenseDevicesModal(lic);
       });
 
       var btnBlockToggle = el("button", {
@@ -1928,6 +1957,123 @@
     lTblWrap.appendChild(lTbl);
     listCard.appendChild(lTblWrap);
     root.appendChild(listCard);
+  }
+
+  function openUserPerksModal(user) {
+    openModal("Скидка, рефералка и приглашения (" + user.id + ")", function (body) {
+      var discInput = el("input", { type: "number", className: "input", id: "perk-disc", min: "0", max: "60", value: String(user.personalDiscountPct || 0) });
+      var refInput = el("input", {
+        type: "number",
+        className: "input",
+        id: "perk-ref",
+        min: "0",
+        max: "50",
+        disabled: user.role === "RESELLER",
+        value: String(user.referralPct !== undefined ? user.referralPct : state.discounts.referralPct)
+      });
+      var inviteCheck = el("input", { type: "checkbox", id: "perk-invite", checked: Boolean(user.canInvite) });
+
+      if (user.role === "RESELLER") {
+        body.appendChild(el("div", { className: "alert alert--warn", text: "Для роли RESELLER реферальная программа отключена по правилу Q-REF-1 (действует реселлерская скидка)." }));
+      }
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "perk-disc", text: "Персональная скидка клиента (%)" }),
+        discInput
+      ]));
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "perk-ref", text: "Индивидуальный реферальный % (по умолчанию " + state.discounts.referralPct + "%)" }),
+        refInput
+      ]));
+      body.appendChild(el("label", { className: "action-row", style: "font-weight: 700; font-size: 13.5px;" }, [
+        inviteCheck,
+        el("span", { text: "Разрешить пользователю приглашать других (для режима INVITE_ONLY)" })
+      ]));
+
+      var saveBtn = el("button", { type: "button", className: "btn btn--primary", text: "Сохранить параметры" });
+      saveBtn.addEventListener("click", function () {
+        user.personalDiscountPct = Math.max(0, Math.min(60, Number(discInput.value) || 0));
+        if (user.role !== "RESELLER") {
+          user.referralPct = Math.max(0, Math.min(50, Number(refInput.value) || 0));
+        }
+        user.canInvite = inviteCheck.checked;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Параметры " + user.id + ": скидка " + user.personalDiscountPct + "%, реф. " + (user.referralPct || 0) + "%, инвайты=" + (user.canInvite ? "ДА" : "НЕТ"));
+        closeModal();
+        showToast("Персональные параметры для " + user.id + " сохранены.");
+        renderUsers();
+      });
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [saveBtn, cancelBtn]));
+    });
+  }
+
+  function openLicenseDevicesModal(lic) {
+    openModal("Устройства и лимит отвязок (" + lic.id + ")", function (body) {
+      var devs = lic.devices || [];
+      body.appendChild(el("div", { className: "field__label", text: "Привязанные устройства (" + devs.length + ")" }));
+      if (!devs.length) {
+        body.appendChild(el("p", { className: "muted", style: "margin: 0;", text: "Нет активных привязанных устройств." }));
+      } else {
+        var devStack = el("div", { className: "action-stack" });
+        devs.forEach(function (d) {
+          var unbindDevBtn = el("button", { type: "button", className: "btn btn--danger btn--sm", text: "Отвязать (админ)" });
+          unbindDevBtn.addEventListener("click", function () {
+            lic.devices = lic.devices.filter(function (x) { return x.id !== d.id; });
+            state.auditLog.unshift("Сейчас · admin@scenor.ru · Админ-отвязка устройства " + d.name + " от " + lic.id + " (без расхода клиентской квоты)");
+            showToast("Устройство " + d.name + " отвязано от " + lic.id + ".");
+            openLicenseDevicesModal(lic);
+            renderLicenses();
+          });
+          devStack.appendChild(el("div", { className: "mini-lic-item" }, [
+            el("div", null, [
+              el("div", { style: "font-weight: 700; font-size: 13px;", text: d.name }),
+              el("div", { className: "muted mono", style: "font-size: 11.5px;", text: d.hwid + " · handshake: " + d.lastSeen })
+            ]),
+            unbindDevBtn
+          ]));
+        });
+        body.appendChild(devStack);
+      }
+
+      body.appendChild(el("hr", { className: "divider" }));
+      var limInput = el("input", { type: "number", className: "input", id: "lic-unbind-limit", min: "0", max: "50", value: String(lic.unbindsLimit) });
+      var resetCheck = el("input", { type: "checkbox", id: "lic-unbind-reset", checked: lic.unbindsUsed > 0 });
+      var reasonInput = el("input", { type: "text", className: "input", id: "lic-unbind-reason", placeholder: "Причина изменения / сброса лимита..." });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "lic-unbind-limit", text: "Индивидуальный лимит отвязок за 30 дн. (сейчас использовано: " + lic.unbindsUsed + ")" }),
+        limInput
+      ]));
+      body.appendChild(el("label", { className: "action-row", style: "font-weight: 700; font-size: 13.5px;" }, [
+        resetCheck,
+        el("span", { text: "Сбросить текущий счётчик отвязок в 0" })
+      ]));
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "lic-unbind-reason", text: "Причина (обязательно)" }),
+        reasonInput
+      ]));
+      body.appendChild(errBox);
+
+      var saveBtn = el("button", { type: "button", className: "btn btn--primary", text: "Применить лимит / сброс" });
+      saveBtn.addEventListener("click", function () {
+        var r = reasonInput.value.trim();
+        if (r.length < 3) {
+          errBox.textContent = "Укажите причину изменения лимита отвязок.";
+          errBox.hidden = false;
+          return;
+        }
+        lic.unbindsLimit = Math.max(0, Number(limInput.value) || 0);
+        if (resetCheck.checked) lic.unbindsUsed = 0;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Лимит отвязок " + lic.id + " → " + lic.unbindsUsed + "/" + lic.unbindsLimit + " (" + r + ")");
+        closeModal();
+        showToast("Лимит отвязок для " + lic.id + " обновлён (" + lic.unbindsUsed + "/" + lic.unbindsLimit + ").");
+        renderLicenses();
+      });
+      var closeBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+      closeBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [saveBtn, closeBtn]));
+    });
   }
 
   function openRoleModal(user, isLastActiveAdmin) {
@@ -2209,6 +2355,33 @@
   function renderPlans() {
     var root = document.getElementById("view-plans");
     clearNode(root);
+
+    // Подвкладки: Основной тариф и триал | Промокоды и рефералка (/admin/discounts)
+    var pSubtabs = el("div", { className: "subtabs", role: "tablist", "aria-label": "Подразделы тарифа и скидок" });
+    var tabPlan = el("button", {
+      type: "button",
+      className: "subtab-btn",
+      role: "tab",
+      "aria-selected": state.plansSubTab === "plan" ? "true" : "false",
+      text: "Основной тариф и триал"
+    });
+    var tabDisc = el("button", {
+      type: "button",
+      className: "subtab-btn",
+      role: "tab",
+      "aria-selected": state.plansSubTab === "discounts" ? "true" : "false",
+      text: "Промокоды и рефералка (" + state.discounts.promos.filter(function (p) { return p.active; }).length + ")"
+    });
+    tabPlan.addEventListener("click", function () { state.plansSubTab = "plan"; renderPlans(); });
+    tabDisc.addEventListener("click", function () { state.plansSubTab = "discounts"; renderPlans(); });
+    pSubtabs.appendChild(tabPlan);
+    pSubtabs.appendChild(tabDisc);
+    root.appendChild(pSubtabs);
+
+    if (state.plansSubTab === "discounts") {
+      renderDiscountsTab(root);
+      return;
+    }
 
     var planCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
@@ -2515,6 +2688,125 @@
     });
   }
 
+  function renderDiscountsTab(root) {
+    // Реферальная программа (§5.3)
+    var refCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Базовая реферальная программа (/admin/discounts)" }),
+          el("p", { className: "card__desc", text: "Бонусное начисление с реальных оплат приглашённых; реселлеры исключены по правилу Q-REF-1 (§5.3)." })
+        ])
+      ])
+    ]);
+    var refPctInput = el("input", { type: "number", className: "input", id: "disc-ref-pct", min: "0", max: "50", value: String(state.discounts.referralPct) });
+    var saveRefBtn = el("button", { type: "button", className: "btn btn--primary", text: "Сохранить реферальный %" });
+    saveRefBtn.addEventListener("click", function () {
+      state.discounts.referralPct = Math.max(0, Math.min(50, Number(refPctInput.value) || 0));
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Базовый реферальный процент → " + state.discounts.referralPct + "%");
+      showToast("Базовый реферальный процент обновлён: " + state.discounts.referralPct + "%.");
+    });
+    refCard.appendChild(el("div", { className: "action-row" }, [
+      el("div", { className: "field", style: "max-width: 240px;" }, [
+        el("label", { className: "field__label", for: "disc-ref-pct", text: "Реферальное вознаграждение (%)" }),
+        refPctInput
+      ]),
+      saveRefBtn
+    ]));
+    root.appendChild(refCard);
+
+    // Промокоды
+    var promoCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Промокоды и промоакции" }),
+          el("p", { className: "card__desc", text: "Действуют только на новые счета; уже выставленные счета сохраняют свой price_snapshot." })
+        ]),
+        el("button", { type: "button", className: "btn btn--primary btn--sm", id: "btn-add-promo", text: "+ Создать промокод" })
+      ])
+    ]);
+    promoCard.querySelector("#btn-add-promo").addEventListener("click", openAddPromoModal);
+
+    var pWrap = el("div", { className: "table-wrap" });
+    var pTbl = el("table", { className: "data-table" }, [
+      el("thead", null, el("tr", null, [
+        el("th", { text: "Промокод" }),
+        el("th", { text: "Скидка" }),
+        el("th", { text: "Действует до" }),
+        el("th", { text: "Использований" }),
+        el("th", { text: "Статус" }),
+        el("th", { text: "Действие" })
+      ]))
+    ]);
+    var pBody = el("tbody");
+    state.discounts.promos.forEach(function (pr) {
+      var togBtn = el("button", {
+        type: "button",
+        className: pr.active ? "btn btn--warn btn--sm" : "btn btn--ok btn--sm",
+        text: pr.active ? "Отключить" : "Включить"
+      });
+      togBtn.addEventListener("click", function () {
+        pr.active = !pr.active;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Промокод " + pr.code + ": " + (pr.active ? "ВКЛ" : "ВЫКЛ"));
+        showToast("Промокод " + pr.code + (pr.active ? " включён." : " отключён."));
+        renderPlans();
+      });
+      pBody.appendChild(el("tr", null, [
+        el("td", null, el("span", { className: "id-chip", text: pr.code })),
+        el("td", { text: pr.discountPct + "%" }),
+        el("td", { className: "nowrap", text: pr.expiresAt }),
+        el("td", { className: "nowrap", text: pr.uses }),
+        el("td", null, el("span", { className: "badge " + (pr.active ? "badge--ok" : "badge--neutral"), text: pr.active ? "Активен" : "Отключён" })),
+        el("td", null, togBtn)
+      ]));
+    });
+    pTbl.appendChild(pBody);
+    pWrap.appendChild(pTbl);
+    promoCard.appendChild(pWrap);
+    root.appendChild(promoCard);
+  }
+
+  function openAddPromoModal() {
+    openModal("Создать промокод", function (body) {
+      var codeInput = el("input", { type: "text", className: "input mono", id: "promo-code", placeholder: "Например: SPRING25" });
+      var pctInput = el("input", { type: "number", className: "input", id: "promo-pct", min: "1", max: "80", value: "15" });
+      var limInput = el("input", { type: "number", className: "input", id: "promo-lim", min: "1", value: "50" });
+      var expInput = el("input", { type: "text", className: "input", id: "promo-exp", value: "2026-12-31" });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "promo-code", text: "Код промокода" }), codeInput]));
+      body.appendChild(el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "promo-pct", text: "Скидка (%)" }), pctInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "promo-lim", text: "Лимит активаций" }), limInput])
+      ]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "promo-exp", text: "Действует до (ГГГГ-ММ-ДД)" }), expInput]));
+      body.appendChild(errBox);
+
+      var btn = el("button", { type: "button", className: "btn btn--primary", text: "Создать промокод" });
+      btn.addEventListener("click", function () {
+        var code = codeInput.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (code.length < 3) {
+          errBox.textContent = "Укажите код (минимум 3 латинских символа или цифры).";
+          errBox.hidden = false;
+          return;
+        }
+        state.discounts.promos.unshift({
+          code: code,
+          discountPct: Math.max(1, Math.min(80, Number(pctInput.value) || 10)),
+          expiresAt: expInput.value.trim() || "2026-12-31",
+          uses: "0 / " + (Number(limInput.value) || 50),
+          active: true
+        });
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Создан промокод " + code + " (" + pctInput.value + "%)");
+        closeModal();
+        showToast("Промокод " + code + " создан.");
+        renderPlans();
+      });
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [btn, cancelBtn]));
+    });
+  }
+
   /* ========================================================================
      TAB 6: РЕЖИМЫ ПАНЕЛИ (/admin/settings) — отдельный экран + подтверждение (#6, #12)
      ======================================================================== */
@@ -2525,8 +2817,8 @@
     var settingsCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Режимы доступа и обслуживания" }),
-          el("p", { className: "card__desc", text: "Независимые переключатели видимости, регистрации, продаж и техобслуживания (§3.1, §15)" })
+          el("h2", { className: "card__title", text: "Режимы доступа, счетов и обслуживания" }),
+          el("p", { className: "card__desc", text: "Независимые переключатели видимости, регистрации, срока счетов, продаж и техобслуживания (§3.1, §5.1, §15)" })
         ])
       ])
     ]);
@@ -2554,7 +2846,17 @@
       state.settings.registration = regSel.value;
       state.auditLog.unshift("Сейчас · admin@scenor.ru · Режим регистрации → " + regSel.value);
       syncChrome();
+      renderSettings();
       showToast("Регистрация переключена: " + (REGISTRATION_LABELS[regSel.value] || regSel.value));
+    });
+
+    // Срок действия ручного счёта по умолчанию (24 ч, §5.1)
+    var ttlInput = el("input", { type: "number", className: "input", id: "set-invoice-ttl", min: "1", max: "168", value: String(state.settings.invoiceTtlHours) });
+    var saveTtlBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-save-ttl", text: "Сохранить срок" });
+    saveTtlBtn.addEventListener("click", function () {
+      state.settings.invoiceTtlHours = Math.max(1, Math.min(168, Number(ttlInput.value) || 24));
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Срок действия ручного счёта по умолчанию → " + state.settings.invoiceTtlHours + " ч");
+      showToast("Срок действия новых ручных счетов: " + state.settings.invoiceTtlHours + " ч (действующие счета не изменены).");
     });
 
     var salesBtn = el("button", {
@@ -2618,6 +2920,16 @@
       ]),
       el("div", { className: "mode-row" }, [
         el("div", { className: "mode-row__info" }, [
+          el("label", { className: "mode-row__title", for: "set-invoice-ttl", text: "Срок действия ручного счёта по умолчанию (часов, §5.1)" }),
+          el("span", { className: "mode-row__desc", text: "Задаёт expires_at = created_at + N ч для новых счетов (по умолчанию 24 ч). Выставленные счета не меняются." })
+        ]),
+        el("div", { className: "action-row" }, [
+          el("div", { style: "width: 90px;" }, ttlInput),
+          saveTtlBtn
+        ])
+      ]),
+      el("div", { className: "mode-row" }, [
+        el("div", { className: "mode-row__info" }, [
           el("span", { className: "mode-row__title", text: "Пауза продаж (SALES_PAUSED)" }),
           el("span", { className: "mode-row__desc", text: "Останавливает новые покупки и выставление счетов, не затрагивая уже выданные лицензии." })
         ]),
@@ -2638,6 +2950,57 @@
     ]));
 
     root.appendChild(settingsCard);
+
+    // Блок приглашений (инвайт-коды для INVITE_ONLY)
+    var invCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Приглашения (инвайт-коды для INVITE_ONLY)" }),
+          el("p", { className: "card__desc", text: state.settings.registration === "INVITE_ONLY" ? "Режим INVITE_ONLY активен — новые регистрации возможны только по коду." : "Инвайт-коды применяются при переключении регистрации в режим INVITE_ONLY." })
+        ]),
+        el("button", { type: "button", className: "btn btn--primary btn--sm", id: "btn-gen-invite", text: "+ Сгенерировать инвайт-код" })
+      ])
+    ]);
+    invCard.querySelector("#btn-gen-invite").addEventListener("click", function () {
+      var rnd = Math.floor(1000 + Math.random() * 8999).toString(16).toUpperCase();
+      var code = "SCENOR-INV-" + rnd;
+      state.invites.unshift({ code: code, uses: "0 / 1", createdBy: "admin@scenor.ru", active: true });
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Сгенерирован инвайт-код " + code);
+      showToast("Создан инвайт-код: " + code);
+      renderSettings();
+    });
+
+    var invStack = el("div", { className: "action-stack" });
+    state.invites.forEach(function (inv) {
+      var copyBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Копировать" });
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inv.code).then(function () { showToast("Инвайт " + inv.code + " скопирован."); }, function () { showToast("Инвайт: " + inv.code); });
+        } else {
+          showToast("Инвайт: " + inv.code);
+        }
+      });
+      var revBtn = el("button", { type: "button", className: "btn btn--danger btn--sm", disabled: !inv.active, text: inv.active ? "Отозвать" : "Отозван" });
+      revBtn.addEventListener("click", function () {
+        inv.active = false;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Отозван инвайт-код " + inv.code);
+        showToast("Инвайт-код " + inv.code + " отозван.");
+        renderSettings();
+      });
+      invStack.appendChild(el("div", { className: "mini-lic-item" }, [
+        el("div", null, [
+          el("span", { className: "id-chip", text: inv.code }),
+          el("span", { className: "muted", style: "margin-left: 8px; font-size: 12.5px;", text: "Использований: " + inv.uses + " · " + inv.createdBy })
+        ]),
+        el("div", { className: "action-row" }, [
+          el("span", { className: "badge " + (inv.active ? "badge--ok" : "badge--neutral"), text: inv.active ? "Активен" : "Отозван" }),
+          copyBtn,
+          revBtn
+        ])
+      ]));
+    });
+    invCard.appendChild(invStack);
+    root.appendChild(invCard);
   }
 
   function confirmCriticalMode(title, desc, onConfirm) {
