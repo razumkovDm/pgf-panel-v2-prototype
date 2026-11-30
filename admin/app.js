@@ -1697,10 +1697,12 @@
       ]);
 
       var stMeta = USER_STATUS_META[u.cabinetStatus] || { label: u.cabinetStatus, cls: "badge--neutral" };
+      var hasUnderlyingCabBlock = u.cabinetStatus === "FULL_ACCOUNT_BLOCKED" && u.prevCabinetStatusBeforeFullBlock === "CABINET_BLOCKED";
+      var stTitle = u.cabinetStatus + (hasUnderlyingCabBlock ? " (+ вид 1: CABINET_BLOCKED)" : "") + " · authEpoch=" + u.authEpoch;
       var balText = formatRub(u.mainBalanceMinor) + (u.bonusBalanceMinor ? " (+" + formatRub(u.bonusBalanceMinor) + ")" : "");
       tr.appendChild(el("td", null, selBtn));
       tr.appendChild(contactCol);
-      tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, title: u.cabinetStatus + " · authEpoch=" + u.authEpoch, text: stMeta.label })));
+      tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, title: stTitle, text: stMeta.label })));
       tr.appendChild(el("td", { className: "nowrap", text: balText }));
       uTbody.appendChild(tr);
     });
@@ -1734,6 +1736,8 @@
       var activeAdmins = state.users.filter(function (u) { return u.role === "ADMIN" && u.cabinetStatus === "ACTIVE"; }).length;
       var isLastActiveAdmin = selUser.role === "ADMIN" && selUser.cabinetStatus === "ACTIVE" && activeAdmins <= 1;
       var uStMeta = USER_STATUS_META[selUser.cabinetStatus] || { label: selUser.cabinetStatus, cls: "badge--neutral" };
+      var uHasUnderlyingCab = selUser.cabinetStatus === "FULL_ACCOUNT_BLOCKED" && selUser.prevCabinetStatusBeforeFullBlock === "CABINET_BLOCKED";
+      var uStTitle = selUser.cabinetStatus + (uHasUnderlyingCab ? " (+ вид 1: CABINET_BLOCKED)" : "") + " · authEpoch=" + selUser.authEpoch;
 
       var backToUserList = el("button", { type: "button", className: "btn btn--secondary btn--sm mobile-back-btn", text: "← Назад к списку" });
       backToUserList.addEventListener("click", function () {
@@ -1748,7 +1752,7 @@
         ]),
         el("div", { className: "action-row" }, [
           backToUserList,
-          el("span", { className: "badge " + uStMeta.cls, text: uStMeta.label })
+          el("span", { className: "badge " + uStMeta.cls, title: uStTitle, text: uStMeta.label })
         ])
       ]));
 
@@ -1852,13 +1856,16 @@
       userDetail.appendChild(el("h4", { style: "margin: 0 0 8px; font-size: 13.5px;", text: "Три раздельных действия блокировки (§13)" }));
       var isFullBlocked = selUser.cabinetStatus === "FULL_ACCOUNT_BLOCKED";
       var isCabinetBlocked = selUser.cabinetStatus === "CABINET_BLOCKED";
+      var hasUnderlyingCabinetBlock = isFullBlocked && selUser.prevCabinetStatusBeforeFullBlock === "CABINET_BLOCKED";
       var b1 = el("button", {
         type: "button",
         className: "btn btn--secondary btn--sm",
         disabled: isFullBlocked || isCabinetBlocked,
-        title: isFullBlocked
-          ? "Недоступно при полной блокировке аккаунта (вид 3). Сначала снимите полную блокировку аккаунта."
-          : (isCabinetBlocked ? "Блокировка кабинета (вид 1) уже активна." : "Заблокировать только доступ к веб-кабинету (authEpoch+1); лицензии не затрагиваются"),
+        title: hasUnderlyingCabinetBlock
+          ? "Блокировка кабинета (вид 1) уже активна под полной блокировкой (вид 3) и сохранится после снятия вида 3."
+          : (isFullBlocked
+            ? "Недоступно при полной блокировке аккаунта (вид 3). Сначала снимите полную блокировку аккаунта."
+            : (isCabinetBlocked ? "Блокировка кабинета (вид 1) уже активна." : "Заблокировать только доступ к веб-кабинету (authEpoch+1); лицензии не затрагиваются")),
         text: isFullBlocked
           ? "1. Блокировка кабинета (недоступно при виде 3)"
           : (isCabinetBlocked ? "1. Блокировка кабинета (уже активна)" : "1. Блокировка кабинета (authEpoch+1)")
@@ -1887,7 +1894,10 @@
         var unblockLabel = selUser.cabinetStatus === "FULL_ACCOUNT_BLOCKED"
           ? "Разблокировать аккаунт (с причиной)"
           : "Разблокировать кабинет (с причиной)";
-        var unblockBtn = el("button", { type: "button", className: "btn btn--ok btn--sm", text: unblockLabel });
+        var unblockTitle = hasUnderlyingCabinetBlock
+          ? "Снимает полную блокировку (вид 3); независимая блокировка кабинета (вид 1) сохранится."
+          : "";
+        var unblockBtn = el("button", { type: "button", className: "btn btn--ok btn--sm", title: unblockTitle, text: unblockLabel });
         unblockBtn.addEventListener("click", function () {
           openUnblockUserModal(selUser);
         });
@@ -2365,7 +2375,11 @@
         }
         body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "block-lic-select", text: "Лицензия к блокировке" }), licSel]));
       } else {
-        body.appendChild(el("div", { className: "alert alert--info", text: "Будет выполнен немедленный инкремент authEpoch (" + user.authEpoch + " → " + (user.authEpoch + 1) + ") и запись в append-only аудит." }));
+        var authInfoText = "Будет выполнен немедленный инкремент authEpoch (" + user.authEpoch + " → " + (user.authEpoch + 1) + ") и запись в append-only аудит.";
+        if (kind === "full" && user.cabinetStatus === "CABINET_BLOCKED") {
+          authInfoText += " Независимая блокировка кабинета (вид 1) сохранится под полной блокировкой (вид 3): при снятии вида 3 кабинет вернётся в статус «Кабинет забл.» (CABINET_BLOCKED).";
+        }
+        body.appendChild(el("div", { className: "alert alert--info", text: authInfoText }));
       }
 
       var reasonInput = el("textarea", { className: "textarea", id: "block-reason-input", placeholder: "Обязательная причина блокировки..." });
@@ -2393,6 +2407,7 @@
             return;
           }
           user.cabinetStatus = "CABINET_BLOCKED";
+          delete user.prevCabinetStatusBeforeFullBlock;
           user.authEpoch += 1;
           state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка кабинета (вид 1, authEpoch=" + user.authEpoch + ") для " + user.id + ": " + reason);
         } else if (kind === "full") {
@@ -2401,6 +2416,8 @@
             errBox.hidden = false;
             return;
           }
+          var prevCabinetStatus = user.cabinetStatus;
+          user.prevCabinetStatusBeforeFullBlock = prevCabinetStatus;
           user.cabinetStatus = "FULL_ACCOUNT_BLOCKED";
           user.authEpoch += 1;
           state.licenses.forEach(function (l) {
@@ -2414,7 +2431,11 @@
               }
             }
           });
-          state.auditLog.unshift("Сейчас · admin@scenor.ru · Полная блокировка аккаунта и лицензий (вид 3, authEpoch=" + user.authEpoch + ") для " + user.id + ": " + reason);
+          state.auditLog.unshift(
+            "Сейчас · admin@scenor.ru · Полная блокировка аккаунта и лицензий (вид 3, authEpoch=" + user.authEpoch + ")" +
+            (prevCabinetStatus === "CABINET_BLOCKED" ? " поверх независимой блокировки кабинета (вид 1)" : "") +
+            " для " + user.id + ": " + reason
+          );
         } else {
           var targetLicId = body.querySelector("#block-lic-select").value;
           var targetLic = state.licenses.find(function (l) { return l.id === targetLicId && l.ownerId === user.id; });
@@ -2447,10 +2468,26 @@
       ? "Разблокировка аккаунта — вид 3 (" + user.id + ")"
       : "Разблокировка кабинета — вид 1 (" + user.id + ")";
     openModal(title, function (body) {
+      if (user.cabinetStatus === "ACTIVE") {
+        body.appendChild(el("div", { className: "alert alert--info", text: "Аккаунт и кабинет пользователя " + user.id + " уже активны." }));
+        var closeActiveBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+        closeActiveBtn.addEventListener("click", closeModal);
+        body.appendChild(closeActiveBtn);
+        return;
+      }
+
+      var keepsCabinetBlock = isFull && user.prevCabinetStatusBeforeFullBlock === "CABINET_BLOCKED";
       var infoText = isFull
         ? "Снимается полная блокировка аккаунта (вид 3) и связанные с ней блокировки лицензий. Лицензии с независимой блокировкой (вид 2) останутся заблокированными."
         : "Снимается только блокировка кабинета (вид 1). Независимые блокировки отдельных лицензий (вид 2) не затрагиваются.";
       body.appendChild(el("div", { className: "alert alert--info", text: infoText }));
+
+      if (keepsCabinetBlock) {
+        body.appendChild(el("div", { className: "alert alert--warn" }, [
+          el("div", { className: "alert__title", text: "Сохранится независимая блокировка кабинета (вид 1)" }),
+          el("div", { text: "До полной блокировки (вид 3) у " + user.id + " уже действовала блокировка кабинета (вид 1). После снятия вида 3 статус вернётся в «Кабинет забл.» (CABINET_BLOCKED) — снять вид 1 можно отдельным действием с собственной причиной." })
+        ]));
+      }
 
       var reasonInput = el("textarea", { className: "textarea", id: "unblock-user-reason", placeholder: "Обязательная причина разблокировки..." });
       var errBox = el("div", { className: "alert alert--err", hidden: true });
@@ -2459,14 +2496,21 @@
 
       var applyBtn = el("button", { type: "button", className: "btn btn--ok", text: isFull ? "Разблокировать аккаунт" : "Разблокировать кабинет" });
       applyBtn.addEventListener("click", function () {
+        if (user.cabinetStatus === "ACTIVE") {
+          errBox.textContent = "Аккаунт и кабинет пользователя " + user.id + " уже активны.";
+          errBox.hidden = false;
+          return;
+        }
         var reason = reasonInput.value.trim();
         if (reason.length < 5) {
           errBox.textContent = "Укажите обязательную причину разблокировки (минимум 5 символов).";
           errBox.hidden = false;
           return;
         }
-        user.cabinetStatus = "ACTIVE";
-        if (isFull) {
+        if (user.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+          var restoredStatus = user.prevCabinetStatusBeforeFullBlock === "CABINET_BLOCKED" ? "CABINET_BLOCKED" : "ACTIVE";
+          user.cabinetStatus = restoredStatus;
+          delete user.prevCabinetStatusBeforeFullBlock;
           var keptIndependent = 0;
           state.licenses.forEach(function (l) {
             if (l.ownerId === user.id && l.status === "BLOCKED") {
@@ -2479,12 +2523,28 @@
               }
             }
           });
-          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка аккаунта (вид 3) для " + user.id + ": " + reason);
+          var auditNotes = [];
+          if (restoredStatus === "CABINET_BLOCKED") {
+            auditNotes.push("независимая блокировка кабинета (вид 1) сохранена (CABINET_BLOCKED)");
+          }
+          if (keptIndependent) {
+            auditNotes.push("сохранено независимых блокировок лицензий (вид 2): " + keptIndependent);
+          }
+          var auditNoteText = auditNotes.length ? " · " + auditNotes.join("; ") : "";
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка аккаунта (вид 3) для " + user.id + auditNoteText + ": " + reason);
           closeModal();
-          showToast(keptIndependent
-            ? "Аккаунт " + user.id + " разблокирован; независимо заблокированных лицензий осталось: " + keptIndependent + "."
-            : "Аккаунт " + user.id + " и его лицензии разблокированы.");
+          if (restoredStatus === "CABINET_BLOCKED") {
+            showToast(keptIndependent
+              ? "Полная блокировка (вид 3) для " + user.id + " снята; кабинет остался заблокирован (вид 1, CABINET_BLOCKED), независимо заблокированных лицензий осталось: " + keptIndependent + "."
+              : "Полная блокировка (вид 3) для " + user.id + " снята; независимая блокировка кабинета (вид 1, CABINET_BLOCKED) сохранена.");
+          } else {
+            showToast(keptIndependent
+              ? "Аккаунт " + user.id + " разблокирован; независимо заблокированных лицензий осталось: " + keptIndependent + "."
+              : "Аккаунт " + user.id + " и его лицензии разблокированы.");
+          }
         } else {
+          user.cabinetStatus = "ACTIVE";
+          delete user.prevCabinetStatusBeforeFullBlock;
           state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка кабинета (вид 1) для " + user.id + ": " + reason);
           closeModal();
           showToast("Кабинет " + user.id + " разблокирован. Независимые блокировки лицензий не затронуты.");
