@@ -31,14 +31,14 @@
   };
 
   var INVOICE_STATUS_META = {
-    UNDER_REVIEW: { label: "UNDER_REVIEW · На проверке", cls: "badge--warn" },
-    LATE_PAYMENT_REVIEW: { label: "LATE_PAYMENT_REVIEW · Поздняя оплата", cls: "badge--warn" },
-    UNDERPAID_REVIEW: { label: "UNDERPAID_REVIEW · Недоплата", cls: "badge--err" },
-    OVERPAID_REVIEW: { label: "OVERPAID_REVIEW · Переплата", cls: "badge--info" },
-    DUPLICATE_PROOF_DETECTED: { label: "DUPLICATE_PROOF_DETECTED · Дубль чека", cls: "badge--err" },
-    PAID: { label: "PAID · Подтверждён", cls: "badge--ok" },
-    REJECTED: { label: "REJECTED · Отклонён", cls: "badge--neutral" },
-    DUPLICATE_INFLOW_LINKED: { label: "DUPLICATE_INFLOW_LINKED · Связан дубль", cls: "badge--neutral" }
+    UNDER_REVIEW: { short: "На проверке", label: "На проверке (UNDER_REVIEW)", cls: "badge--warn" },
+    LATE_PAYMENT_REVIEW: { short: "Поздняя оплата", label: "Поздняя оплата (LATE_PAYMENT_REVIEW)", cls: "badge--warn" },
+    UNDERPAID_REVIEW: { short: "Недоплата", label: "Недоплата (UNDERPAID_REVIEW)", cls: "badge--err" },
+    OVERPAID_REVIEW: { short: "Переплата", label: "Переплата (OVERPAID_REVIEW)", cls: "badge--info" },
+    DUPLICATE_PROOF_DETECTED: { short: "Дубль чека", label: "Дубль чека (DUPLICATE_PROOF_DETECTED)", cls: "badge--err" },
+    PAID: { short: "Подтверждён", label: "Подтверждён (PAID)", cls: "badge--ok" },
+    REJECTED: { short: "Отклонён", label: "Отклонён (REJECTED)", cls: "badge--neutral" },
+    DUPLICATE_INFLOW_LINKED: { short: "Дубль выписки", label: "Дубль выписки (DUPLICATE_INFLOW_LINKED)", cls: "badge--neutral" }
   };
 
   function encodeCursor(iso, uuid) {
@@ -674,12 +674,12 @@
     topCard.querySelector("#btn-open-balance-modal").addEventListener("click", openBalanceAdjustModal);
 
     var filterDefs = [
-      { id: "ALL", label: "Все (" + state.invoices.length + ")" },
-      { id: "UNDER_REVIEW", label: "UNDER_REVIEW" },
-      { id: "LATE_PAYMENT_REVIEW", label: "LATE_PAYMENT_REVIEW" },
-      { id: "UNDERPAID_REVIEW", label: "UNDERPAID_REVIEW" },
-      { id: "OVERPAID_REVIEW", label: "OVERPAID_REVIEW" },
-      { id: "DUPLICATE_PROOF_DETECTED", label: "DUPLICATE_PROOF_DETECTED" }
+      { id: "ALL", label: "Все (" + state.invoices.length + ")", title: "Все статусы" },
+      { id: "UNDER_REVIEW", label: "На проверке", title: "UNDER_REVIEW" },
+      { id: "LATE_PAYMENT_REVIEW", label: "Поздняя оплата", title: "LATE_PAYMENT_REVIEW" },
+      { id: "UNDERPAID_REVIEW", label: "Недоплата", title: "UNDERPAID_REVIEW" },
+      { id: "OVERPAID_REVIEW", label: "Переплата", title: "OVERPAID_REVIEW" },
+      { id: "DUPLICATE_PROOF_DETECTED", label: "Дубль чека", title: "DUPLICATE_PROOF_DETECTED" }
     ];
 
     var pills = el("div", { className: "filter-pills", role: "group", "aria-label": "Фильтр по статусам проверки счёта" });
@@ -687,6 +687,8 @@
       var b = el("button", {
         type: "button",
         className: "filter-pill",
+        "data-status": f.id,
+        title: f.title,
         "aria-pressed": state.invoiceFilter === f.id ? "true" : "false",
         text: f.label
       });
@@ -725,7 +727,7 @@
     ]);
     var tbody = el("tbody");
     visible.forEach(function (inv) {
-      var stMeta = INVOICE_STATUS_META[inv.status] || { label: inv.status, cls: "badge--neutral" };
+      var stMeta = INVOICE_STATUS_META[inv.status] || { short: inv.status, label: inv.status, cls: "badge--neutral" };
       var tr = el("tr", { className: inv.id === state.selectedInvoiceId ? "is-selected" : "" });
       var selBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm mono", text: inv.id });
       selBtn.addEventListener("click", function () {
@@ -735,7 +737,7 @@
       tr.appendChild(el("td", null, selBtn));
       tr.appendChild(el("td", { text: inv.userEmail }));
       tr.appendChild(el("td", { text: formatRub(inv.amountMinor) }));
-      tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, text: inv.status })));
+      tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, title: inv.status, text: stMeta.short || stMeta.label })));
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
