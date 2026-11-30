@@ -1028,7 +1028,20 @@ a:hover {
 /* ==========================================================================
    Адаптив (<= 1120px и <= 760px / 390px)
    ========================================================================== */
+.mobile-back-btn {
+  display: none;
+}
+
 @media (max-width: 1180px) {
+  .mobile-back-btn {
+    display: inline-flex;
+  }
+  .split-grid:not(.is-detail-open) .split-detail {
+    display: none;
+  }
+  .split-grid.is-detail-open .split-list {
+    display: none;
+  }
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

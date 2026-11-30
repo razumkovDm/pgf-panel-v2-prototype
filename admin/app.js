@@ -388,6 +388,7 @@
     invoiceSearch: "",
     invoicesShown: KEYSET_LIMIT,
     selectedInvoiceId: "INV-2026-000142",
+    mobileDetailOpen: { billing: false, users: false },
     users: buildInitialUsers(),
     userSearch: "",
     usersShown: KEYSET_LIMIT,
@@ -637,6 +638,7 @@
       var openBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Сверить" });
       openBtn.addEventListener("click", function () {
         state.selectedInvoiceId = inv.id;
+        state.mobileDetailOpen.billing = true;
         switchTab("billing");
       });
       tbody.appendChild(el("tr", null, [
@@ -712,10 +714,10 @@
     var lastItem = visible.length ? visible[visible.length - 1] : null;
     var nextCursor = hasMore && lastItem ? encodeCursor(lastItem.createdAt, lastItem.uuid) : null;
 
-    var split = el("div", { className: "split-grid" });
+    var split = el("div", { className: "split-grid" + (state.mobileDetailOpen.billing ? " is-detail-open" : "") });
 
     // Левая колонка: таблица счетов + keyset-пагинация
-    var listCard = el("div", { className: "card" });
+    var listCard = el("div", { className: "card split-list", id: "billing-list-card" });
     var tblWrap = el("div", { className: "table-wrap" });
     var tbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
@@ -732,6 +734,7 @@
       var selBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm mono", text: inv.id });
       selBtn.addEventListener("click", function () {
         state.selectedInvoiceId = inv.id;
+        state.mobileDetailOpen.billing = true;
         renderBilling();
       });
       tr.appendChild(el("td", null, selBtn));
@@ -762,17 +765,25 @@
 
     // Правая колонка: Карточка сверки выбранного счёта
     var selected = state.invoices.find(function (inv) { return inv.id === state.selectedInvoiceId; }) || visible[0];
-    var detailCard = el("div", { className: "card" });
+    var detailCard = el("div", { className: "card split-detail", id: "billing-detail-card" });
     if (!selected) {
       detailCard.appendChild(el("p", { className: "muted", text: "Выберите счёт из списка для сверки." }));
     } else {
       var stMeta2 = INVOICE_STATUS_META[selected.status] || { label: selected.status, cls: "badge--neutral" };
+      var backToBillList = el("button", { type: "button", className: "btn btn--secondary btn--sm mobile-back-btn", text: "← Назад к списку" });
+      backToBillList.addEventListener("click", function () {
+        state.mobileDetailOpen.billing = false;
+        renderBilling();
+      });
       detailCard.appendChild(el("div", { className: "card__head" }, [
         el("div", null, [
           el("h3", { className: "card__title mono", text: "Сверка " + selected.id }),
           el("p", { className: "card__desc", text: "Подтверждение и отклонение — только в авторизованной веб-панели (§5.1)" })
         ]),
-        el("span", { className: "badge " + stMeta2.cls, text: stMeta2.label })
+        el("div", { className: "action-row" }, [
+          backToBillList,
+          el("span", { className: "badge " + stMeta2.cls, text: stMeta2.label })
+        ])
       ]));
 
       if (selected.possibleDuplicate) {
@@ -1036,10 +1047,10 @@
         byKey;
     });
 
-    var split = el("div", { className: "split-grid" });
+    var split = el("div", { className: "split-grid" + (state.mobileDetailOpen.users ? " is-detail-open" : "") });
 
     // Левая колонка: Таблица пользователей (без raw-ключей!)
-    var usersCard = el("div", { className: "card" });
+    var usersCard = el("div", { className: "card split-list", id: "users-list-card" });
     var uTblWrap = el("div", { className: "table-wrap" });
     var uTbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
@@ -1057,6 +1068,7 @@
       var selBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm mono", text: u.id });
       selBtn.addEventListener("click", function () {
         state.selectedUserId = u.id;
+        state.mobileDetailOpen.users = true;
         renderUsers();
       });
 
@@ -1097,19 +1109,28 @@
 
     // Правая колонка: Карточка пользователя (3 раздельные блокировки §13 + защита последнего ADMIN + сброс Q-TRIAL-1)
     var selUser = state.users.find(function (u) { return u.id === state.selectedUserId; }) || visibleUsers[0];
-    var userDetail = el("div", { className: "card" });
+    var userDetail = el("div", { className: "card split-detail", id: "user-detail-card" });
     if (!selUser) {
       userDetail.appendChild(el("p", { className: "muted", text: "Выберите пользователя из таблицы." }));
     } else {
       var activeAdmins = state.users.filter(function (u) { return u.role === "ADMIN" && u.cabinetStatus === "ACTIVE"; }).length;
       var isLastActiveAdmin = selUser.role === "ADMIN" && selUser.cabinetStatus === "ACTIVE" && activeAdmins <= 1;
 
+      var backToUserList = el("button", { type: "button", className: "btn btn--secondary btn--sm mobile-back-btn", text: "← Назад к списку" });
+      backToUserList.addEventListener("click", function () {
+        state.mobileDetailOpen.users = false;
+        renderUsers();
+      });
+
       userDetail.appendChild(el("div", { className: "card__head" }, [
         el("div", null, [
           el("h3", { className: "card__title", text: selUser.id + " · " + selUser.email }),
           el("p", { className: "card__desc", text: selUser.telegram + " · Регистрация: " + selUser.registeredAt })
         ]),
-        el("span", { className: "badge " + (selUser.cabinetStatus === "ACTIVE" ? "badge--ok" : "badge--err"), text: selUser.cabinetStatus })
+        el("div", { className: "action-row" }, [
+          backToUserList,
+          el("span", { className: "badge " + (selUser.cabinetStatus === "ACTIVE" ? "badge--ok" : "badge--err"), text: selUser.cabinetStatus })
+        ])
       ]));
 
       if (isLastActiveAdmin) {
@@ -1803,14 +1824,19 @@
       clearGlobalAlert();
       if (sc === "duplicate_inflow") {
         state.selectedInvoiceId = "INV-2026-000141";
+        state.mobileDetailOpen.billing = true;
         switchTab("billing");
       } else if (sc === "last_admin") {
         state.selectedUserId = "USR-0001";
+        state.mobileDetailOpen.users = true;
         switchTab("users");
       } else if (sc === "trial_reset") {
         state.selectedUserId = "USR-0003";
+        state.mobileDetailOpen.users = true;
         switchTab("users");
       } else {
+        state.mobileDetailOpen.billing = false;
+        state.mobileDetailOpen.users = false;
         switchTab("overview");
       }
     });
