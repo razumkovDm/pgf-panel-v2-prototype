@@ -18,10 +18,11 @@
   ]);
   const landingSections = {
     hero: ['.hero', '.hero'],
-    showcase: ['.showcase', '#showcase'],
+    showcase: ['.showcase', '#project-workflow'],
     features: ['#features', '#features'],
     start: ['#start', '#start'],
     pricing: ['#pricing', '#pricing'],
+    result: ['#features', '#result'],
     trial: ['#trial', '#trial'],
     trust: ['#trust', '#trust'],
     faq: ['#faq', '#faq'],
@@ -92,10 +93,9 @@
     if (!doc) return null;
     const win = doc.defaultView;
     const y = win.scrollY;
-    const screen = doc.querySelector('[data-screen-tab][aria-selected="true"]')?.dataset.screenTab;
     const previous = lastAlignment.get(frame);
     if (previous?.doc === doc && previous.width === win.innerWidth && Math.abs(previous.y - y) <= 1) {
-      return { ...previous.context, screen };
+      return previous.context;
     }
     const side = frame.dataset.landing === 'old' ? 0 : 1;
     const sections = [];
@@ -115,7 +115,7 @@
         && (section.element.id !== 'trial' || win.innerWidth <= 820))
       .sort((a, b) => b.top - a.top)[0];
     const ratio = current ? Math.max(0, (offset - current.top) / current.height) : 0;
-    return { doc, width: win.innerWidth, y, key: y > 0 ? current?.key : undefined, ratio, screen };
+    return { doc, width: win.innerWidth, y, key: y > 0 ? current?.key : undefined, ratio };
   }
 
   async function alignLanding(frame) {
@@ -126,11 +126,6 @@
     if (frame.hidden || landingDocument(frame) !== doc || pendingAlignment.get(frame) !== context) return;
     pendingAlignment.delete(frame);
     const win = doc.defaultView;
-    if (context.screen && [undefined, 'hero', 'showcase'].includes(context.key)) {
-      const matchingTab = [...doc.querySelectorAll('[data-screen-tab]')]
-        .find(tab => tab.dataset.screenTab === context.screen);
-      if (matchingTab?.getAttribute('aria-selected') === 'false') matchingTab.click();
-    }
     const side = frame.dataset.landing === 'old' ? 0 : 1;
     const selector = landingSections[context.key]?.[side];
     const element = selector ? doc.querySelector(selector) : null;

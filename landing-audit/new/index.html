@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scenor — браузерные задания и SEO-аудит для Windows</title>
-  <meta name="description" content="Соберите проекты, браузерные профили, прокси и очереди в Scenor Desktop. Изучите примеры работы и рассчитайте подписку.">
+  <title>Scenor — программа для браузерной автоматизации на Windows</title>
+  <meta name="description" content="Scenor Desktop для специалистов по автоматизации, SEO-команд и агентств. Ведите браузерные проекты, управляйте профилями и прокси и проверяйте готовность проекта до запуска.">
   <link rel="icon" type="image/svg+xml" href="./assets/svg/direction-a-mark-compact-16.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
@@ -33,7 +33,8 @@
           <img src="./assets/svg/direction-a-lockup-light-outlined.svg" alt="Scenor" width="124" height="32">
         </a>
         <nav class="site-nav" aria-label="Основная навигация">
-          <a href="#features">Возможности</a>
+          <a href="#features">Сценарии работы</a>
+          <a href="#advantages">Преимущества</a>
           <a href="#pricing" data-pricing-nav-link>Тариф</a>
           <a href="#faq">Вопросы</a>
           <a href="../../help/index.html?section=docs">Документация</a>
@@ -47,7 +48,8 @@
         </div>
       </div>
       <nav id="mobile-drawer" class="mobile-drawer" aria-label="Мобильное меню">
-        <a href="#features">Возможности</a>
+        <a href="#features">Сценарии работы</a>
+        <a href="#advantages">Преимущества</a>
         <a href="#pricing" data-pricing-nav-link>Тариф</a>
         <a aria-disabled="true" tabindex="-1" data-trial-cta>Пробный период</a>
         <a href="#faq">Частые вопросы</a>
@@ -60,109 +62,86 @@
       <section class="hero">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Рабочая среда для Windows</p>
-            <h1>Готовьте и запускайте браузерные задания <span>из&nbsp;одного окна</span></h1>
-            <p class="hero-description">Соберите профили и прокси по проектам. Запускайте прогрев и очереди Google и Яндекса. Проверяйте статусы заданий и сравнивайте HTML со страницей после JavaScript в SEO-аудите.</p>
+            <p class="eyebrow">Для специалистов по автоматизации, SEO-команд и агентств</p>
+            <h1>Браузерная автоматизация на вашем ПК</h1>
+            <p class="hero-description">Scenor — программа для Windows. Настраивайте проекты для Google и Яндекса, собирайте профили и прокси по группам и задавайте схемы прогрева. До запуска Scenor покажет, готов ли проект и что ещё нужно подготовить.</p>
             <div class="hero-actions">
               <a class="btn btn--primary btn--lg" aria-disabled="true" tabindex="-1" data-primary-pricing-cta>Тариф и стоимость</a>
               <a class="btn btn--secondary btn--lg" href="../../help/index.html?section=docs&amp;slug=install">Документация</a>
             </div>
             <p class="hero-trial"><a aria-disabled="true" tabindex="-1" data-trial-cta>Условия пробного периода →</a></p>
             <p id="hero-status-note" class="hero-status is-hidden"></p>
-            <p class="hero-specs">Windows 10/11 x64 <span>·</span> PostgreSQL 17 на вашем ПК <span>·</span> Секреты под защитой DPAPI</p>
+            <ul class="hero-specs" aria-label="Требования и хранение данных">
+              <li>Windows 10/11 x64</li>
+              <li>PostgreSQL 17 на ПК или своём сервере</li>
+              <li>Секреты под защитой DPAPI</li>
+            </ul>
           </div>
 
-          <div id="showcase" class="showcase">
-            <div class="showcase-heading">
-              <div>
-                <p class="eyebrow">Scenor Desktop · Design V2</p>
-                <h2>Как выглядит работа в Scenor</h2>
-              </div>
-              <span>Учебные данные</span>
-            </div>
-            <div class="showcase__tabs is-hidden" role="tablist" aria-label="Экраны Scenor Desktop">
-              <button id="screen-tab-projects" type="button" role="tab" aria-selected="true" aria-controls="screen-projects" data-screen-tab="projects">Очередь</button>
-              <button id="screen-tab-profiles" type="button" role="tab" aria-selected="false" aria-controls="screen-profiles" tabindex="-1" data-screen-tab="profiles">Профили</button>
-              <button id="screen-tab-seo" type="button" role="tab" aria-selected="false" aria-controls="screen-seo" tabindex="-1" data-screen-tab="seo">SEO-аудит</button>
-              <button id="screen-tab-license" type="button" role="tab" aria-selected="false" aria-controls="screen-license" tabindex="-1" data-screen-tab="license">Лицензия</button>
-            </div>
-            <div class="desktop-window">
-              <div class="desktop-title"><img src="./assets/svg/direction-a-mark-compact-16.svg" alt="" width="16" height="16"> Scenor Desktop <span aria-hidden="true">− &nbsp; □ &nbsp; ×</span></div>
-              <div class="desktop-body">
-                <ul class="desktop-rail" aria-hidden="true">
-                  <li data-dv2-nav="projects">Проекты</li>
-                  <li data-dv2-nav="profiles">Ресурсы</li>
-                  <li data-dv2-nav="seo">SEO-аудит</li>
-                  <li data-dv2-nav="license">Лицензия</li>
-                </ul>
-                <section id="screen-projects" class="screen" role="tabpanel" aria-labelledby="screen-tab-projects" data-screen-panel="projects" tabindex="0">
-                  <div class="screen-heading"><h3>Очередь проекта «Каталог»</h3><span class="status status--blue">3 задания</span></div>
-                  <ul class="screen-rows">
-                    <li><div><strong>Яндекс · Прогрев</strong><small>Отчёт сохранён</small></div><span class="status status--ok">Завершено</span></li>
-                    <li><div><strong>Google · Маршрут</strong><small>Шаг 2 из 4</small></div><span class="status status--blue">В работе</span></li>
-                    <li><div><strong>Яндекс · Проверка</strong><small>Ждёт свободного профиля</small></div><span class="status status--warn">Ожидает</span></li>
-                  </ul>
-                  <p class="screen-note">В одной очереди видны ход задания, причина ожидания и результат.</p>
-                </section>
-                <section id="screen-profiles" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-profiles" data-screen-panel="profiles" tabindex="0">
-                  <div class="screen-heading"><h3>Готовность ресурсов</h3><span class="status status--blue">Пул «Каталог»</span></div>
-                  <ul class="screen-rows">
-                    <li><div><strong>Профили</strong><small>8 из 8 проверены</small></div><span class="status status--ok">Готово</span></li>
-                    <li><div><strong>Прокси</strong><small>1 из 4 требует замены</small></div><span class="status status--warn">Проверить</span></li>
-                    <li><div><strong>Параллельный запуск</strong><small>3 свободных слота</small></div><span class="status status--blue">Доступно</span></li>
-                  </ul>
-                  <p class="screen-note">Проверьте ресурсы до запуска и замените прокси, который не отвечает.</p>
-                </section>
-                <section id="screen-seo" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-seo" data-screen-panel="seo" tabindex="0">
-                  <div class="screen-heading"><h3>SEO-аудит страницы</h3><span class="status status--blue">Опция</span></div>
-                  <ul class="screen-rows">
-                    <li><div><strong>Заголовок H1</strong><small>HTML: отсутствует · JS: 1</small></div><span class="status status--warn">Отличается</span></li>
-                    <li><div><strong>Метаописание</strong><small>HTML и JS: совпадают</small></div><span class="status status--ok">Совпадает</span></li>
-                    <li><div><strong>Внутренние ссылки</strong><small>HTML: 6 · JS: 14</small></div><span class="status status--warn">Отличается</span></li>
-                  </ul>
-                  <p class="screen-note">Сравните исходный HTML и страницу после JavaScript, чтобы увидеть, что меняется при рендеринге.</p>
-                </section>
-                <section id="screen-license" class="screen is-hidden" role="tabpanel" aria-labelledby="screen-tab-license" data-screen-panel="license" tabindex="0">
-                  <div class="screen-heading"><h3>Статус лицензии</h3><span class="status status--ok">Активна</span></div>
-                  <ul class="screen-rows">
-                    <li><div><strong>Устройства</strong><small>Занято 1 из 2 слотов</small></div><span class="status status--blue">1 свободен</span></li>
-                    <li><div><strong>Локальная база</strong><small>PostgreSQL 17</small></div><span class="status status--ok">Подключена</span></li>
-                    <li><div><strong>Проверка доступа</strong><small>Последняя проверка в 10:40</small></div><span class="status status--ok">Пройдена</span></li>
-                  </ul>
-                  <p class="screen-note">Проверьте состояние доступа и свободные места перед подключением ещё одного ПК.</p>
-                </section>
-              </div>
-            </div>
-          </div>
+          <ul id="advantages" class="hero-benefits" aria-label="Преимущества Scenor">
+            <li><strong>Заранее узнайте, хватит ли ресурсов</strong><span>В проверке готовности видно, какие профили заняты и сколько профилей и прокси доступно для проекта.</span></li>
+            <li><strong>Найдите причину до старта</strong><span>В проверке готовности видно, какие ошибки мешают запуску и какие предупреждения стоит проверить.</span></li>
+            <li><strong>Выберите, где хранить проекты</strong><span>Профили, настройки и история остаются в вашей PostgreSQL 17 на рабочем ПК или собственном сервере.</span></li>
+          </ul>
         </div>
       </section>
 
       <section id="features" class="section">
         <div class="container">
           <div class="section__head">
-            <h2>Что можно сделать в Scenor</h2>
+            <h2>Кому подходит Scenor</h2>
           </div>
           <div class="audience-grid">
             <article class="audience-card">
-              <p class="eyebrow">SEO-специалисту</p>
-              <h3>Найти отличия после рендеринга</h3>
-              <p>Проверьте, какие заголовки, метаданные и ссылки появляются после JavaScript. Сохраняйте результаты аудита в проекте.</p>
-              <a href="#showcase" data-show-screen="seo">Открыть пример аудита →</a>
+              <p class="eyebrow">Специалисту по автоматизации</p>
+              <h3>Проверить проект перед запуском</h3>
+              <p>Когда профили и прокси собраны в группы, проверка готовности показывает доступные ресурсы. По итогам можно исправить настройки до постановки заданий в очередь.</p>
+              <a href="#project-check">Как проходит проверка готовности →</a>
             </article>
             <article class="audience-card">
-              <p class="eyebrow">Специалисту по автоматизации</p>
-              <h3>Проверить ресурсы до запуска</h3>
-              <p>Подготовьте группы профилей и прокси, проверьте их готовность и следите за ходом заданий в очереди.</p>
-              <a href="#showcase" data-show-screen="profiles">Открыть пример проверки →</a>
+              <p class="eyebrow">SEO-команде</p>
+              <h3>Вести задачи для Google и Яндекса</h3>
+              <p>Задавайте поисковую систему, запросы и расписание по каждому сайту. Для проверки самих страниц доступна опция SEO.</p>
+              <a href="#project-workflow">Как устроен проект →</a>
             </article>
             <article class="audience-card">
               <p class="eyebrow">Команде или агентству</p>
-              <h3>Подключить рабочие ПК</h3>
-              <p>Добавляйте устройства к лицензии или управляйте несколькими лицензиями с отдельными лимитами из одного кабинета.</p>
-              <a href="#pricing" data-pricing-nav-link>Рассчитать тариф для команды →</a>
+              <h3>Вести работу по клиентским сайтам</h3>
+              <p>Ведите настройки и историю отдельно по каждому клиентскому проекту. Для рабочих ПК можно добавить места к лицензии, а для разных команд вести отдельные лицензии.</p>
+              <a href="#pricing" data-pricing-nav-link>Посчитать подписку на несколько ПК →</a>
             </article>
           </div>
-          <p class="planned-note"><strong>В планах</strong> · Браузерный движок с локальным ИИ.</p>
+          <div id="project-workflow" class="project-workflow">
+            <div class="section__head">
+              <h2>Подготовьте проект к запуску</h2>
+              <p>Настройки, группы профилей и проверка ресурсов связаны с проектом. Можно увидеть, чем его запустить, исправить ошибки подготовки и вернуться к истории проекта.</p>
+            </div>
+            <ol class="project-steps">
+              <li><h3>Настройте проект</h3><p>Добавьте сайт, выберите поисковую систему и соберите группы профилей для проекта.</p></li>
+              <li id="project-check"><h3>Проверьте ресурсы</h3><p>Посмотрите, какие профили готовы и сколько прокси доступно. Устраните нехватку до запуска.</p></li>
+              <li><h3>Управляйте состоянием</h3><p>Подготовьте проект, переведите его в работу или на паузу. История покажет, когда менялось его состояние.</p></li>
+            </ol>
+            <a href="../../help/index.html?section=docs&amp;slug=first-project">Как создать первый проект →</a>
+            <p class="workflow-release">В плане первого выпуска — очередь браузерных задач для Google и Яндекса со статусом каждого запуска и причиной ожидания.</p>
+          </div>
+
+          <div class="seo-option">
+            <div>
+              <h3>Дополнительный модуль SEO</h3>
+              <p>Когда нужно проверить сайт после релиза, сравните исходный HTML и результат после JavaScript. Из рекомендации можно создать задачу и затем перепроверить страницу.</p>
+            </div>
+            <a href="../../help/index.html?section=docs&amp;slug=first-project">Как устроен модуль SEO →</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="result" class="promise-section" aria-labelledby="result-title">
+        <div class="container promise-content">
+          <div>
+            <h2 id="result-title">Вы заранее знаете, готов ли проект к запуску</h2>
+            <p>Соберите проект и проверьте его перед стартом. Scenor покажет, какие профили и прокси доступны и что нужно исправить. Когда вернётесь к работе, настройки и история будут в вашей базе.</p>
+          </div>
+          <a class="btn btn--primary btn--lg" aria-disabled="true" tabindex="-1" data-primary-pricing-cta>Тариф и стоимость</a>
         </div>
       </section>
 
@@ -170,7 +149,7 @@
         <div class="container">
           <div class="section__head">
             <h2 id="pricing-title">Тариф под ваш срок и число ПК</h2>
-            <p>Одна подписка Scenor Desktop включает 1 ПК. Дополнительные устройства и SEO можно добавить при настройке лицензии.</p>
+            <p>В базе — ведение проектов, профили и прокси на 1 ПК. Для аудита сайтов выберите SEO, если модуль доступен за доплату. Его подключают ко всей лицензии.</p>
           </div>
           <noscript><p class="notice">Включите JavaScript, чтобы изменять настройки, оформить подписку или начать пробный период. Документация и Wiki доступны сейчас.</p></noscript>
           <div id="pricing-grid" class="pricing-grid">
@@ -273,14 +252,14 @@
       <section id="trust" class="section trust-section">
         <div class="container trust-grid">
           <div>
-            <h2>Что хранится на вашем ПК</h2>
-            <p>Проекты, профили и история работы хранятся в локальной PostgreSQL 17. Windows DPAPI защищает локальные секреты. Сервер панели проверяет лицензию.</p>
+            <h2>Рабочая база под вашим управлением</h2>
+            <p>Scenor запускается на Windows и подключается к PostgreSQL 17 на рабочем ПК или вашем сервере. В этой базе хранятся проекты, профили, отчёты аудитов и история. Windows DPAPI защищает секреты, сохранённые на ПК.</p>
             <a href="../../help/index.html?section=docs&amp;slug=install">Требования и установка →</a>
           </div>
           <dl class="trust-facts">
             <div><dt>Windows 10/11 x64</dt><dd>Playwright Chromium нужен для SEO-рендеринга.</dd></div>
             <div><dt>Офлайн-допуск до 24 ч</dt><dd>Плановая политика при сбое сервера лицензий. Только по ранее выданному допуску, с последней успешной проверки и в пределах оплаченного срока.</dd></div>
-            <div><dt>Данные после окончания подписки</dt><dd>База остаётся на ПК. Запуск новых заданий приостанавливается до продления.</dd></div>
+            <div><dt>Данные после окончания подписки</dt><dd>Данные остаются в вашей PostgreSQL. Запуск новых заданий приостанавливается до продления.</dd></div>
           </dl>
         </div>
       </section>
@@ -299,7 +278,7 @@
             <details><summary>Когда фиксируется цена и где будет ключ?</summary><p>Сумма в калькуляторе предварительная. Выставленный счёт фиксирует цену и состав на 24 часа. После подтверждения оплаты ключ появится в разделе «Мои лицензии».</p></details>
             <details><summary>Можно ли перенести лицензию на другой ПК?</summary><p>Для платной лицензии отвяжите старый ПК в кабинете. Доступны 3 отвязки за скользящие 30 дней. Удаление программы не освобождает слот. На пробном периоде отвязка недоступна.</p></details>
             <details><summary>Как начисляется доплата за SEO?</summary><p>Опция применяется ко всей лицензии. В настройках тарифа SEO может быть включён, доступен за доплату или отключён.</p></details>
-            <details><summary>Что будет с проектами после окончания подписки?</summary><p>Данные остаются в локальной базе. Новые задания снова можно запускать после продления.</p></details>
+            <details><summary>Что будет с проектами после окончания подписки?</summary><p>Данные остаются в вашей PostgreSQL на ПК или сервере. Новые задания снова можно запускать после продления.</p></details>
             <details><summary>Что работает во время обслуживания панели?</summary><p>Действующие лицензии и открытая справка продолжают работать. При сбое сервера лицензий плановая политика допускает работу по ранее выданному допуску до 24 часов в пределах оплаченного срока.</p></details>
             <details><summary>Можно ли использовать несколько лицензий?</summary><p>В одном аккаунте можно иметь несколько лицензий. У каждой свой срок, лимит ПК и опция SEO. В кабинете можно назвать лицензию, включить автопродление или заменить ключ с сохранением срока.</p></details>
             <details><summary>Подойдёт ли существующая база для триала?</summary><p>Триал рассчитан на новую локальную базу. Если в базе есть проекты или профили, созданные раньше начала пробного периода, условие триала не выполнено.</p></details>
@@ -309,7 +288,7 @@
 
       <section class="final-cta">
         <div class="container final-cta__inner">
-          <h2>Выберите конфигурацию Scenor для своего ПК</h2>
+          <h2>Рассчитайте подписку для своих проектов</h2>
           <a class="btn btn--primary btn--lg" aria-disabled="true" tabindex="-1" data-primary-pricing-cta>Тариф и стоимость</a>
         </div>
       </section>

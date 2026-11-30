@@ -308,41 +308,6 @@
     });
   }
 
-  function initShowcase() {
-    const tabs = $$('[data-screen-tab]');
-    const panels = $$('[data-screen-panel]');
-    const rail = $$('[data-dv2-nav]');
-    function activate(tab, focus = false) {
-      const key = tab.dataset.screenTab;
-      tabs.forEach(button => {
-        const active = button === tab;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-selected', String(active));
-        button.tabIndex = active ? 0 : -1;
-      });
-      panels.forEach(panel => show(panel, panel.dataset.screenPanel === key));
-      rail.forEach(item => item.classList.toggle('is-active', item.dataset.dv2Nav === key));
-      if (focus) tab.focus();
-    }
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab));
-      tab.addEventListener('keydown', event => {
-        const target = {
-          Home: 0, End: tabs.length - 1,
-          ArrowLeft: (index + tabs.length - 1) % tabs.length,
-          ArrowRight: (index + 1) % tabs.length
-        }[event.key];
-        if (!Number.isInteger(target)) return;
-        event.preventDefault();
-        activate(tabs[target], true);
-      });
-    });
-    $$('[data-show-screen]').forEach(link => link.addEventListener('click', () => {
-      activate(tabs.find(tab => tab.dataset.screenTab === link.dataset.showScreen), true);
-    }));
-    show($('.showcase__tabs'), true);
-    activate(tabs[0]);
-  }
 
   function initMobileNav() {
     const toggle = $('#nav-toggle');
@@ -531,7 +496,6 @@
 
   for (const element of $$('[data-trial-days]')) element.textContent = plan.trialDays;
   initSettings();
-  initShowcase();
   initMobileNav();
   initCalculator();
   initFlow();
