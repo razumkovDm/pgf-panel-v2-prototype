@@ -11,23 +11,57 @@
     overview: {
       route: "/admin",
       title: "Сводка администратора",
-      subtitle: "Оперативные показатели и контроль очереди ручных счетов"
+      subtitle: "Оперативные показатели, контроль очереди счетов и журнал сессии"
     },
     billing: {
       route: "/admin/billing",
-      title: "Очередь ручных счетов и балансы",
-      subtitle: "Сверка поступлений 1-к-1 (settlement_key) и ручная корректировка баланса"
+      title: "Счета и оплаты",
+      subtitle: "Очередь ручных счетов, сверка 1-к-1 (settlement_key), балансы и способы оплаты"
     },
     users: {
       route: "/admin/users",
-      title: "Пользователи и лицензии",
-      subtitle: "Поиск (ключ скрыт в таблице), 3 вида блокировок (§13), лицензии и сброс Q-TRIAL-1"
+      title: "Пользователи",
+      subtitle: "Поиск (ключ скрыт в таблице), 3 вида блокировок (§13), лицензии пользователя и сброс триала"
+    },
+    licenses: {
+      route: "/admin/licenses",
+      title: "Лицензии",
+      subtitle: "Реестр лицензий, ручная выдача, продление, перевыпуск (no-store) и сброс отвязок"
     },
     plans: {
       route: "/admin/plans",
-      title: "Тариф и режимы работы",
-      subtitle: "Единственный основной тариф (§1), настройки триала и режимы панели (§15)"
+      title: "Тариф и триал",
+      subtitle: "Единственный основной тариф (§1), модули, живой калькулятор и версионированная история"
+    },
+    settings: {
+      route: "/admin/settings",
+      title: "Режимы работы панели",
+      subtitle: "Видимость витрины, регистрация, пауза продаж и техобслуживание (§3.1, §15)"
     }
+  };
+
+  var VISIBILITY_LABELS = {
+    PUBLIC_WITH_PRICES: "Публичная с ценами",
+    PUBLIC_PRICES_AUTH_ONLY: "Цены после входа",
+    PRIVATE_AUTH_ONLY: "Закрытая (только вход)"
+  };
+
+  var REGISTRATION_LABELS = {
+    OPEN: "Свободная регистрация",
+    INVITE_ONLY: "По приглашениям",
+    CLOSED: "Регистрация закрыта"
+  };
+
+  var USER_STATUS_META = {
+    ACTIVE: { label: "Активен", cls: "badge--ok" },
+    CABINET_BLOCKED: { label: "Кабинет забл.", cls: "badge--warn" },
+    FULL_ACCOUNT_BLOCKED: { label: "Полная блок.", cls: "badge--err" }
+  };
+
+  var LICENSE_STATUS_META = {
+    ACTIVE: { label: "Активна", cls: "badge--ok" },
+    BLOCKED: { label: "Заблокирована", cls: "badge--err" },
+    TRIAL_BLOCKED: { label: "Отказ триала", cls: "badge--warn" }
   };
 
   var INVOICE_STATUS_META = {
@@ -53,6 +87,10 @@
   function formatRub(minor) {
     var rub = Math.round(minor / 100);
     return rub.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+  }
+
+  function formatRubPlain(rub) {
+    return Math.round(rub).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
   }
 
   function el(tag, attrs, children) {
@@ -101,11 +139,12 @@
         id: "INV-2026-000142",
         uuid: "8a12f001-0001-4000-8000-000000000142",
         createdAt: "2026-11-30T04:55:12.142000Z",
-        expiresAt: "2026-12-01T04:55:12Z",
-        proofSubmittedAt: "2026-11-30T05:02:10Z",
+        expiresAt: "2026-12-01 04:55 UTC",
+        proofSubmittedAt: "2026-11-30 05:02 UTC",
         userEmail: "ivan.petrov@example.ru",
         userId: "USR-0002",
         amountMinor: 590000,
+        actualMinor: 590000,
         heldMinor: 50000,
         config: "Scenor Pro · 365 дн. · 3 устр. · SEO-модуль",
         status: "UNDER_REVIEW",
@@ -114,17 +153,18 @@
         proofSha256: "8f3b219c4d8a10e2f7a199b04c11a8d2c91a",
         settlementKey: "",
         possibleDuplicate: null,
-        qBill1Note: "Чек подан до истечения срока (expires_at); цена и резерв held_minor заморожены."
+        qBill1Note: "Чек подан до истечения срока; цена и резерв held_minor заморожены."
       },
       {
         id: "INV-2026-000141",
         uuid: "8a12f001-0001-4000-8000-000000000141",
         createdAt: "2026-11-30T03:40:00.141000Z",
-        expiresAt: "2026-12-01T03:40:00Z",
-        proofSubmittedAt: "2026-11-30T04:12:00Z",
+        expiresAt: "2026-12-01 03:40 UTC",
+        proofSubmittedAt: "2026-11-30 04:12 UTC",
         userEmail: "dmitry.k@example.ru",
         userId: "USR-0004",
         amountMinor: 590000,
+        actualMinor: 590000,
         heldMinor: 0,
         config: "Scenor Pro · 365 дн. · 3 устр. · SEO-модуль",
         status: "UNDER_REVIEW",
@@ -134,7 +174,7 @@
         settlementKey: "bank_sber_1|2026-11-29|590000|RUB|40817***8821|line-412",
         possibleDuplicate: {
           linkedInvoiceId: "INV-2026-000138",
-          reason: "Совпадение суммы 5 900 ₽, валюты RUB, даты валютирования (29.11) и плательщика 40817***8821 в оперативной/итоговой выписке без внешнего ID."
+          reason: "Совпадение суммы 5 900 ₽, валюты RUB, даты валютирования (29.11) и плательщика 40817***8821 в выписке без внешнего ID."
         },
         qBill1Note: ""
       },
@@ -142,11 +182,12 @@
         id: "INV-2026-000140",
         uuid: "8a12f001-0001-4000-8000-000000000140",
         createdAt: "2026-11-29T22:15:00.140000Z",
-        expiresAt: "2026-11-30T22:15:00Z",
-        proofSubmittedAt: "2026-11-30T23:05:00Z",
+        expiresAt: "2026-11-30 22:15 UTC",
+        proofSubmittedAt: "2026-11-30 23:05 UTC",
         userEmail: "sergey.v@example.ru",
         userId: "USR-0005",
         amountMinor: 290000,
+        actualMinor: 290000,
         heldMinor: 0,
         config: "Scenor Pro · 90 дн. · 2 устр. · без SEO",
         status: "LATE_PAYMENT_REVIEW",
@@ -155,17 +196,18 @@
         proofSha256: "7c44d12a9910e43b21098765fedcba432100",
         settlementKey: "",
         possibleDuplicate: null,
-        qBill1Note: "Чек подан после expires_at — автоматического исполнения по старой цене нет."
+        qBill1Note: "Чек подан после срока оплаты — автоматического исполнения по старой цене нет."
       },
       {
         id: "INV-2026-000139",
         uuid: "8a12f001-0001-4000-8000-000000000139",
         createdAt: "2026-11-29T20:10:00.139000Z",
-        expiresAt: "2026-11-30T20:10:00Z",
-        proofSubmittedAt: "2026-11-29T20:45:00Z",
+        expiresAt: "2026-11-30 20:10 UTC",
+        proofSubmittedAt: "2026-11-29 20:45 UTC",
         userEmail: "anna.m@example.ru",
         userId: "USR-0006",
         amountMinor: 390000,
+        actualMinor: 365000,
         heldMinor: 0,
         config: "Scenor Pro · 180 дн. · 2 устр. · SEO-модуль",
         status: "UNDERPAID_REVIEW",
@@ -174,17 +216,18 @@
         proofSha256: "11223344556677889900aabbccddeeff1122",
         settlementKey: "tron|9a8b7c6d5e4f3a2b1c0d|0",
         possibleDuplicate: null,
-        qBill1Note: "Фактически поступило 3 650 ₽ вместо 3 900 ₽ (комиссия сети). Лицензия не выдаётся до решения."
+        qBill1Note: "Фактически поступило 3 650 ₽ вместо 3 900 ₽ (недоплата 250 ₽). Лицензия не выдаётся до итогового решения."
       },
       {
         id: "INV-2026-000137",
         uuid: "8a12f001-0001-4000-8000-000000000137",
         createdAt: "2026-11-29T18:30:00.137000Z",
-        expiresAt: "2026-11-30T18:30:00Z",
-        proofSubmittedAt: "2026-11-29T19:01:00Z",
+        expiresAt: "2026-11-30 18:30 UTC",
+        proofSubmittedAt: "2026-11-29 19:01 UTC",
         userEmail: "nikita.b@example.ru",
         userId: "USR-0007",
         amountMinor: 190000,
+        actualMinor: 250000,
         heldMinor: 0,
         config: "Scenor Pro · 30 дн. · 1 устр. · SEO-модуль",
         status: "OVERPAID_REVIEW",
@@ -199,11 +242,12 @@
         id: "INV-2026-000136",
         uuid: "8a12f001-0001-4000-8000-000000000136",
         createdAt: "2026-11-29T16:12:00.136000Z",
-        expiresAt: "2026-11-30T16:12:00Z",
-        proofSubmittedAt: "2026-11-29T16:40:00Z",
+        expiresAt: "2026-11-30 16:12 UTC",
+        proofSubmittedAt: "2026-11-29 16:40 UTC",
         userEmail: "elena.r@example.ru",
         userId: "USR-0008",
         amountMinor: 590000,
+        actualMinor: 590000,
         heldMinor: 0,
         config: "Scenor Pro · 365 дн. · 3 устр. · SEO-модуль",
         status: "DUPLICATE_PROOF_DETECTED",
@@ -224,15 +268,17 @@
       var st = statuses[(135 - i) % statuses.length];
       var day = i >= 126 ? "29" : "28";
       var hr = String(10 + (i % 12)).padStart(2, "0");
+      var amt = i % 2 === 0 ? 590000 : 190000;
       base.push({
         id: "INV-2026-000" + i,
         uuid: "8a12f001-0001-4000-8000-000000000" + i,
         createdAt: "2026-11-" + day + "T" + hr + ":05:00.000" + i + "Z",
-        expiresAt: "2026-11-30T" + hr + ":05:00Z",
-        proofSubmittedAt: "2026-11-" + day + "T" + hr + ":22:00Z",
+        expiresAt: "2026-11-30 " + hr + ":05 UTC",
+        proofSubmittedAt: "2026-11-" + day + " " + hr + ":22 UTC",
         userEmail: "client" + i + "@example.ru",
         userId: "USR-00" + (10 + (135 - i)),
-        amountMinor: (i % 2 === 0 ? 590000 : 190000),
+        amountMinor: amt,
+        actualMinor: st === "UNDERPAID_REVIEW" ? amt - 20000 : (st === "OVERPAID_REVIEW" ? amt + 30000 : amt),
         heldMinor: 0,
         config: i % 2 === 0 ? "Scenor Pro · 365 дн. · 3 устр." : "Scenor Pro · 30 дн. · 1 устр.",
         status: st,
@@ -258,7 +304,6 @@
         authEpoch: 1,
         mainBalanceMinor: 0,
         bonusBalanceMinor: 0,
-        licensesCount: 1,
         registeredAt: "2026-01-15",
         trialRefusal: null,
         searchKeys: ["PGF-2026-ADMN-0001"]
@@ -272,7 +317,6 @@
         authEpoch: 2,
         mainBalanceMinor: 150000,
         bonusBalanceMinor: 30000,
-        licensesCount: 2,
         registeredAt: "2026-08-12",
         trialRefusal: null,
         searchKeys: ["PGF-2026-DEMO-9912", "PGF-2026-DEMO-9913"]
@@ -286,7 +330,6 @@
         authEpoch: 1,
         mainBalanceMinor: 0,
         bonusBalanceMinor: 15000,
-        licensesCount: 1,
         registeredAt: "2026-11-24",
         trialRefusal: "TRIAL_LOCAL_DATA_TOO_OLD",
         searchKeys: ["PGF-2026-TRL1-4401"]
@@ -300,7 +343,6 @@
         authEpoch: 1,
         mainBalanceMinor: 50000,
         bonusBalanceMinor: 0,
-        licensesCount: 1,
         registeredAt: "2026-10-03",
         trialRefusal: null,
         searchKeys: ["PGF-2026-PRO1-7721"]
@@ -316,7 +358,6 @@
         authEpoch: i === 9 ? 4 : 1,
         mainBalanceMinor: (i % 4) * 50000,
         bonusBalanceMinor: (i % 3) * 10000,
-        licensesCount: 1,
         registeredAt: "2026-11-" + String((i % 28) + 1).padStart(2, "0"),
         trialRefusal: null,
         searchKeys: ["PGF-2026-USR" + i + "-10" + i]
@@ -378,25 +419,67 @@
     ];
   }
 
+  function buildPaymentMethods() {
+    return [
+      {
+        id: "pm-bank-sbp",
+        name: "Банковский перевод (СБП / карта)",
+        channel: "BANK_TRANSFER",
+        enabled: true,
+        requisites: "СБП +7 (900) 000-11-22 · Получатель: ИП Сценор · Назначение: код счёта PGF-...",
+        minRub: 500,
+        maxRub: 150000,
+        feePct: 0,
+        roles: "USER, RESELLER"
+      },
+      {
+        id: "pm-usdt-trc20",
+        name: "Криптовалюта (USDT TRC20)",
+        channel: "CRYPTO",
+        enabled: true,
+        requisites: "Сеть: TRON (TRC20) · Адрес: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
+        minRub: 1000,
+        maxRub: 500000,
+        feePct: 1,
+        roles: "USER, RESELLER"
+      },
+      {
+        id: "pm-manual-invoice",
+        name: "Счёт по реквизитам (юрлица / реселлеры)",
+        channel: "MANUAL_INVOICE",
+        enabled: false,
+        requisites: "Р/с 40802810000000000123 · БИК 044525974",
+        minRub: 5000,
+        maxRub: 1000000,
+        feePct: 0,
+        roles: "RESELLER"
+      }
+    ];
+  }
+
   var state = {
     tab: "overview",
+    billingSubTab: "queue",
     viewState: "ready",
     scenario: "default",
-    globalAlert: null,
     invoices: buildInitialInvoices(),
     invoiceFilter: "ALL",
     invoiceSearch: "",
     invoicesShown: KEYSET_LIMIT,
     selectedInvoiceId: "INV-2026-000142",
     mobileDetailOpen: { billing: false, users: false },
+    paymentMethods: buildPaymentMethods(),
     users: buildInitialUsers(),
     userSearch: "",
+    userFilter: "ALL",
     usersShown: KEYSET_LIMIT,
     selectedUserId: "USR-0002",
     licenses: buildInitialLicenses(),
+    licenseSearch: "",
+    licenseFilter: "ALL",
     plan: {
       name: "Scenor Pro",
-      description: "Единый основной тариф desktop-клиента Scenor с гибким числом устройств и модулями",
+      description: "Единый основной тариф desktop-клиента Scenor с гибким числом устройств и подключаемыми модулями.",
       priceMonthRub: 1900,
       priceYearRub: 19000,
       baseDevices: 1,
@@ -409,9 +492,14 @@
       trialDays: 14,
       trialBoundaryRule: "Момент начала триала (UTC, §4.1)",
       history: [
-        { version: "v1.4", date: "2026-11-20 14:10", author: "admin@scenor.ru", summary: "База: 1 900/19 000 ₽ · SEO: отдельно (700/7 000 ₽)" },
-        { version: "v1.3", date: "2026-10-05 09:30", author: "admin@scenor.ru", summary: "База: 1 700/17 000 ₽ · SEO: включён" }
+        { version: "v1.4", date: "2026-11-20 14:10", author: "admin@scenor.ru", summary: "База (1 устр.): 1 900/19 000 ₽ · SEO: отдельно (700/7 000 ₽)" },
+        { version: "v1.3", date: "2026-10-05 09:30", author: "admin@scenor.ru", summary: "База (1 устр.): 1 700/17 000 ₽ · SEO: включён" }
       ]
+    },
+    calcPreview: {
+      period: "30",
+      devices: 2,
+      selectedModules: { seo: true }
     },
     settings: {
       visibility: "PUBLIC_WITH_PRICES",
@@ -486,11 +574,26 @@
     var adminUser = state.users.find(function (u) { return u.id === "USR-0001"; });
     document.getElementById("sidebar-admin-epoch").textContent = String(adminUser ? adminUser.authEpoch : 1);
 
+    var visLabel = VISIBILITY_LABELS[state.settings.visibility] || state.settings.visibility;
     var modeBadge = document.getElementById("topbar-mode-badge");
-    modeBadge.textContent = state.settings.visibility +
-      (state.settings.salesPaused ? " · ПРОДАЖИ НА ПАУЗЕ" : "") +
-      (state.settings.maintenance ? " · ОБСЛУЖИВАНИЕ ВКЛ" : " · Обслуживание ВЫКЛ");
-    modeBadge.className = "badge " + (state.settings.maintenance || state.settings.salesPaused ? "badge--warn" : "badge--info");
+    modeBadge.textContent = visLabel +
+      (state.settings.salesPaused ? " · Продажи на паузе" : "") +
+      (state.settings.maintenance ? " · Техобслуживание ВКЛ" : " · Обслуживание выкл");
+    modeBadge.className = "badge " + (state.settings.maintenance ? "badge--err" : (state.settings.salesPaused ? "badge--warn" : "badge--info"));
+
+    // Глобальный баннер при включённом обслуживании / паузе продаж
+    var banner = document.getElementById("global-mode-banner");
+    var bannerText = document.getElementById("global-mode-banner-text");
+    if (state.settings.maintenance || state.settings.salesPaused) {
+      var parts = [];
+      if (state.settings.maintenance) parts.push("Включён режим техобслуживания (MAINTENANCE) — /docs, /wiki и handshake продолжают работать");
+      if (state.settings.salesPaused) parts.push("Продажи поставлены на паузу (SALES_PAUSED)");
+      bannerText.textContent = parts.join(" · ");
+      banner.className = "global-mode-banner" + (state.settings.maintenance ? " global-mode-banner--err" : "");
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
 
     document.querySelectorAll(".nav-item[data-tab]").forEach(function (btn) {
       if (btn.getAttribute("data-tab") === state.tab) {
@@ -510,10 +613,9 @@
     document.getElementById("state-error").hidden = state.viewState !== "error";
     document.getElementById("admin-workspace").hidden = !isReady;
 
-    document.getElementById("view-overview").hidden = state.tab !== "overview";
-    document.getElementById("view-billing").hidden = state.tab !== "billing";
-    document.getElementById("view-users").hidden = state.tab !== "users";
-    document.getElementById("view-plans").hidden = state.tab !== "plans";
+    ["overview", "billing", "users", "licenses", "plans", "settings"].forEach(function (t) {
+      document.getElementById("view-" + t).hidden = state.tab !== t;
+    });
   }
 
   /* ========================================================================
@@ -534,12 +636,12 @@
       el("div", { className: "kpi-card" }, [
         el("span", { className: "kpi-card__label", text: "Активные лицензии / Триалы" }),
         el("span", { className: "kpi-card__value", text: "1 284 / 94" }),
-        el("span", { className: "kpi-card__hint", text: "Триал: " + state.plan.trialDays + " дн. · Desktop + SEO" })
+        el("span", { className: "kpi-card__hint", text: "Триал: " + state.plan.trialDays + " дн. · Desktop + модули" })
       ]),
       el("div", { className: "kpi-card" }, [
         el("span", { className: "kpi-card__label", text: "Очередь ручных счетов" }),
         el("span", { className: "kpi-card__value", text: pendingCount + " к проверке" }),
-        el("span", { className: "kpi-card__hint", text: "UNDER_REVIEW и разбор отклонений" })
+        el("span", { className: "kpi-card__hint", text: "На проверке и разбор отклонений" })
       ]),
       el("div", { className: "kpi-card" }, [
         el("span", { className: "kpi-card__label", text: "Открытые тикеты / споры" }),
@@ -547,16 +649,15 @@
         el("span", { className: "kpi-card__hint", text: "Детальный разбор — в Срезе 2 (/admin/tickets)" })
       ]),
       el("div", { className: "kpi-card" }, [
-        el("span", { className: "kpi-card__label", text: "Режим видимости / обслуживания" }),
-        el("span", { className: "kpi-card__value", text: state.settings.maintenance ? "MAINTENANCE" : "Штатный" }),
-        el("span", { className: "kpi-card__hint", text: state.settings.visibility + " · " + state.settings.registration })
+        el("span", { className: "kpi-card__label", text: "Режим работы панели" }),
+        el("span", { className: "kpi-card__value", text: state.settings.maintenance ? "Обслуживание" : "Штатный" }),
+        el("span", { className: "kpi-card__hint", text: (VISIBILITY_LABELS[state.settings.visibility] || "") + " · " + (REGISTRATION_LABELS[state.settings.registration] || "") })
       ])
     ]);
     root.appendChild(kpiGrid);
 
     var twoCol = el("div", { className: "two-col-grid" });
 
-    // Быстрые действия
     var quickCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
@@ -566,37 +667,26 @@
         el("span", { className: "badge badge--ok", text: "2FA Telegram активна" })
       ]),
       el("div", { className: "action-row" }, [
-        el("button", {
-          type: "button",
-          className: "btn btn--primary",
-          text: "Проверить счета (" + pendingCount + ")"
-        }),
-        el("button", {
-          type: "button",
-          className: "btn btn--secondary",
-          text: "Найти пользователя / ключ"
-        }),
-        el("button", {
-          type: "button",
-          className: "btn btn--secondary",
-          text: "Тариф и режимы панели"
-        })
+        el("button", { type: "button", className: "btn btn--primary", text: "Проверить счета (" + pendingCount + ")" }),
+        el("button", { type: "button", className: "btn btn--secondary", text: "Найти пользователя / ключ" }),
+        el("button", { type: "button", className: "btn btn--secondary", text: "Выдать лицензию" }),
+        el("button", { type: "button", className: "btn btn--secondary", text: "Тариф и модули" })
       ])
     ]);
     var qBtns = quickCard.querySelectorAll("button");
     qBtns[0].addEventListener("click", function () { switchTab("billing"); });
     qBtns[1].addEventListener("click", function () { switchTab("users"); });
-    qBtns[2].addEventListener("click", function () { switchTab("plans"); });
+    qBtns[2].addEventListener("click", function () { openIssueLicenseModal(); });
+    qBtns[3].addEventListener("click", function () { switchTab("plans"); });
     twoCol.appendChild(quickCard);
 
-    // Статус последнего бэкапа и агрегаты баланса
     var backupCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
           el("h2", { className: "card__title", text: "Состояние инфраструктуры и бэкапа" }),
           el("p", { className: "card__desc", text: "Последняя проверка чистой БД V2" })
         ]),
-        el("span", { className: "badge badge--ok", text: "PASS" })
+        el("span", { className: "badge badge--ok", text: "Проверено" })
       ]),
       el("dl", { className: "kv-list" }, [
         el("dt", { text: "Последний бэкап" }),
@@ -606,18 +696,18 @@
         el("dt", { text: "Суммарный баланс" }),
         el("dd", { text: "Основной: 184 500 ₽ · Бонусный: 21 300 ₽" }),
         el("dt", { text: "Handshake API" }),
-        el("dd", { text: "Активен (не прерывается при MAINTENANCE)" })
+        el("dd", { text: "Активен (работает и в режиме техобслуживания)" })
       ])
     ]);
     twoCol.appendChild(backupCard);
     root.appendChild(twoCol);
 
-    // Превью очереди ручных счетов (ограниченное превью — 5 записей)
+    // Превью очереди счетов
     var previewCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Ближайшие счета на проверке (превью 5 из " + pendingCount + ")" }),
-          el("p", { className: "card__desc", text: "Агрегированное превью; полная сверка с settlement_key — в разделе «Счета и балансы»" })
+          el("h2", { className: "card__title", text: "Ближайшие счета на проверке (5 из " + pendingCount + ")" }),
+          el("p", { className: "card__desc", text: "Нажмите на строку или кнопку «Сверить», чтобы перейти к карточке счёта" })
         ])
       ])
     ]);
@@ -634,46 +724,117 @@
     ]);
     var tbody = el("tbody");
     state.invoices.slice(0, 5).forEach(function (inv) {
-      var stMeta = INVOICE_STATUS_META[inv.status] || { label: inv.status, cls: "badge--neutral" };
+      var stMeta = INVOICE_STATUS_META[inv.status] || { short: inv.status, label: inv.status, cls: "badge--neutral" };
       var openBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Сверить" });
-      openBtn.addEventListener("click", function () {
+      function goInvoice() {
         state.selectedInvoiceId = inv.id;
+        state.billingSubTab = "queue";
         state.mobileDetailOpen.billing = true;
         switchTab("billing");
-      });
-      tbody.appendChild(el("tr", null, [
-        el("td", { className: "mono", text: inv.id }),
+      }
+      openBtn.addEventListener("click", function (e) { e.stopPropagation(); goInvoice(); });
+      var tr = el("tr", { className: "is-clickable" }, [
+        el("td", null, el("span", { className: "id-chip", text: inv.id })),
         el("td", { text: inv.userEmail }),
-        el("td", { text: formatRub(inv.amountMinor) }),
-        el("td", null, el("span", { className: "badge " + stMeta.cls, text: stMeta.label })),
+        el("td", { className: "nowrap", text: formatRub(inv.amountMinor) }),
+        el("td", null, el("span", { className: "badge " + stMeta.cls, title: inv.status, text: stMeta.short || stMeta.label })),
         el("td", null, openBtn)
-      ]));
+      ]);
+      tr.addEventListener("click", goInvoice);
+      tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     previewCard.appendChild(tblWrap);
     root.appendChild(previewCard);
+
+    // Лента последних действий сессии (#13)
+    var auditCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Последние действия (аудит сессии)" }),
+          el("p", { className: "card__desc", text: "Записи append-only журнала аудита (полный поиск — в Срезе 2 /admin/audit)" })
+        ])
+      ])
+    ]);
+    var auditUl = el("ul", { className: "audit-list" });
+    state.auditLog.slice(0, 6).forEach(function (entry) {
+      auditUl.appendChild(el("li", { text: entry }));
+    });
+    auditCard.appendChild(auditUl);
+    root.appendChild(auditCard);
   }
 
   /* ========================================================================
-     TAB 2: ОЧЕРЕДЬ РУЧНЫХ СЧЕТОВ И БАЛАНСЫ (/admin/billing)
+     TAB 2: СЧЕТА И ОПЛАТЫ (/admin/billing)
      ======================================================================== */
   function renderBilling() {
     var root = document.getElementById("view-billing");
     clearNode(root);
 
-    // Верхняя карточка фильтров и ручной корректировки баланса
+    // Подвкладки: Очередь счетов | Способы оплаты (#7)
+    var subtabs = el("div", { className: "subtabs", role: "tablist", "aria-label": "Подразделы биллинга" });
+    var tabQueue = el("button", {
+      type: "button",
+      className: "subtab-btn",
+      role: "tab",
+      "aria-selected": state.billingSubTab === "queue" ? "true" : "false",
+      text: "Очередь счетов (" + countPendingReviews() + ")"
+    });
+    var tabMethods = el("button", {
+      type: "button",
+      className: "subtab-btn",
+      role: "tab",
+      "aria-selected": state.billingSubTab === "methods" ? "true" : "false",
+      text: "Способы оплаты (" + state.paymentMethods.filter(function (m) { return m.enabled; }).length + ")"
+    });
+    tabQueue.addEventListener("click", function () { state.billingSubTab = "queue"; renderBilling(); });
+    tabMethods.addEventListener("click", function () { state.billingSubTab = "methods"; renderBilling(); });
+    subtabs.appendChild(tabQueue);
+    subtabs.appendChild(tabMethods);
+    root.appendChild(subtabs);
+
+    if (state.billingSubTab === "methods") {
+      renderPaymentMethods(root);
+      return;
+    }
+
+    // Верхняя карточка: поиск + фильтры + корректировка баланса
     var topCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Очередь ручных счетов (keyset limit=20)" }),
-          el("p", { className: "card__desc", text: "Все 5 статусов проверки · 1-к-1 привязка settlement_key · защита от двойного зачёта (§5.1)" })
+          el("h2", { className: "card__title", text: "Очередь ручных счетов" }),
+          el("p", { className: "card__desc", text: "Сверка 1-к-1 (settlement_key) и защита от повторного зачёта одного поступления (§5.1)" })
         ]),
         el("button", { type: "button", className: "btn btn--warn", id: "btn-open-balance-modal", text: "Ручная корректировка баланса" })
       ])
     ]);
+    topCard.querySelector("#btn-open-balance-modal").addEventListener("click", function () { openBalanceAdjustModal(); });
 
-    topCard.querySelector("#btn-open-balance-modal").addEventListener("click", openBalanceAdjustModal);
+    // Поиск по счетам (#10)
+    var invSearchInput = el("input", {
+      type: "search",
+      className: "input",
+      id: "billing-search-input",
+      value: state.invoiceSearch,
+      placeholder: "Поиск по номеру счёта, email или settlement_key..."
+    });
+    var invSearchBtn = el("button", { type: "button", className: "btn btn--primary btn--sm", text: "Найти" });
+    var invClearBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Сбросить" });
+    function applyInvSearch() {
+      state.invoiceSearch = invSearchInput.value.trim();
+      state.invoicesShown = KEYSET_LIMIT;
+      renderBilling();
+    }
+    invSearchBtn.addEventListener("click", applyInvSearch);
+    invSearchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") applyInvSearch(); });
+    invClearBtn.addEventListener("click", function () { state.invoiceSearch = ""; renderBilling(); });
+
+    topCard.appendChild(el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [
+      el("div", { style: "flex: 1; min-width: 220px;" }, invSearchInput),
+      invSearchBtn,
+      invClearBtn
+    ]));
 
     var filterDefs = [
       { id: "ALL", label: "Все (" + state.invoices.length + ")", title: "Все статусы" },
@@ -704,9 +865,13 @@
     topCard.appendChild(pills);
     root.appendChild(topCard);
 
+    var qInv = state.invoiceSearch.toLowerCase();
     var filtered = state.invoices.filter(function (inv) {
-      if (state.invoiceFilter === "ALL") return true;
-      return inv.status === state.invoiceFilter;
+      if (state.invoiceFilter !== "ALL" && inv.status !== state.invoiceFilter) return false;
+      if (!qInv) return true;
+      return inv.id.toLowerCase().indexOf(qInv) !== -1 ||
+        inv.userEmail.toLowerCase().indexOf(qInv) !== -1 ||
+        inv.settlementKey.toLowerCase().indexOf(qInv) !== -1;
     });
 
     var visible = filtered.slice(0, state.invoicesShown);
@@ -716,7 +881,7 @@
 
     var split = el("div", { className: "split-grid" + (state.mobileDetailOpen.billing ? " is-detail-open" : "") });
 
-    // Левая колонка: таблица счетов + keyset-пагинация
+    // Левая колонка: таблица счетов (клик по всей строке!)
     var listCard = el("div", { className: "card split-list", id: "billing-list-card" });
     var tblWrap = el("div", { className: "table-wrap" });
     var tbl = el("table", { className: "data-table" }, [
@@ -730,30 +895,36 @@
     var tbody = el("tbody");
     visible.forEach(function (inv) {
       var stMeta = INVOICE_STATUS_META[inv.status] || { short: inv.status, label: inv.status, cls: "badge--neutral" };
-      var tr = el("tr", { className: inv.id === state.selectedInvoiceId ? "is-selected" : "" });
-      var selBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm mono", text: inv.id });
-      selBtn.addEventListener("click", function () {
+      var tr = el("tr", { className: "is-clickable" + (inv.id === state.selectedInvoiceId ? " is-selected" : "") });
+      function selectInv() {
         state.selectedInvoiceId = inv.id;
         state.mobileDetailOpen.billing = true;
         renderBilling();
-      });
+      }
+      tr.addEventListener("click", selectInv);
+      var selBtn = el("button", { type: "button", className: "id-chip", text: inv.id });
+      selBtn.addEventListener("click", function (e) { e.stopPropagation(); selectInv(); });
       tr.appendChild(el("td", null, selBtn));
       tr.appendChild(el("td", { text: inv.userEmail }));
-      tr.appendChild(el("td", { text: formatRub(inv.amountMinor) }));
+      tr.appendChild(el("td", { className: "nowrap", text: formatRub(inv.amountMinor) }));
       tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, title: inv.status, text: stMeta.short || stMeta.label })));
       tbody.appendChild(tr);
     });
+    if (!visible.length) {
+      tbody.appendChild(el("tr", null, el("td", { colspan: "4", className: "muted", text: "Счета по выбранным условиям не найдены." })));
+    }
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     listCard.appendChild(tblWrap);
 
     var pagBar = el("div", { className: "pagination-bar" }, [
       el("span", {
-        text: "Показано " + visible.length + " из " + filtered.length + " · nextCursor: " + (nextCursor ? nextCursor.slice(0, 26) + "…" : "null (конец списка)")
+        title: "Keyset v2 · limit=20 · nextCursor: " + (nextCursor || "null"),
+        text: "Показано " + visible.length + " из " + filtered.length + (hasMore ? " (по 20 на страницу)" : " · конец списка")
       })
     ]);
     if (hasMore) {
-      var moreBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Показать ещё (limit=20)" });
+      var moreBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Показать ещё 20" });
       moreBtn.addEventListener("click", function () {
         state.invoicesShown += KEYSET_LIMIT;
         renderBilling();
@@ -763,7 +934,7 @@
     listCard.appendChild(pagBar);
     split.appendChild(listCard);
 
-    // Правая колонка: Карточка сверки выбранного счёта
+    // Правая колонка: Карточка сверки выбранного счёта (sticky на десктопе)
     var selected = state.invoices.find(function (inv) { return inv.id === state.selectedInvoiceId; }) || visible[0];
     var detailCard = el("div", { className: "card split-detail", id: "billing-detail-card" });
     if (!selected) {
@@ -778,7 +949,7 @@
       detailCard.appendChild(el("div", { className: "card__head" }, [
         el("div", null, [
           el("h3", { className: "card__title mono", text: "Сверка " + selected.id }),
-          el("p", { className: "card__desc", text: "Подтверждение и отклонение — только в авторизованной веб-панели (§5.1)" })
+          el("p", { className: "card__desc", text: "Подтверждение и отклонение — только в веб-панели (§5.1)" })
         ]),
         el("div", { className: "action-row" }, [
           backToBillList,
@@ -800,17 +971,20 @@
         ]));
       }
 
+      var openReceiptBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Открыть чек" });
+      openReceiptBtn.addEventListener("click", function () { openReceiptPreviewModal(selected); });
+
       detailCard.appendChild(el("dl", { className: "kv-list", style: "margin-bottom: 14px;" }, [
-        el("dt", { text: "Зафиксировано (price_snapshot)" }),
+        el("dt", { text: "Зафиксировано" }),
         el("dd", { text: formatRub(selected.amountMinor) + " · " + selected.config }),
-        el("dt", { text: "Резерв held_minor" }),
-        el("dd", { text: selected.heldMinor ? formatRub(selected.heldMinor) + " (заморожен до решения)" : "0 ₽" }),
+        el("dt", { text: "Фактически пришло" }),
+        el("dd", { text: formatRub(selected.actualMinor || selected.amountMinor) }),
+        el("dt", { text: "Резерв баланса" }),
+        el("dd", { text: selected.heldMinor ? formatRub(selected.heldMinor) + " (held_minor заморожен)" : "0 ₽" }),
         el("dt", { text: "Способ и чек" }),
-        el("dd", { text: selected.method + " · " + selected.proofFile }),
-        el("dt", { text: "proof_sha256" }),
-        el("dd", { className: "mono", text: selected.proofSha256 }),
-        el("dt", { text: "Подача чека / срок" }),
-        el("dd", { text: selected.proofSubmittedAt + " (срок: " + selected.expiresAt + ")" })
+        el("dd", null, el("div", { className: "action-row" }, [el("span", { text: selected.method + " · " + selected.proofFile }), openReceiptBtn])),
+        el("dt", { text: "Подача / срок" }),
+        el("dd", { text: selected.proofSubmittedAt + " (до " + selected.expiresAt + ")" })
       ]));
 
       var skInput = el("input", {
@@ -820,21 +994,15 @@
         value: selected.settlementKey,
         placeholder: "Например: bank_acc_1|UETR-99182736 или tron|tx_hash|0"
       });
-      var skField = el("div", { className: "field", style: "margin-bottom: 12px;" }, [
+      detailCard.appendChild(el("div", { className: "field", style: "margin-bottom: 12px;" }, [
         el("label", { className: "field__label", for: "settlement-key-input", text: "Ключ фактического поступления (settlement_key, 1-к-1)" }),
         skInput,
-        el("span", { className: "field__hint", text: "UNIQUE(payment_channel, settlement_key) — одно поступление нельзя привязать ко второму счёту (409 DUPLICATE_PAYMENT_SETTLEMENT)." })
-      ]);
-      detailCard.appendChild(skField);
+        el("span", { className: "field__hint", text: "Одно поступление нельзя привязать ко второму счёту (UNIQUE settlement_key → 409 DUPLICATE_PAYMENT_SETTLEMENT)." })
+      ]));
 
       var isFinal = selected.status === "PAID" || selected.status === "REJECTED" || selected.status === "DUPLICATE_INFLOW_LINKED";
-      var btnConfirm = el("button", {
-        type: "button",
-        className: "btn btn--primary",
-        disabled: isFinal,
-        text: "Подтвердить оплату"
-      });
-      btnConfirm.addEventListener("click", function () {
+
+      function finalizeWithSettlement(statusToSet, logSuffix, toastText) {
         var val = skInput.value.trim();
         if (!val) {
           showToast("Укажите settlement_key для 1-к-1 привязки поступления.");
@@ -842,31 +1010,42 @@
           return;
         }
         selected.settlementKey = val;
-        selected.status = "PAID";
-        state.auditLog.unshift("Сейчас · admin@scenor.ru · Подтверждён счёт " + selected.id + " (settlement_key: " + val + ")");
-        showToast("Счёт " + selected.id + " подтверждён (PAID). Назначение исполнено по price_snapshot.");
+        selected.status = statusToSet;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · " + selected.id + " → " + logSuffix + " (settlement_key: " + val + ")");
+        showToast(toastText);
         syncChrome();
         renderBilling();
-      });
+      }
 
-      var btnReject = el("button", {
-        type: "button",
-        className: "btn btn--danger",
-        disabled: isFinal,
-        text: "Отклонить"
-      });
-      btnReject.addEventListener("click", function () {
-        openRejectInvoiceModal(selected);
-      });
+      var actRow = el("div", { className: "action-row" });
 
-      var actRow = el("div", { className: "action-row" }, [btnConfirm, btnReject]);
+      if (selected.status === "UNDERPAID_REVIEW" && !isFinal) {
+        var btnUnderCredit = el("button", { type: "button", className: "btn btn--primary", text: "Зачесть факт (" + formatRub(selected.actualMinor) + ") на баланс" });
+        btnUnderCredit.addEventListener("click", function () {
+          finalizeWithSettlement("PAID", "недоплата зачтена на основной баланс", "Фактическая сумма " + formatRub(selected.actualMinor) + " зачтена на основной баланс. Лицензия не выдана.");
+        });
+        actRow.appendChild(btnUnderCredit);
+      } else if (selected.status === "OVERPAID_REVIEW" && !isFinal) {
+        var diffMinor = Math.max(0, selected.actualMinor - selected.amountMinor);
+        var btnOverCredit = el("button", { type: "button", className: "btn btn--primary", text: "Подтвердить + " + formatRub(diffMinor) + " на баланс" });
+        btnOverCredit.addEventListener("click", function () {
+          finalizeWithSettlement("PAID", "подтверждён с зачислением излишка " + formatRub(diffMinor) + " на баланс", "Счёт подтверждён, излишек " + formatRub(diffMinor) + " зачислен на основной баланс.");
+        });
+        actRow.appendChild(btnOverCredit);
+      } else {
+        var btnConfirm = el("button", { type: "button", className: "btn btn--primary", disabled: isFinal, text: "Подтвердить оплату" });
+        btnConfirm.addEventListener("click", function () {
+          finalizeWithSettlement("PAID", "подтверждён (PAID)", "Счёт " + selected.id + " подтверждён. Назначение исполнено по зафиксированным условиям.");
+        });
+        actRow.appendChild(btnConfirm);
+      }
+
+      var btnReject = el("button", { type: "button", className: "btn btn--danger", disabled: isFinal, text: "Отклонить" });
+      btnReject.addEventListener("click", function () { openRejectInvoiceModal(selected); });
+      actRow.appendChild(btnReject);
 
       if (selected.possibleDuplicate && !isFinal) {
-        var btnDup = el("button", {
-          type: "button",
-          className: "btn btn--secondary",
-          text: "Пометить дублем выписки (DUPLICATE_INFLOW_LINKED)"
-        });
+        var btnDup = el("button", { type: "button", className: "btn btn--secondary", text: "Пометить дублем выписки" });
         btnDup.addEventListener("click", function () {
           selected.status = "DUPLICATE_INFLOW_LINKED";
           state.auditLog.unshift("Сейчас · admin@scenor.ru · Счёт " + selected.id + " помечен как DUPLICATE_INFLOW_LINKED (" + selected.possibleDuplicate.linkedInvoiceId + ")");
@@ -882,6 +1061,121 @@
 
     split.appendChild(detailCard);
     root.appendChild(split);
+  }
+
+  function renderPaymentMethods(root) {
+    var card = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Управляемые способы оплаты (§5.1)" }),
+          el("p", { className: "card__desc", text: "Независимое включение, реквизиты, лимиты, комиссии и доступность по ролям" })
+        ])
+      ])
+    ]);
+
+    var stack = el("div", { className: "action-stack" });
+    state.paymentMethods.forEach(function (pm) {
+      var toggleBtn = el("button", {
+        type: "button",
+        className: pm.enabled ? "btn btn--warn btn--sm" : "btn btn--ok btn--sm",
+        text: pm.enabled ? "Отключить" : "Включить"
+      });
+      toggleBtn.addEventListener("click", function () {
+        pm.enabled = !pm.enabled;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Способ оплаты «" + pm.name + "»: " + (pm.enabled ? "ВКЛ" : "ВЫКЛ"));
+        showToast("Способ оплаты «" + pm.name + "» " + (pm.enabled ? "включён." : "отключён."));
+        renderBilling();
+      });
+
+      var editBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Настроить" });
+      editBtn.addEventListener("click", function () { openEditPaymentMethodModal(pm); });
+
+      stack.appendChild(el("div", { className: "mode-row" }, [
+        el("div", { className: "mode-row__info" }, [
+          el("div", { className: "action-row" }, [
+            el("span", { className: "mode-row__title", text: pm.name }),
+            el("span", { className: "badge " + (pm.enabled ? "badge--ok" : "badge--neutral"), text: pm.enabled ? "Активен" : "Отключён" })
+          ]),
+          el("span", { className: "mode-row__desc", text: pm.requisites }),
+          el("span", { className: "mode-row__desc", text: "Лимиты: " + formatRubPlain(pm.minRub) + " – " + formatRubPlain(pm.maxRub) + " · Комиссия: " + pm.feePct + "% · Роли: " + pm.roles })
+        ]),
+        el("div", { className: "action-row" }, [editBtn, toggleBtn])
+      ]));
+    });
+    card.appendChild(stack);
+    root.appendChild(card);
+  }
+
+  function openEditPaymentMethodModal(pm) {
+    openModal("Настройка: " + pm.name, function (body) {
+      var reqInput = el("textarea", { className: "textarea", id: "pm-req" });
+      reqInput.value = pm.requisites;
+      var minInput = el("input", { type: "number", className: "input", id: "pm-min", value: String(pm.minRub) });
+      var maxInput = el("input", { type: "number", className: "input", id: "pm-max", value: String(pm.maxRub) });
+      var feeInput = el("input", { type: "number", className: "input", id: "pm-fee", value: String(pm.feePct) });
+      var rolesSel = el("select", { className: "select", id: "pm-roles" }, [
+        el("option", { value: "USER, RESELLER", text: "USER и RESELLER" }),
+        el("option", { value: "USER", text: "Только USER" }),
+        el("option", { value: "RESELLER", text: "Только RESELLER" })
+      ]);
+      rolesSel.value = pm.roles;
+
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "pm-req", text: "Реквизиты и инструкции клиенту" }), reqInput]));
+      body.appendChild(el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "pm-min", text: "Мин. сумма (₽)" }), minInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "pm-max", text: "Макс. сумма (₽)" }), maxInput])
+      ]));
+      body.appendChild(el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "pm-fee", text: "Комиссия (%)" }), feeInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "pm-roles", text: "Доступность по ролям" }), rolesSel])
+      ]));
+
+      var saveBtn = el("button", { type: "button", className: "btn btn--primary", text: "Сохранить" });
+      saveBtn.addEventListener("click", function () {
+        pm.requisites = reqInput.value.trim() || pm.requisites;
+        pm.minRub = Number(minInput.value) || 0;
+        pm.maxRub = Number(maxInput.value) || 0;
+        pm.feePct = Number(feeInput.value) || 0;
+        pm.roles = rolesSel.value;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Обновлены настройки способа оплаты «" + pm.name + "»");
+        closeModal();
+        showToast("Реквизиты способа оплаты сохранены (действующие счета сохраняют свой снимок).");
+        renderBilling();
+      });
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [saveBtn, cancelBtn]));
+    });
+  }
+
+  function openReceiptPreviewModal(inv) {
+    openModal("Просмотр чека — " + inv.id, function (body) {
+      body.appendChild(el("div", { className: "receipt-preview" }, [
+        el("div", { style: "font-weight: 800; font-size: 14.5px;", text: "Файл: " + inv.proofFile }),
+        el("div", { text: "Плательщик: " + inv.userEmail + " (" + inv.userId + ")" }),
+        el("div", { text: "Способ оплаты: " + inv.method }),
+        el("div", { text: "Сумма в счёте (price_snapshot): " + formatRub(inv.amountMinor) }),
+        el("div", { text: "Фактически в чеке / выписке: " + formatRub(inv.actualMinor || inv.amountMinor) }),
+        el("div", { text: "Загружен: " + inv.proofSubmittedAt + " (срок счёта до " + inv.expiresAt + ")" }),
+        el("div", { className: "mono muted", style: "word-break: break-all;", text: "proof_sha256: " + inv.proofSha256 })
+      ]));
+
+      var copyHashBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Скопировать SHA-256" });
+      copyHashBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inv.proofSha256).then(function () {
+            showToast("SHA-256 чека скопирован.");
+          }, function () {
+            showToast("SHA-256: " + inv.proofSha256);
+          });
+        } else {
+          showToast("SHA-256: " + inv.proofSha256);
+        }
+      });
+      var closeBtn = el("button", { type: "button", className: "btn btn--primary", text: "Закрыть" });
+      closeBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [copyHashBtn, closeBtn]));
+    });
   }
 
   function openRejectInvoiceModal(invoice) {
@@ -923,7 +1217,7 @@
     });
   }
 
-  function openBalanceAdjustModal() {
+  function openBalanceAdjustModal(preselectedUserId) {
     openModal("Ручная корректировка баланса", function (body) {
       body.appendChild(el("div", { className: "alert alert--warn" }, [
         el("div", { className: "alert__title", text: "Источник: MANUAL_ADMIN_ADJUSTMENT" }),
@@ -931,20 +1225,22 @@
       ]));
 
       var userSel = el("select", { className: "select", id: "adj-user-select" });
-      state.users.slice(0, 6).forEach(function (u) {
+      state.users.slice(0, 10).forEach(function (u) {
         userSel.appendChild(el("option", { value: u.id, text: u.id + " · " + u.email }));
       });
+      if (preselectedUserId) userSel.value = preselectedUserId;
+
       var typeSel = el("select", { className: "select", id: "adj-type-select" }, [
         el("option", { value: "main", text: "Основной баланс (main_balance)" }),
         el("option", { value: "bonus", text: "Бонусный баланс (bonus_balance)" })
       ]);
-      var amtInput = el("input", { type: "number", className: "input", id: "adj-amount-input", value: "500", placeholder: "Сумма в ₽ (можно отрицательную)" });
+      var amtInput = el("input", { type: "number", className: "input", id: "adj-amount-input", value: "500" });
       var reasonInput = el("textarea", { className: "textarea", id: "adj-reason-input", placeholder: "Обязательная причина корректировки..." });
       var errBox = el("div", { className: "alert alert--err", hidden: true });
 
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-user-select", text: "Пользователь" }), userSel]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-type-select", text: "Тип счёта баланса" }), typeSel]));
-      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-amount-input", text: "Сумма корректировки (₽)" }), amtInput]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-amount-input", text: "Сумма корректировки (₽, можно отрицательную)" }), amtInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "adj-reason-input", text: "Причина (обязательно)" }), reasonInput]));
       body.appendChild(errBox);
 
@@ -973,6 +1269,7 @@
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная корректировка " + typeSel.value + " для " + userSel.value + " на " + rub + " ₽ (MANUAL_ADMIN_ADJUSTMENT): " + reason);
         closeModal();
         showToast("Корректировка применена с пометкой «не реальное поступление денег».");
+        renderActiveTab();
       });
 
       var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
@@ -982,18 +1279,17 @@
   }
 
   /* ========================================================================
-     TAB 3: ПОЛЬЗОВАТЕЛИ И ЛИЦЕНЗИИ (/admin/users и /admin/licenses)
+     TAB 3: ПОЛЬЗОВАТЕЛИ (/admin/users)
      ======================================================================== */
   function renderUsers() {
     var root = document.getElementById("view-users");
     clearNode(root);
 
-    // Поиск пользователей (ключ — только предикат поиска!)
     var searchCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Поиск пользователей" }),
-          el("p", { className: "card__desc", text: "Инвариант §3.4: лицензионный ключ используется только как предикат поиска и никогда не отображается в таблице пользователей." })
+          el("h2", { className: "card__title", text: "Поиск и фильтры пользователей" }),
+          el("p", { className: "card__desc", text: "Инвариант §3.4: лицензионный ключ используется только для поиска и никогда не отображается в таблице." })
         ])
       ])
     ]);
@@ -1014,19 +1310,38 @@
       renderUsers();
     }
     searchBtn.addEventListener("click", applySearch);
-    searchInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") applySearch();
-    });
-    clearSearchBtn.addEventListener("click", function () {
-      state.userSearch = "";
-      renderUsers();
-    });
+    searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") applySearch(); });
+    clearSearchBtn.addEventListener("click", function () { state.userSearch = ""; state.userFilter = "ALL"; renderUsers(); });
 
-    searchCard.appendChild(el("div", { className: "action-row" }, [
+    searchCard.appendChild(el("div", { className: "action-row", style: "margin-bottom: 10px;" }, [
       el("div", { style: "flex: 1; min-width: 240px;" }, searchInput),
       searchBtn,
       clearSearchBtn
     ]));
+
+    // Быстрые фильтры пользователей (#9)
+    var uFilters = [
+      { id: "ALL", label: "Все (" + state.users.length + ")" },
+      { id: "ADMIN", label: "Админы" },
+      { id: "BLOCKED", label: "Заблокированные" },
+      { id: "TRIAL_REFUSED", label: "Отказ триала" }
+    ];
+    var uPills = el("div", { className: "filter-pills", role: "group", "aria-label": "Фильтр пользователей" });
+    uFilters.forEach(function (f) {
+      var btn = el("button", {
+        type: "button",
+        className: "filter-pill",
+        "aria-pressed": state.userFilter === f.id ? "true" : "false",
+        text: f.label
+      });
+      btn.addEventListener("click", function () {
+        state.userFilter = f.id;
+        state.usersShown = KEYSET_LIMIT;
+        renderUsers();
+      });
+      uPills.appendChild(btn);
+    });
+    searchCard.appendChild(uPills);
 
     if (state.userSearch) {
       searchCard.appendChild(el("div", {
@@ -1039,6 +1354,9 @@
 
     var qLower = state.userSearch.toLowerCase();
     var filteredUsers = state.users.filter(function (u) {
+      if (state.userFilter === "ADMIN" && u.role !== "ADMIN") return false;
+      if (state.userFilter === "BLOCKED" && u.cabinetStatus === "ACTIVE") return false;
+      if (state.userFilter === "TRIAL_REFUSED" && !u.trialRefusal) return false;
       if (!qLower) return true;
       var byKey = u.searchKeys.some(function (k) { return k.toLowerCase().indexOf(qLower) !== -1; });
       return u.id.toLowerCase().indexOf(qLower) !== -1 ||
@@ -1049,55 +1367,57 @@
 
     var split = el("div", { className: "split-grid" + (state.mobileDetailOpen.users ? " is-detail-open" : "") });
 
-    // Левая колонка: Таблица пользователей (без raw-ключей!)
+    // Левая колонка: Таблица пользователей (компактная, без обрезки на 1440px, кликабельные строки, без raw-ключей)
     var usersCard = el("div", { className: "card split-list", id: "users-list-card" });
     var uTblWrap = el("div", { className: "table-wrap" });
     var uTbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
         el("th", { text: "ID" }),
-        el("th", { text: "Email / Telegram" }),
-        el("th", { text: "Роль" }),
-        el("th", { text: "Статус / authEpoch" }),
+        el("th", { text: "Пользователь" }),
+        el("th", { text: "Статус" }),
         el("th", { text: "Баланс" })
       ]))
     ]);
     var uTbody = el("tbody");
     var visibleUsers = filteredUsers.slice(0, state.usersShown);
     visibleUsers.forEach(function (u) {
-      var tr = el("tr", { className: u.id === state.selectedUserId ? "is-selected" : "" });
-      var selBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm mono", text: u.id });
-      selBtn.addEventListener("click", function () {
+      var tr = el("tr", { className: "is-clickable" + (u.id === state.selectedUserId ? " is-selected" : "") });
+      function selectUser() {
         state.selectedUserId = u.id;
         state.mobileDetailOpen.users = true;
         renderUsers();
-      });
+      }
+      tr.addEventListener("click", selectUser);
+
+      var selBtn = el("button", { type: "button", className: "id-chip", text: u.id });
+      selBtn.addEventListener("click", function (e) { e.stopPropagation(); selectUser(); });
 
       var matchedByKeyOnly = qLower && u.searchKeys.some(function (k) { return k.toLowerCase().indexOf(qLower) !== -1; });
       var contactCol = el("td", null, [
-        el("div", { text: u.email }),
-        el("div", { className: "muted", style: "font-size: 12px;", text: u.telegram + (matchedByKeyOnly ? " · найдено по ключу (ключ скрыт)" : "") })
+        el("div", { style: "font-weight: 600;", text: u.email }),
+        el("div", { className: "muted", style: "font-size: 12px;", text: u.telegram + (u.role === "ADMIN" ? " · ADMIN" : "") + (matchedByKeyOnly ? " · найден по ключу (скрыт)" : "") })
       ]);
 
-      var stCls = u.cabinetStatus === "ACTIVE" ? "badge--ok" : "badge--err";
+      var stMeta = USER_STATUS_META[u.cabinetStatus] || { label: u.cabinetStatus, cls: "badge--neutral" };
+      var balText = formatRub(u.mainBalanceMinor) + (u.bonusBalanceMinor ? " (+" + formatRub(u.bonusBalanceMinor) + ")" : "");
       tr.appendChild(el("td", null, selBtn));
       tr.appendChild(contactCol);
-      tr.appendChild(el("td", null, el("span", { className: u.role === "ADMIN" ? "badge badge--plan" : "badge badge--neutral", text: u.role })));
-      tr.appendChild(el("td", null, el("span", { className: "badge " + stCls, text: u.cabinetStatus + " · epoch:" + u.authEpoch })));
-      tr.appendChild(el("td", { text: formatRub(u.mainBalanceMinor) + " / " + formatRub(u.bonusBalanceMinor) }));
+      tr.appendChild(el("td", null, el("span", { className: "badge " + stMeta.cls, title: u.cabinetStatus + " · authEpoch=" + u.authEpoch, text: stMeta.label })));
+      tr.appendChild(el("td", { className: "nowrap", text: balText }));
       uTbody.appendChild(tr);
     });
     if (!visibleUsers.length) {
-      uTbody.appendChild(el("tr", null, el("td", { colspan: "5", className: "muted", text: "Пользователи по запросу не найдены." })));
+      uTbody.appendChild(el("tr", null, el("td", { colspan: "4", className: "muted", text: "Пользователи по запросу не найдены." })));
     }
     uTbl.appendChild(uTbody);
     uTblWrap.appendChild(uTbl);
     usersCard.appendChild(uTblWrap);
 
     var uPag = el("div", { className: "pagination-bar" }, [
-      el("span", { text: "Показано " + visibleUsers.length + " из " + filteredUsers.length + " (limit=20)" })
+      el("span", { title: "Keyset v2 · limit=20", text: "Показано " + visibleUsers.length + " из " + filteredUsers.length })
     ]);
     if (filteredUsers.length > state.usersShown) {
-      var uMore = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Показать ещё" });
+      var uMore = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Показать ещё 20" });
       uMore.addEventListener("click", function () {
         state.usersShown += KEYSET_LIMIT;
         renderUsers();
@@ -1107,7 +1427,7 @@
     usersCard.appendChild(uPag);
     split.appendChild(usersCard);
 
-    // Правая колонка: Карточка пользователя (3 раздельные блокировки §13 + защита последнего ADMIN + сброс Q-TRIAL-1)
+    // Правая колонка: Карточка пользователя (sticky на десктопе)
     var selUser = state.users.find(function (u) { return u.id === state.selectedUserId; }) || visibleUsers[0];
     var userDetail = el("div", { className: "card split-detail", id: "user-detail-card" });
     if (!selUser) {
@@ -1115,6 +1435,7 @@
     } else {
       var activeAdmins = state.users.filter(function (u) { return u.role === "ADMIN" && u.cabinetStatus === "ACTIVE"; }).length;
       var isLastActiveAdmin = selUser.role === "ADMIN" && selUser.cabinetStatus === "ACTIVE" && activeAdmins <= 1;
+      var uStMeta = USER_STATUS_META[selUser.cabinetStatus] || { label: selUser.cabinetStatus, cls: "badge--neutral" };
 
       var backToUserList = el("button", { type: "button", className: "btn btn--secondary btn--sm mobile-back-btn", text: "← Назад к списку" });
       backToUserList.addEventListener("click", function () {
@@ -1129,7 +1450,7 @@
         ]),
         el("div", { className: "action-row" }, [
           backToUserList,
-          el("span", { className: "badge " + (selUser.cabinetStatus === "ACTIVE" ? "badge--ok" : "badge--err"), text: selUser.cabinetStatus })
+          el("span", { className: "badge " + uStMeta.cls, text: uStMeta.label })
         ])
       ]));
 
@@ -1147,7 +1468,7 @@
         ]));
       }
 
-      userDetail.appendChild(el("dl", { className: "kv-list", style: "margin-bottom: 14px;" }, [
+      userDetail.appendChild(el("dl", { className: "kv-list", style: "margin-bottom: 12px;" }, [
         el("dt", { text: "Роль / authEpoch" }),
         el("dd", { text: selUser.role + " · authEpoch = " + selUser.authEpoch }),
         el("dt", { text: "Основной / бонусный" }),
@@ -1156,6 +1477,60 @@
         el("dd", { text: selUser.trialRefusal ? selUser.trialRefusal : "Отказов нет" })
       ]));
 
+      // Быстрые действия по пользователю (#9)
+      var quickIssueBtn = el("button", { type: "button", className: "btn btn--primary btn--sm", text: "+ Выдать лицензию" });
+      quickIssueBtn.addEventListener("click", function () { openIssueLicenseModal(selUser.id); });
+      var quickBalBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Корректировка баланса" });
+      quickBalBtn.addEventListener("click", function () { openBalanceAdjustModal(selUser.id); });
+      var quickRow = el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [quickIssueBtn, quickBalBtn]);
+      if (selUser.trialRefusal) {
+        var resetTrialBtn = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Сбросить отказ триала (Q-TRIAL-1)" });
+        resetTrialBtn.addEventListener("click", function () { openResetTrialModal(selUser); });
+        quickRow.appendChild(resetTrialBtn);
+      }
+      userDetail.appendChild(quickRow);
+
+      // Лицензии этого пользователя прямо в карточке (#5)
+      var userLics = state.licenses.filter(function (l) { return l.ownerId === selUser.id; });
+      userDetail.appendChild(el("hr", { className: "divider" }));
+      userDetail.appendChild(el("h4", { style: "margin: 0 0 8px; font-size: 13.5px;", text: "Лицензии пользователя (" + userLics.length + ")" }));
+      if (!userLics.length) {
+        userDetail.appendChild(el("p", { className: "muted", style: "margin: 0 0 10px; font-size: 13px;", text: "У пользователя пока нет лицензий." }));
+      } else {
+        var licStack = el("div", { className: "action-stack", style: "margin-bottom: 12px;" });
+        userLics.forEach(function (lic) {
+          var lSt = LICENSE_STATUS_META[lic.status] || { label: lic.status, cls: "badge--neutral" };
+          var toggleLicBtn = el("button", {
+            type: "button",
+            className: lic.status === "BLOCKED" ? "btn btn--ok btn--sm" : "btn btn--secondary btn--sm",
+            text: lic.status === "BLOCKED" ? "Разблокировать" : "Открыть в реестре"
+          });
+          toggleLicBtn.addEventListener("click", function () {
+            if (lic.status === "BLOCKED") {
+              lic.status = "ACTIVE";
+              state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирована лицензия " + lic.id);
+              showToast("Лицензия " + lic.id + " разблокирована.");
+              renderUsers();
+            } else {
+              state.licenseSearch = lic.id;
+              switchTab("licenses");
+            }
+          });
+          licStack.appendChild(el("div", { className: "mini-lic-item" }, [
+            el("div", null, [
+              el("div", { className: "mono", style: "font-weight: 700; font-size: 13px;", text: lic.id + " · " + lic.maskedKey }),
+              el("div", { className: "muted", style: "font-size: 12px;", text: lic.modules + " · до " + lic.periodEnd + " · отвязок: " + lic.unbindsUsed + "/" + lic.unbindsLimit })
+            ]),
+            el("div", { className: "action-row" }, [
+              el("span", { className: "badge " + lSt.cls, text: lSt.label }),
+              toggleLicBtn
+            ])
+          ]));
+        });
+        userDetail.appendChild(licStack);
+      }
+
+      userDetail.appendChild(el("hr", { className: "divider" }));
       userDetail.appendChild(el("h4", { style: "margin: 0 0 8px; font-size: 13.5px;", text: "Три раздельных действия блокировки (§13)" }));
       var b1 = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "1. Блокировка кабинета (authEpoch+1)" });
       var b2 = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "2. Блокировка конкретной лицензии" });
@@ -1165,30 +1540,97 @@
       b2.addEventListener("click", function () { openBlockModal(selUser, "license", false); });
       b3.addEventListener("click", function () { openBlockModal(selUser, "full", isLastActiveAdmin); });
 
-      var blockStack = el("div", { className: "action-stack", style: "margin-bottom: 12px;" }, [b1, b2, b3]);
-      userDetail.appendChild(blockStack);
-
-      if (selUser.trialRefusal) {
-        var resetTrialBtn = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Сбросить отказ триала (Q-TRIAL-1)" });
-        resetTrialBtn.addEventListener("click", function () { openResetTrialModal(selUser); });
-        userDetail.appendChild(resetTrialBtn);
+      var blockStack = el("div", { className: "action-stack" }, [b1, b2, b3]);
+      if (selUser.cabinetStatus !== "ACTIVE") {
+        var unblockBtn = el("button", { type: "button", className: "btn btn--ok btn--sm", text: "Разблокировать пользователя" });
+        unblockBtn.addEventListener("click", function () {
+          selUser.cabinetStatus = "ACTIVE";
+          state.licenses.forEach(function (l) {
+            if (l.ownerId === selUser.id && l.status === "BLOCKED") l.status = "ACTIVE";
+          });
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирован аккаунт " + selUser.id);
+          showToast("Аккаунт " + selUser.id + " разблокирован.");
+          renderUsers();
+        });
+        blockStack.appendChild(unblockBtn);
       }
+      userDetail.appendChild(blockStack);
     }
     split.appendChild(userDetail);
     root.appendChild(split);
+  }
 
-    // Реестр и управление лицензиями (/admin/licenses)
-    var licCard = el("div", { className: "card" }, [
+  /* ========================================================================
+     TAB 4: ЛИЦЕНЗИИ (/admin/licenses) — отдельный полноширинный экран (#5)
+     ======================================================================== */
+  function renderLicenses() {
+    var root = document.getElementById("view-licenses");
+    clearNode(root);
+
+    var topCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Реестр лицензий (/admin/licenses)" }),
-          el("p", { className: "card__desc", text: "Мутации под Subscription FOR UPDATE · key-bearing ответы с Cache-Control: no-store · ключи не попадают в аудит" })
+          el("h2", { className: "card__title", text: "Реестр лицензий" }),
+          el("p", { className: "card__desc", text: "Мутации под Subscription FOR UPDATE · key-bearing ответы с Cache-Control: no-store · ключи не пишутся в аудит" })
         ]),
-        el("button", { type: "button", className: "btn btn--primary", id: "btn-issue-license", text: "Выдать лицензию вручную" })
+        el("button", { type: "button", className: "btn btn--primary", id: "btn-issue-license", text: "+ Выдать лицензию вручную" })
       ])
     ]);
-    licCard.querySelector("#btn-issue-license").addEventListener("click", openIssueLicenseModal);
+    topCard.querySelector("#btn-issue-license").addEventListener("click", function () { openIssueLicenseModal(); });
 
+    var licSearchInput = el("input", {
+      type: "search",
+      className: "input",
+      id: "lic-search-input",
+      value: state.licenseSearch,
+      placeholder: "Поиск по ID лицензии, email владельца или ключу..."
+    });
+    var licSearchBtn = el("button", { type: "button", className: "btn btn--primary btn--sm", text: "Найти" });
+    var licClearBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Сбросить" });
+    function applyLicSearch() {
+      state.licenseSearch = licSearchInput.value.trim();
+      renderLicenses();
+    }
+    licSearchBtn.addEventListener("click", applyLicSearch);
+    licSearchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") applyLicSearch(); });
+    licClearBtn.addEventListener("click", function () { state.licenseSearch = ""; state.licenseFilter = "ALL"; renderLicenses(); });
+
+    topCard.appendChild(el("div", { className: "action-row", style: "margin-bottom: 10px;" }, [
+      el("div", { style: "flex: 1; min-width: 220px;" }, licSearchInput),
+      licSearchBtn,
+      licClearBtn
+    ]));
+
+    var lFilters = [
+      { id: "ALL", label: "Все (" + state.licenses.length + ")" },
+      { id: "ACTIVE", label: "Активные" },
+      { id: "BLOCKED", label: "Заблокированные" },
+      { id: "TRIAL_BLOCKED", label: "Отказ триала" }
+    ];
+    var lPills = el("div", { className: "filter-pills" });
+    lFilters.forEach(function (f) {
+      var b = el("button", {
+        type: "button",
+        className: "filter-pill",
+        "aria-pressed": state.licenseFilter === f.id ? "true" : "false",
+        text: f.label
+      });
+      b.addEventListener("click", function () { state.licenseFilter = f.id; renderLicenses(); });
+      lPills.appendChild(b);
+    });
+    topCard.appendChild(lPills);
+    root.appendChild(topCard);
+
+    var qLic = state.licenseSearch.toLowerCase();
+    var filteredLics = state.licenses.filter(function (lic) {
+      if (state.licenseFilter !== "ALL" && lic.status !== state.licenseFilter) return false;
+      if (!qLic) return true;
+      return lic.id.toLowerCase().indexOf(qLic) !== -1 ||
+        lic.ownerEmail.toLowerCase().indexOf(qLic) !== -1 ||
+        lic.rawKeyForSearchOnly.toLowerCase().indexOf(qLic) !== -1;
+    });
+
+    var listCard = el("div", { className: "card" });
     var lTblWrap = el("div", { className: "table-wrap" });
     var lTbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
@@ -1201,16 +1643,18 @@
       ]))
     ]);
     var lTbody = el("tbody");
-    state.licenses.forEach(function (lic) {
+    filteredLics.forEach(function (lic) {
+      var lSt = LICENSE_STATUS_META[lic.status] || { label: lic.status, cls: "badge--neutral" };
+
       var btnExtend = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Продлить +30д" });
       btnExtend.addEventListener("click", function () {
         lic.periodEnd = "2027-01-30";
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Продлена лицензия " + lic.id + " (+30 дн.)");
         showToast("Лицензия " + lic.id + " продлена до " + lic.periodEnd);
-        renderUsers();
+        renderLicenses();
       });
 
-      var btnReissue = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Перевыпуск / отзыв" });
+      var btnReissue = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Перевыпуск" });
       btnReissue.addEventListener("click", function () {
         showToast("Ключ " + lic.id + " перевыпущен (Cache-Control: no-store, ключ не записан в аудит).");
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Перевыпуск ключа " + lic.id + " (raw-ключ не логируется)");
@@ -1222,25 +1666,45 @@
         lic.unbindsLimit = Math.max(3, lic.unbindsLimit);
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Сброшен счётчик отвязок для " + lic.id + " (лимит " + lic.unbindsLimit + "/30 дн.)");
         showToast("Лимит отвязок для " + lic.id + " сброшен (0/" + lic.unbindsLimit + " за 30 дн.).");
-        renderUsers();
+        renderLicenses();
+      });
+
+      var btnBlockToggle = el("button", {
+        type: "button",
+        className: lic.status === "BLOCKED" ? "btn btn--ok btn--sm" : "btn btn--danger btn--sm",
+        text: lic.status === "BLOCKED" ? "Разблокировать" : "Заблокировать"
+      });
+      btnBlockToggle.addEventListener("click", function () {
+        if (lic.status === "BLOCKED") {
+          lic.status = "ACTIVE";
+          state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокирована лицензия " + lic.id);
+          showToast("Лицензия " + lic.id + " разблокирована.");
+          renderLicenses();
+        } else {
+          var owner = state.users.find(function (u) { return u.id === lic.ownerId; }) || state.users[1];
+          openBlockModal(owner, "license", false, lic.id);
+        }
       });
 
       lTbody.appendChild(el("tr", null, [
-        el("td", null, [el("div", { className: "mono", text: lic.id }), el("div", { className: "muted mono", style: "font-size: 12px;", text: lic.maskedKey })]),
+        el("td", null, [el("div", { className: "mono", style: "font-weight: 700;", text: lic.id }), el("div", { className: "muted mono", style: "font-size: 12px;", text: lic.maskedKey })]),
         el("td", { text: lic.ownerEmail }),
         el("td", { text: lic.modules }),
-        el("td", null, [el("span", { className: "badge " + (lic.status === "ACTIVE" ? "badge--ok" : "badge--err"), text: lic.status }), el("div", { className: "muted", style: "font-size: 12px;", text: "до " + lic.periodEnd })]),
-        el("td", { text: lic.unbindsUsed + " / " + lic.unbindsLimit }),
-        el("td", null, el("div", { className: "action-row" }, [btnExtend, btnReissue, btnUnbind]))
+        el("td", null, [el("span", { className: "badge " + lSt.cls, text: lSt.label }), el("div", { className: "muted", style: "font-size: 12px;", text: "до " + lic.periodEnd })]),
+        el("td", { className: "nowrap", text: lic.unbindsUsed + " / " + lic.unbindsLimit }),
+        el("td", null, el("div", { className: "action-row" }, [btnExtend, btnReissue, btnUnbind, btnBlockToggle]))
       ]));
     });
+    if (!filteredLics.length) {
+      lTbody.appendChild(el("tr", null, el("td", { colspan: "6", className: "muted", text: "Лицензии по запросу не найдены." })));
+    }
     lTbl.appendChild(lTbody);
     lTblWrap.appendChild(lTbl);
-    licCard.appendChild(lTblWrap);
-    root.appendChild(licCard);
+    listCard.appendChild(lTblWrap);
+    root.appendChild(listCard);
   }
 
-  function openBlockModal(user, kind, isLastActiveAdmin) {
+  function openBlockModal(user, kind, isLastActiveAdmin, preselectedLicId) {
     var titles = {
       cabinet: "1. Блокировка кабинета (" + user.id + ")",
       license: "2. Блокировка конкретной лицензии (" + user.id + ")",
@@ -1264,6 +1728,7 @@
         (userLics.length ? userLics : state.licenses.slice(0, 1)).forEach(function (l) {
           licSel.appendChild(el("option", { value: l.id, text: l.id + " (" + l.modules + ")" }));
         });
+        if (preselectedLicId) licSel.value = preselectedLicId;
         body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "block-lic-select", text: "Лицензия к блокировке" }), licSel]));
       } else {
         body.appendChild(el("div", { className: "alert alert--info", text: "Будет выполнен немедленный инкремент authEpoch (" + user.authEpoch + " → " + (user.authEpoch + 1) + ") и запись в append-only аудит." }));
@@ -1299,7 +1764,7 @@
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка (" + kind + ") для " + user.id + ": " + reason);
         closeModal();
         showToast("Блокировка (" + kind + ") применена и записана в аудит.");
-        renderUsers();
+        renderActiveTab();
       });
 
       var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
@@ -1328,7 +1793,7 @@
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Сброс отказа триала Q-TRIAL-1 для " + user.id + ": " + r);
         closeModal();
         showToast("Отказ триала для " + user.id + " сброшен.");
-        renderUsers();
+        renderActiveTab();
       });
       var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
       cancelBtn.addEventListener("click", closeModal);
@@ -1336,12 +1801,14 @@
     });
   }
 
-  function openIssueLicenseModal() {
+  function openIssueLicenseModal(preselectedUserId) {
     openModal("Ручная выдача лицензии", function (body) {
       var userSel = el("select", { className: "select", id: "iss-user" });
-      state.users.slice(0, 6).forEach(function (u) {
+      state.users.slice(0, 10).forEach(function (u) {
         userSel.appendChild(el("option", { value: u.id, text: u.id + " · " + u.email }));
       });
+      if (preselectedUserId) userSel.value = preselectedUserId;
+
       var moduleChecks = [];
       var modWrap = el("div", { className: "action-stack" }, [
         el("span", { className: "field__label", text: "Модули (к базовому Desktop)" })
@@ -1352,7 +1819,7 @@
         moduleChecks.push({ mod: m, cb: cb });
         modWrap.appendChild(el("label", { className: "action-row", style: "font-weight: 600; font-size: 13.5px;" }, [
           cb,
-          el("span", { text: m.name + " (" + m.code + ")" + (m.mode === "INCLUDED" ? " · включён в тариф" : " · +" + m.priceMonthRub + " ₽/мес") })
+          el("span", { text: m.name + " (" + m.code + ")" + (m.mode === "INCLUDED" ? " · входит в тариф" : " · +" + m.priceMonthRub + " ₽/мес") })
         ]));
       });
       var daysInput = el("input", { type: "number", className: "input", id: "iss-days", value: "30" });
@@ -1394,7 +1861,7 @@
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Ручная выдача " + newId + " для " + userSel.value + ": " + r);
         closeModal();
         showToast("Лицензия " + newId + " выдана (Cache-Control: no-store).");
-        renderUsers();
+        renderActiveTab();
       });
 
       var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
@@ -1404,58 +1871,80 @@
   }
 
   /* ========================================================================
-     TAB 4: ТАРИФ И РЕЖИМЫ РАБОТЫ (/admin/plans и /admin/settings)
+     TAB 5: ТАРИФ И ТРИАЛ (/admin/plans) — полноширинный редактор + калькулятор (#6, #11)
      ======================================================================== */
   function renderPlans() {
     var root = document.getElementById("view-plans");
     clearNode(root);
 
-    var grid = el("div", { className: "two-col-grid" });
-
-    // Левая колонка: Редактор единственного основного тарифа + настройки триала
     var planCard = el("div", { className: "card" }, [
       el("div", { className: "card__head" }, [
         el("div", null, [
-          el("h2", { className: "card__title", text: "Основной платный тариф (/admin/plans)" }),
-          el("p", { className: "card__desc", text: "При смене цены новый тариф не создаётся (§1); изменения не затрагивают оплаченные периоды и выставленные счета." })
+          el("h2", { className: "card__title", text: "Основной платный тариф" }),
+          el("p", { className: "card__desc", text: "При смене цены новый тариф не создаётся (§1); изменения сохраняются в версионированную историю." })
         ]),
         el("span", { className: "badge badge--info", text: state.plan.history[0].version })
       ])
     ]);
 
-    planCard.appendChild(el("div", { className: "alert alert--warn", style: "margin-bottom: 12px;" }, [
+    planCard.appendChild(el("div", { className: "alert alert--warn", style: "margin-bottom: 14px;" }, [
       el("div", { className: "alert__title", text: "Защита действующих счетов и подписок" }),
-      el("div", { text: "Уже оплаченные периоды и выставленные ручные счета сохраняют свой зафиксированный price_snapshot." })
+      el("div", { text: "Уже оплаченные периоды и выставленные ручные счета сохраняют свой зафиксированный снимок условий (price_snapshot)." })
     ]));
 
     var nameInput = el("input", { type: "text", className: "input", id: "plan-name", value: state.plan.name });
+    var descInput = el("textarea", { className: "textarea", id: "plan-desc", style: "min-height: 60px;" });
+    descInput.value = state.plan.description;
     var priceMInput = el("input", { type: "number", className: "input", id: "plan-price-m", value: String(state.plan.priceMonthRub) });
     var priceYInput = el("input", { type: "number", className: "input", id: "plan-price-y", value: String(state.plan.priceYearRub) });
     var baseDevInput = el("input", { type: "number", className: "input", id: "plan-base-devices", min: "1", value: String(state.plan.baseDevices) });
     var extraDevInput = el("input", { type: "number", className: "input", id: "plan-extra-dev", value: String(state.plan.extraDeviceRub) });
     var trialDaysInput = el("input", { type: "number", className: "input", id: "plan-trial-days", value: String(state.plan.trialDays) });
 
-    planCard.appendChild(el("div", { className: "action-stack" }, [
+    var topGrid = el("div", { className: "split-grid" });
+
+    var fieldsBox = el("div", { className: "action-stack" }, [
       el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-name", text: "Название тарифа" }), nameInput]),
-      el("div", { className: "two-col-grid" }, [
+      el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-desc", text: "Описание тарифа (для витрины /pricing)" }), descInput]),
+      el("div", { className: "three-col-grid" }, [
         el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-m", text: "База 30 дн. (₽)" }), priceMInput]),
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-y", text: "База 365 дн. (₽)" }), priceYInput])
-      ]),
-      el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-base-devices", text: "Устройств в базовом тарифе (шт.)" }), baseDevInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-y", text: "База 365 дн. (₽)" }), priceYInput]),
         el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-extra-dev", text: "Доп. устройство (₽/мес)" }), extraDevInput])
       ]),
       el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput]),
-        el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
-      ])
-    ]));
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-base-devices", text: "Устройств в базовом тарифе (шт.)" }), baseDevInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput])
+      ]),
+      el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста локальной БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
+    ]);
+    topGrid.appendChild(fieldsBox);
 
-    // Блок модулей тарифа (SEO, Browser AI и новые модули)
-    var modHeader = el("div", { className: "card__head", style: "margin: 18px 0 8px;" }, [
+    // Живой калькулятор предпросмотра для клиента (#11)
+    var calcCard = el("div", { className: "calc-preview" });
+    var calcPeriodSel = el("select", { className: "select", id: "calc-period" }, [
+      el("option", { value: "30", text: "30 дней (1 мес.)" }),
+      el("option", { value: "365", text: "365 дней (1 год)" })
+    ]);
+    calcPeriodSel.value = state.calcPreview.period;
+    var calcDevInput = el("input", { type: "number", className: "input", id: "calc-devices", min: "1", value: String(state.calcPreview.devices) });
+    var calcTotalEl = el("div", { className: "calc-preview__total" });
+    var calcBreakdownEl = el("div", { className: "muted", style: "font-size: 12.5px;" });
+
+    calcCard.appendChild(el("div", { style: "font-weight: 800; font-size: 14.5px;", text: "Как увидит клиент (предпросмотр)" }));
+    calcCard.appendChild(el("div", { className: "two-col-grid" }, [
+      el("div", { className: "field" }, [el("label", { className: "field__label", for: "calc-period", text: "Срок" }), calcPeriodSel]),
+      el("div", { className: "field" }, [el("label", { className: "field__label", for: "calc-devices", text: "Всего устройств" }), calcDevInput])
+    ]));
+    calcCard.appendChild(calcTotalEl);
+    calcCard.appendChild(calcBreakdownEl);
+    topGrid.appendChild(calcCard);
+    planCard.appendChild(topGrid);
+
+    // Полноширинная таблица модулей тарифа (#2 — ничего не сжимается!)
+    var modHeader = el("div", { className: "card__head", style: "margin: 20px 0 8px;" }, [
       el("div", null, [
-        el("h3", { className: "card__title", style: "font-size: 14.5px;", text: "Модули тарифа (цены и доступность)" }),
-        el("p", { className: "card__desc", text: "Для каждого модуля задаётся режим и цена за 30/365 дн. Новый функциональный модуль также требует поддержки в devgpt и handshake." })
+        el("h3", { className: "card__title", style: "font-size: 15px;", text: "Модули тарифа (цены и доступность)" }),
+        el("p", { className: "card__desc", text: "Поля цены отображаются только для режима «Отдельно (опция)». Новый функциональный модуль также требует поддержки в devgpt и handshake." })
       ]),
       el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-add-module", text: "+ Добавить модуль" })
     ]);
@@ -1466,15 +1955,42 @@
     var mTbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
         el("th", { text: "Модуль" }),
-        el("th", { text: "Режим" }),
-        el("th", { text: "30 дн. (₽)" }),
-        el("th", { text: "365 дн. (₽)" })
+        el("th", { text: "Режим в тарифе" }),
+        el("th", { text: "Цена 30 дн. (₽)" }),
+        el("th", { text: "Цена 365 дн. (₽)" })
       ]))
     ]);
     var mBody = el("tbody");
     var modControls = [];
+
+    function recalcPreview() {
+      var isYear = calcPeriodSel.value === "365";
+      var months = isYear ? 12 : 1;
+      var basePrice = isYear ? (Number(priceYInput.value) || 0) : (Number(priceMInput.value) || 0);
+      var baseDevs = Math.max(1, Number(baseDevInput.value) || 1);
+      var wantDevs = Math.max(baseDevs, Number(calcDevInput.value) || baseDevs);
+      var extraDevs = Math.max(0, wantDevs - baseDevs);
+      var extraCost = extraDevs * (Number(extraDevInput.value) || 0) * months;
+      var modCost = 0;
+      var modNames = [];
+      modControls.forEach(function (mc) {
+        if (mc.modeSel.value === "INCLUDED") {
+          modNames.push(mc.mod.name + " (включён)");
+        } else if (mc.modeSel.value === "SEPARATE") {
+          var p = isYear ? (Number(mc.p365Input.value) || 0) : (Number(mc.p30Input.value) || 0);
+          modCost += p;
+          modNames.push(mc.mod.name + " (+" + formatRubPlain(p) + ")");
+        }
+      });
+      var total = basePrice + extraCost + modCost;
+      calcTotalEl.textContent = formatRubPlain(total);
+      calcBreakdownEl.textContent = "База (" + baseDevs + " устр.): " + formatRubPlain(basePrice) +
+        (extraDevs ? " + " + extraDevs + " доп. устр.: " + formatRubPlain(extraCost) : "") +
+        (modNames.length ? " · Модули: " + modNames.join(", ") : "");
+    }
+
     state.plan.modules.forEach(function (m) {
-      var modeSel = el("select", { className: "select", "aria-label": "Режим модуля " + m.name }, [
+      var modeSel = el("select", { className: "select", style: "min-width: 185px;", "aria-label": "Режим модуля " + m.name }, [
         el("option", { value: "INCLUDED", text: "Включён в базу" }),
         el("option", { value: "SEPARATE", text: "Отдельно (опция)" }),
         el("option", { value: "DISABLED", text: "Недоступен" })
@@ -1484,19 +2000,19 @@
       var p30Input = el("input", {
         type: "number",
         className: "input",
-        style: "min-width: 82px;",
+        style: "min-width: 100px;",
         value: String(m.priceMonthRub),
         "aria-label": "Цена 30 дн. для " + m.name
       });
       var p365Input = el("input", {
         type: "number",
         className: "input",
-        style: "min-width: 90px;",
+        style: "min-width: 110px;",
         value: String(m.priceYearRub),
         "aria-label": "Цена 365 дн. для " + m.name
       });
-      var p30Note = el("span", { className: "muted", style: "font-size: 12.5px;" });
-      var p365Note = el("span", { className: "muted", style: "font-size: 12.5px;" });
+      var p30Note = el("span", { className: "muted", style: "font-size: 13px;" });
+      var p365Note = el("span", { className: "muted", style: "font-size: 13px;" });
 
       function syncPriceCells() {
         var mode = modeSel.value;
@@ -1508,11 +2024,14 @@
         var label = mode === "INCLUDED" ? "Входит в тариф" : "—";
         p30Note.textContent = label;
         p365Note.textContent = label;
+        recalcPreview();
       }
-      syncPriceCells();
       modeSel.addEventListener("change", syncPriceCells);
+      p30Input.addEventListener("input", recalcPreview);
+      p365Input.addEventListener("input", recalcPreview);
 
       modControls.push({ mod: m, modeSel: modeSel, p30Input: p30Input, p365Input: p365Input });
+      syncPriceCells();
 
       mBody.appendChild(el("tr", null, [
         el("td", null, [
@@ -1528,9 +2047,19 @@
     mWrap.appendChild(mTbl);
     planCard.appendChild(mWrap);
 
-    var savePlanBtn = el("button", { type: "button", className: "btn btn--primary", style: "margin-top: 14px;", text: "Сохранить новую версию тарифа" });
+    [priceMInput, priceYInput, baseDevInput, extraDevInput, calcDevInput].forEach(function (inp) {
+      inp.addEventListener("input", recalcPreview);
+    });
+    calcPeriodSel.addEventListener("change", function () {
+      state.calcPreview.period = calcPeriodSel.value;
+      recalcPreview();
+    });
+    recalcPreview();
+
+    var savePlanBtn = el("button", { type: "button", className: "btn btn--primary", style: "margin-top: 16px;", text: "Сохранить новую версию тарифа" });
     savePlanBtn.addEventListener("click", function () {
       state.plan.name = nameInput.value.trim() || "Scenor Pro";
+      state.plan.description = descInput.value.trim() || state.plan.description;
       state.plan.priceMonthRub = Number(priceMInput.value) || 1900;
       state.plan.priceYearRub = Number(priceYInput.value) || 19000;
       state.plan.baseDevices = Math.max(1, Number(baseDevInput.value) || 1);
@@ -1551,18 +2080,25 @@
         author: "admin@scenor.ru",
         summary: "База (" + state.plan.baseDevices + " устр.): " + state.plan.priceMonthRub + "/" + state.plan.priceYearRub + " ₽ · " + modSummaryParts.join(", ") + " · Триал: " + state.plan.trialDays + " дн."
       });
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Сохранена версия тарифа " + nextVer);
       showToast("Сохранена версия " + nextVer + " единого тарифа. Действующие счета не изменены.");
       renderPlans();
     });
     planCard.appendChild(savePlanBtn);
+    root.appendChild(planCard);
 
-    // Версионированная история
-    planCard.appendChild(el("h3", { className: "card__title", style: "margin: 18px 0 8px; font-size: 14.5px;", text: "Версионированная история тарифа" }));
+    // Версионированная история отдельной карточкой
+    var histCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("h3", { className: "card__title", text: "Версионированная история тарифа" })
+      ])
+    ]);
     var hWrap = el("div", { className: "table-wrap" });
     var hTbl = el("table", { className: "data-table" }, [
       el("thead", null, el("tr", null, [
         el("th", { text: "Версия" }),
         el("th", { text: "Дата" }),
+        el("th", { text: "Автор" }),
         el("th", { text: "Изменения" })
       ]))
     ]);
@@ -1570,99 +2106,15 @@
     state.plan.history.forEach(function (h) {
       hBody.appendChild(el("tr", null, [
         el("td", { className: "mono", text: h.version }),
-        el("td", { text: h.date }),
+        el("td", { className: "nowrap", text: h.date }),
+        el("td", { text: h.author }),
         el("td", { text: h.summary })
       ]));
     });
     hTbl.appendChild(hBody);
     hWrap.appendChild(hTbl);
-    planCard.appendChild(hWrap);
-    grid.appendChild(planCard);
-
-    // Правая колонка: Независимые переключатели режимов (/admin/settings)
-    var settingsCard = el("div", { className: "card" }, [
-      el("div", { className: "card__head" }, [
-        el("div", null, [
-          el("h2", { className: "card__title", text: "Режимы работы панели (/admin/settings)" }),
-          el("p", { className: "card__desc", text: "Независимые переключатели видимости, регистрации, продаж и техобслуживания (§3.1, §15)" })
-        ])
-      ])
-    ]);
-
-    var visSel = el("select", { className: "select", id: "set-visibility" }, [
-      el("option", { value: "PUBLIC_WITH_PRICES", text: "PUBLIC_WITH_PRICES (публичная с ценами)" }),
-      el("option", { value: "PUBLIC_PRICES_AUTH_ONLY", text: "PUBLIC_PRICES_AUTH_ONLY (цены после входа)" }),
-      el("option", { value: "PRIVATE_AUTH_ONLY", text: "PRIVATE_AUTH_ONLY (закрытая, только вход)" })
-    ]);
-    visSel.value = state.settings.visibility;
-    visSel.addEventListener("change", function () {
-      state.settings.visibility = visSel.value;
-      syncChrome();
-      showToast("Видимость переключена: " + visSel.value);
-    });
-
-    var regSel = el("select", { className: "select", id: "set-registration" }, [
-      el("option", { value: "OPEN", text: "OPEN (свободная регистрация)" }),
-      el("option", { value: "INVITE_ONLY", text: "INVITE_ONLY (по приглашениям)" }),
-      el("option", { value: "CLOSED", text: "CLOSED (регистрация закрыта)" })
-    ]);
-    regSel.value = state.settings.registration;
-    regSel.addEventListener("change", function () {
-      state.settings.registration = regSel.value;
-      syncChrome();
-      showToast("Регистрация переключена: " + regSel.value);
-    });
-
-    var salesBtn = el("button", {
-      type: "button",
-      className: state.settings.salesPaused ? "btn btn--warn btn--sm" : "btn btn--secondary btn--sm",
-      text: state.settings.salesPaused ? "Включена (снять паузу)" : "Выключена (поставить паузу)"
-    });
-    salesBtn.addEventListener("click", function () {
-      state.settings.salesPaused = !state.settings.salesPaused;
-      syncChrome();
-      renderPlans();
-      showToast("SALES_PAUSED: " + (state.settings.salesPaused ? "ВКЛ" : "ВЫКЛ"));
-    });
-
-    var maintBtn = el("button", {
-      type: "button",
-      className: state.settings.maintenance ? "btn btn--danger btn--sm" : "btn btn--secondary btn--sm",
-      text: state.settings.maintenance ? "Включён (выключить)" : "Выключен (включить)"
-    });
-    maintBtn.addEventListener("click", function () {
-      state.settings.maintenance = !state.settings.maintenance;
-      syncChrome();
-      renderPlans();
-      showToast("MAINTENANCE: " + (state.settings.maintenance ? "ВКЛ (/docs, /wiki и handshake работают)" : "ВЫКЛ"));
-    });
-
-    settingsCard.appendChild(el("div", { className: "action-stack" }, [
-      el("div", { className: "field" }, [el("label", { className: "field__label", for: "set-visibility", text: "Режим видимости витрины" }), visSel]),
-      el("div", { className: "field" }, [el("label", { className: "field__label", for: "set-registration", text: "Режим регистрации" }), regSel]),
-      el("div", { className: "mode-row" }, [
-        el("div", { className: "mode-row__info" }, [
-          el("span", { className: "mode-row__title", text: "Пауза продаж (SALES_PAUSED)" }),
-          el("span", { className: "mode-row__desc", text: "Останавливает новые покупки и выставление счетов, не затрагивая уже выданные лицензии." })
-        ]),
-        salesBtn
-      ]),
-      el("div", { className: "mode-row" }, [
-        el("div", { className: "mode-row__info" }, [
-          el("span", { className: "mode-row__title", text: "Режим техобслуживания (MAINTENANCE)" }),
-          el("span", { className: "mode-row__desc", text: "Справка /docs, /wiki и POST /api/licenses/handshake действующих лицензий продолжают работать (§15)." })
-        ]),
-        maintBtn
-      ])
-    ]));
-
-    settingsCard.appendChild(el("div", { className: "alert alert--info", style: "margin-top: 14px;" }, [
-      el("div", { className: "alert__title", text: "Инвариант §15 при MAINTENANCE" }),
-      el("div", { text: "Даже при включённом режиме техобслуживания разделы /docs, /wiki и desktop handshake не останавливаются." })
-    ]));
-
-    grid.appendChild(settingsCard);
-    root.appendChild(grid);
+    histCard.appendChild(hWrap);
+    root.appendChild(histCard);
   }
 
   function openAddModuleModal() {
@@ -1675,8 +2127,8 @@
       var codeInput = el("input", { type: "text", className: "input mono", id: "mod-code", placeholder: "например: proxy_rotator" });
       var nameInput = el("input", { type: "text", className: "input", id: "mod-name", placeholder: "например: Ротатор прокси" });
       var modeSel = el("select", { className: "select", id: "mod-mode" }, [
-        el("option", { value: "SEPARATE", text: "Отдельно (доп. опция)" }),
-        el("option", { value: "INCLUDED", text: "Включён в базовый тариф" }),
+        el("option", { value: "SEPARATE", text: "Отдельно (опция)" }),
+        el("option", { value: "INCLUDED", text: "Включён в базу" }),
         el("option", { value: "DISABLED", text: "Недоступен (черновик)" })
       ]);
       var p30Input = el("input", { type: "number", className: "input", id: "mod-p30", value: "900" });
@@ -1730,12 +2182,153 @@
     });
   }
 
+  /* ========================================================================
+     TAB 6: РЕЖИМЫ ПАНЕЛИ (/admin/settings) — отдельный экран + подтверждение (#6, #12)
+     ======================================================================== */
+  function renderSettings() {
+    var root = document.getElementById("view-settings");
+    clearNode(root);
+
+    var settingsCard = el("div", { className: "card" }, [
+      el("div", { className: "card__head" }, [
+        el("div", null, [
+          el("h2", { className: "card__title", text: "Режимы доступа и обслуживания" }),
+          el("p", { className: "card__desc", text: "Независимые переключатели видимости, регистрации, продаж и техобслуживания (§3.1, §15)" })
+        ])
+      ])
+    ]);
+
+    var visSel = el("select", { className: "select", id: "set-visibility" }, [
+      el("option", { value: "PUBLIC_WITH_PRICES", text: "Публичная с ценами (PUBLIC_WITH_PRICES)" }),
+      el("option", { value: "PUBLIC_PRICES_AUTH_ONLY", text: "Цены после входа (PUBLIC_PRICES_AUTH_ONLY)" }),
+      el("option", { value: "PRIVATE_AUTH_ONLY", text: "Закрытая, только вход (PRIVATE_AUTH_ONLY)" })
+    ]);
+    visSel.value = state.settings.visibility;
+    visSel.addEventListener("change", function () {
+      state.settings.visibility = visSel.value;
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Видимость витрины → " + visSel.value);
+      syncChrome();
+      showToast("Видимость переключена: " + (VISIBILITY_LABELS[visSel.value] || visSel.value));
+    });
+
+    var regSel = el("select", { className: "select", id: "set-registration" }, [
+      el("option", { value: "OPEN", text: "Свободная регистрация (OPEN)" }),
+      el("option", { value: "INVITE_ONLY", text: "По приглашениям (INVITE_ONLY)" }),
+      el("option", { value: "CLOSED", text: "Регистрация закрыта (CLOSED)" })
+    ]);
+    regSel.value = state.settings.registration;
+    regSel.addEventListener("change", function () {
+      state.settings.registration = regSel.value;
+      state.auditLog.unshift("Сейчас · admin@scenor.ru · Режим регистрации → " + regSel.value);
+      syncChrome();
+      showToast("Регистрация переключена: " + (REGISTRATION_LABELS[regSel.value] || regSel.value));
+    });
+
+    var salesBtn = el("button", {
+      type: "button",
+      className: state.settings.salesPaused ? "btn btn--warn btn--sm" : "btn btn--secondary btn--sm",
+      text: state.settings.salesPaused ? "Включена — снять паузу" : "Выключена — поставить паузу"
+    });
+    salesBtn.addEventListener("click", function () {
+      if (!state.settings.salesPaused) {
+        confirmCriticalMode(
+          "Поставить продажи на паузу (SALES_PAUSED)?",
+          "Новые покупки и выставление счетов будут временно остановлены. Уже выданные лицензии продолжат работать.",
+          function () {
+            state.settings.salesPaused = true;
+            state.auditLog.unshift("Сейчас · admin@scenor.ru · Включена пауза продаж (SALES_PAUSED)");
+            syncChrome();
+            renderSettings();
+            showToast("Пауза продаж включена.");
+          }
+        );
+      } else {
+        state.settings.salesPaused = false;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Снята пауза продаж (SALES_PAUSED)");
+        syncChrome();
+        renderSettings();
+        showToast("Пауза продаж снята.");
+      }
+    });
+
+    var maintBtn = el("button", {
+      type: "button",
+      className: state.settings.maintenance ? "btn btn--danger btn--sm" : "btn btn--secondary btn--sm",
+      text: state.settings.maintenance ? "Включён — выключить" : "Выключен — включить"
+    });
+    maintBtn.addEventListener("click", function () {
+      if (!state.settings.maintenance) {
+        confirmCriticalMode(
+          "Включить режим техобслуживания (MAINTENANCE)?",
+          "Клиентский кабинет перейдёт в режим обслуживания. Справка /docs, /wiki и POST /api/licenses/handshake действующих лицензий продолжат работать (§15).",
+          function () {
+            state.settings.maintenance = true;
+            state.auditLog.unshift("Сейчас · admin@scenor.ru · Включён режим техобслуживания (MAINTENANCE)");
+            syncChrome();
+            renderSettings();
+            showToast("Режим техобслуживания включён (/docs, /wiki и handshake работают).");
+          }
+        );
+      } else {
+        state.settings.maintenance = false;
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Выключен режим техобслуживания (MAINTENANCE)");
+        syncChrome();
+        renderSettings();
+        showToast("Режим техобслуживания выключен.");
+      }
+    });
+
+    settingsCard.appendChild(el("div", { className: "action-stack" }, [
+      el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "set-visibility", text: "Режим видимости витрины" }), visSel]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "set-registration", text: "Режим регистрации" }), regSel])
+      ]),
+      el("div", { className: "mode-row" }, [
+        el("div", { className: "mode-row__info" }, [
+          el("span", { className: "mode-row__title", text: "Пауза продаж (SALES_PAUSED)" }),
+          el("span", { className: "mode-row__desc", text: "Останавливает новые покупки и выставление счетов, не затрагивая уже выданные лицензии." })
+        ]),
+        salesBtn
+      ]),
+      el("div", { className: "mode-row" }, [
+        el("div", { className: "mode-row__info" }, [
+          el("span", { className: "mode-row__title", text: "Режим техобслуживания (MAINTENANCE)" }),
+          el("span", { className: "mode-row__desc", text: "Справка /docs, /wiki и POST /api/licenses/handshake действующих лицензий продолжают работать (§15)." })
+        ]),
+        maintBtn
+      ])
+    ]));
+
+    settingsCard.appendChild(el("div", { className: "alert alert--info", style: "margin-top: 14px;" }, [
+      el("div", { className: "alert__title", text: "Инвариант §15 при MAINTENANCE" }),
+      el("div", { text: "Даже при включённом режиме техобслуживания разделы /docs, /wiki и desktop handshake не останавливаются." })
+    ]));
+
+    root.appendChild(settingsCard);
+  }
+
+  function confirmCriticalMode(title, desc, onConfirm) {
+    openModal(title, function (body) {
+      body.appendChild(el("div", { className: "alert alert--warn", text: desc }));
+      var yesBtn = el("button", { type: "button", className: "btn btn--danger", text: "Подтвердить включение" });
+      yesBtn.addEventListener("click", function () {
+        closeModal();
+        onConfirm();
+      });
+      var noBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      noBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [yesBtn, noBtn]));
+    });
+  }
+
   function renderActiveTab() {
     syncChrome();
     if (state.tab === "overview") renderOverview();
     else if (state.tab === "billing") renderBilling();
     else if (state.tab === "users") renderUsers();
+    else if (state.tab === "licenses") renderLicenses();
     else if (state.tab === "plans") renderPlans();
+    else if (state.tab === "settings") renderSettings();
   }
 
   function switchTab(tabName) {
@@ -1763,11 +2356,7 @@
     var invParam = params.get("invoice");
 
     if (tabParam) {
-      if (tabParam === "licenses") {
-        state.tab = "users";
-      } else if (tabParam === "settings") {
-        state.tab = "plans";
-      } else if (TAB_META[tabParam]) {
+      if (TAB_META[tabParam]) {
         state.tab = tabParam;
       } else {
         setGlobalAlert("warn", "Неизвестный раздел URL", "Параметр tab=«" + tabParam + "» не найден. Открыта сводка /admin.");
@@ -1788,6 +2377,7 @@
       var found = state.invoices.find(function (i) { return i.id === invParam; });
       if (found) {
         state.selectedInvoiceId = found.id;
+        state.mobileDetailOpen.billing = true;
         if (!tabParam) state.tab = "billing";
       } else {
         setGlobalAlert("warn", "Счёт не найден", "Счёт ?invoice=«" + invParam + "» отсутствует в очереди.");
@@ -1818,12 +2408,25 @@
       });
     });
 
+    var toggleDemoBtn = document.getElementById("btn-toggle-demo-bar");
+    var demoBar = document.getElementById("demo-bar");
+    toggleDemoBtn.addEventListener("click", function () {
+      var expanded = demoBar.classList.toggle("is-expanded");
+      toggleDemoBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      toggleDemoBtn.textContent = expanded ? "Демо ▴" : "Демо ▾";
+    });
+
+    document.getElementById("btn-banner-go-settings").addEventListener("click", function () {
+      switchTab("settings");
+    });
+
     document.getElementById("demo-scenario-select").addEventListener("change", function (e) {
       var sc = e.target.value;
       state.scenario = sc;
       clearGlobalAlert();
       if (sc === "duplicate_inflow") {
         state.selectedInvoiceId = "INV-2026-000141";
+        state.billingSubTab = "queue";
         state.mobileDetailOpen.billing = true;
         switchTab("billing");
       } else if (sc === "last_admin") {
@@ -1851,7 +2454,13 @@
     document.getElementById("btn-reset-demo").addEventListener("click", function () {
       state.viewState = "ready";
       state.userSearch = "";
+      state.userFilter = "ALL";
+      state.invoiceSearch = "";
       state.invoiceFilter = "ALL";
+      state.licenseSearch = "";
+      state.licenseFilter = "ALL";
+      state.mobileDetailOpen.billing = false;
+      state.mobileDetailOpen.users = false;
       clearGlobalAlert();
       try {
         window.history.replaceState({}, "", window.location.pathname);

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Scenor — Админка Scenor (Срез 1: /admin, /admin/billing, /admin/users, /admin/plans)
+   Scenor — Админка Scenor (Срез 1: /admin, /admin/billing, /admin/users,
+   /admin/licenses, /admin/plans, /admin/settings)
    Айдентика: Направление A (Cobalt Flow, #606), единый каркас кабинета #614 / #623
    Доступность:
      1) Вторичный текст на тёмных поверхностях: чистый #94A3B8 без opacity (>= 4.5:1 AA)
@@ -179,8 +180,12 @@ a:hover {
   color: var(--brand-text-muted);
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 /* ==========================================================================
-   Демо-панель (тёмная поверхность #0D1321)
+   Демо-панель (тёмная поверхность #0D1321) — сворачиваемая на мобильном
    ========================================================================== */
 .demo-bar {
   background: var(--brand-dark-bg);
@@ -222,6 +227,20 @@ a:hover {
   color: #38BDF8;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
+}
+
+.demo-bar__toggle-btn {
+  display: none;
+  margin-left: auto;
+  background: var(--brand-dark-surface);
+  color: var(--brand-dark-text);
+  border: 1px solid var(--brand-dark-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .demo-bar__controls {
@@ -307,7 +326,7 @@ a:hover {
    ========================================================================== */
 .app-shell {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 264px minmax(0, 1fr);
   min-height: calc(100vh - 45px);
 }
 
@@ -318,7 +337,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   padding: 18px 14px;
-  gap: 18px;
+  gap: 16px;
 }
 
 .sidebar__brand {
@@ -582,14 +601,66 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.global-mode-banner {
+  background: var(--st-warn-bg);
+  color: var(--st-warn-fg);
+  border-bottom: 1px solid var(--st-warn-border);
+  padding: 9px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.global-mode-banner--err {
+  background: var(--st-err-bg);
+  color: var(--st-err-fg);
+  border-bottom-color: var(--st-err-border);
+}
+
 .content {
   padding: 20px 24px 36px;
-  max-width: 1220px;
+  max-width: 1260px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+/* Подвкладки внутри раздела */
+.subtabs {
+  display: inline-flex;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  gap: 4px;
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.subtab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--brand-text-muted);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.subtab-btn:hover {
+  background: var(--brand-surface-subtle);
+  color: var(--brand-text);
+}
+.subtab-btn[aria-selected="true"] {
+  background: var(--brand-primary);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -648,7 +719,7 @@ a:hover {
 }
 
 .kpi-card__value {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -660,9 +731,14 @@ a:hover {
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+.split-detail {
+  position: sticky;
+  top: 16px;
 }
 
 .two-col-grid {
@@ -670,6 +746,12 @@ a:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
+}
+
+.three-col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 /* Кнопки */
@@ -729,6 +811,15 @@ a:hover {
 }
 .btn--warn:hover:not(:disabled) {
   background: #FDE7C2;
+}
+
+.btn--ok {
+  background: var(--st-ok-bg);
+  border-color: var(--st-ok-border);
+  color: var(--st-ok-fg);
+}
+.btn--ok:hover:not(:disabled) {
+  background: #D5F1E3;
 }
 
 .btn--sm {
@@ -855,27 +946,45 @@ a:hover {
   color: var(--brand-text-muted);
   font-size: 12px;
   font-weight: 700;
-  padding: 10px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--brand-border);
   white-space: nowrap;
 }
 
 .data-table td {
-  padding: 10px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--brand-border);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .data-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
+.data-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
 .data-table tbody tr.is-selected {
   background: var(--brand-primary-soft);
 }
 
-.data-table tbody tr:hover {
+.data-table tbody tr.is-clickable:hover:not(.is-selected) {
   background: #F8FAFC;
+}
+
+.id-chip {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-border);
+  background: var(--brand-surface);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-text);
 }
 
 .pagination-bar {
@@ -893,7 +1002,7 @@ a:hover {
 
 .kv-list {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: 155px minmax(0, 1fr);
   gap: 8px 12px;
   font-size: 13.5px;
   margin: 0;
@@ -921,6 +1030,73 @@ a:hover {
   align-items: center;
 }
 
+.divider {
+  border: 0;
+  border-top: 1px solid var(--brand-border);
+  margin: 14px 0;
+}
+
+/* Мини-список лицензий внутри карточки пользователя */
+.mini-lic-item {
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--brand-bg);
+}
+
+/* Лента аудита сессии */
+.audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audit-list li {
+  font-size: 13px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-border);
+}
+
+/* Предпросмотр калькулятора в /admin/plans */
+.calc-preview {
+  background: var(--brand-primary-soft);
+  border: 1px solid #C7D8FC;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calc-preview__total {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--brand-primary);
+  letter-spacing: -0.02em;
+}
+
+/* Превью чека в модалке */
+.receipt-preview {
+  background: var(--brand-bg);
+  border: 1px dashed var(--input-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
 /* Переключатели режимов */
 .mode-row {
   display: flex;
@@ -931,11 +1107,14 @@ a:hover {
   border: 1px solid var(--brand-border);
   border-radius: var(--radius-md);
   background: var(--brand-surface);
+  flex-wrap: wrap;
 }
 .mode-row__info {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  flex: 1;
+  min-width: 220px;
 }
 .mode-row__title {
   font-weight: 700;
@@ -986,7 +1165,7 @@ a:hover {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 20px;
@@ -1026,7 +1205,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Адаптив (<= 1120px и <= 760px / 390px)
+   Адаптив (<= 1180px и <= 900px / 390px)
    ========================================================================== */
 .mobile-back-btn {
   display: none;
@@ -1035,6 +1214,9 @@ a:hover {
 @media (max-width: 1180px) {
   .mobile-back-btn {
     display: inline-flex;
+  }
+  .split-detail {
+    position: static;
   }
   .split-grid:not(.is-detail-open) .split-detail {
     display: none;
@@ -1046,12 +1228,23 @@ a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .split-grid,
-  .two-col-grid {
+  .two-col-grid,
+  .three-col-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 900px) {
+  .demo-bar__toggle-btn {
+    display: inline-flex;
+  }
+  .demo-bar:not(.is-expanded) .demo-bar__controls {
+    display: none;
+  }
+  .demo-bar__group {
+    width: 100%;
+  }
+
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1084,6 +1277,10 @@ a:hover {
 
   .topbar {
     padding: 12px 14px;
+  }
+
+  .global-mode-banner {
+    padding: 8px 14px;
   }
 
   .content {
