@@ -395,17 +395,21 @@
     licenses: buildInitialLicenses(),
     plan: {
       name: "Scenor Pro",
-      description: "Единый основной тариф desktop-клиента Scenor с гибким числом устройств и модулем SEO",
+      description: "Единый основной тариф desktop-клиента Scenor с гибким числом устройств и модулями",
       priceMonthRub: 1900,
       priceYearRub: 19000,
       baseDevices: 1,
       extraDeviceRub: 600,
       seoMode: "SEPARATE",
+      modules: [
+        { code: "seo", name: "SEO-модуль", mode: "SEPARATE", priceMonthRub: 700, priceYearRub: 7000, note: "Поддержан в V1 (#553)" },
+        { code: "browser_ai", name: "Browser AI", mode: "DISABLED", priceMonthRub: 1200, priceYearRub: 12000, note: "Требует поддержки в devgpt и handshake (#195)" }
+      ],
       trialDays: 14,
       trialBoundaryRule: "Момент начала триала (UTC, §4.1)",
       history: [
-        { version: "v1.4", date: "2026-11-20 14:10", author: "admin@scenor.ru", summary: "Месяц: 1 900 ₽, Год: 19 000 ₽, SEO: отдельно (+600 ₽/устр.)" },
-        { version: "v1.3", date: "2026-10-05 09:30", author: "admin@scenor.ru", summary: "Месяц: 1 700 ₽, Год: 17 000 ₽, SEO: включён" }
+        { version: "v1.4", date: "2026-11-20 14:10", author: "admin@scenor.ru", summary: "База: 1 900/19 000 ₽ · SEO: отдельно (700/7 000 ₽)" },
+        { version: "v1.3", date: "2026-10-05 09:30", author: "admin@scenor.ru", summary: "База: 1 700/17 000 ₽ · SEO: включён" }
       ]
     },
     settings: {
@@ -1315,13 +1319,25 @@
       state.users.slice(0, 6).forEach(function (u) {
         userSel.appendChild(el("option", { value: u.id, text: u.id + " · " + u.email }));
       });
-      var seoCheck = el("input", { type: "checkbox", id: "iss-seo", checked: true });
+      var moduleChecks = [];
+      var modWrap = el("div", { className: "action-stack" }, [
+        el("span", { className: "field__label", text: "Модули (к базовому Desktop)" })
+      ]);
+      state.plan.modules.forEach(function (m) {
+        if (m.mode === "DISABLED") return;
+        var cb = el("input", { type: "checkbox", checked: m.mode === "INCLUDED" || m.code === "seo" });
+        moduleChecks.push({ mod: m, cb: cb });
+        modWrap.appendChild(el("label", { className: "action-row", style: "font-weight: 600; font-size: 13.5px;" }, [
+          cb,
+          el("span", { text: m.name + " (" + m.code + ")" + (m.mode === "INCLUDED" ? " · включён в тариф" : " · +" + m.priceMonthRub + " ₽/мес") })
+        ]));
+      });
       var daysInput = el("input", { type: "number", className: "input", id: "iss-days", value: "30" });
       var reasonInput = el("textarea", { className: "textarea", id: "iss-reason", placeholder: "Причина / ссылка на inbound_settlements..." });
       var errBox = el("div", { className: "alert alert--err", hidden: true });
 
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-user", text: "Пользователь" }), userSel]));
-      body.appendChild(el("label", { className: "action-row", style: "font-weight: 700; font-size: 13.5px;" }, [seoCheck, el("span", { text: "Включить модуль SEO (к базовому Desktop)" })]));
+      body.appendChild(modWrap);
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-days", text: "Срок действия (дней)" }), daysInput]));
       body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "iss-reason", text: "Основание выдачи (обязательно)" }), reasonInput]));
       body.appendChild(errBox);
@@ -1336,13 +1352,17 @@
         }
         var target = state.users.find(function (u) { return u.id === userSel.value; });
         var newId = "LIC-" + String(9013 + state.licenses.length);
+        var chosenMods = ["Desktop"];
+        moduleChecks.forEach(function (item) {
+          if (item.cb.checked) chosenMods.push(item.mod.name);
+        });
         state.licenses.unshift({
           id: newId,
           maskedKey: "PGF-••••-" + String(1000 + state.licenses.length),
           rawKeyForSearchOnly: "PGF-2026-MAN-" + String(1000 + state.licenses.length),
           ownerId: userSel.value,
           ownerEmail: target ? target.email : userSel.value,
-          modules: seoCheck.checked ? "Desktop + SEO" : "Desktop",
+          modules: chosenMods.join(" + "),
           status: "ACTIVE",
           periodEnd: "2026-12-30",
           unbindsUsed: 0,
@@ -1389,30 +1409,89 @@
     var priceMInput = el("input", { type: "number", className: "input", id: "plan-price-m", value: String(state.plan.priceMonthRub) });
     var priceYInput = el("input", { type: "number", className: "input", id: "plan-price-y", value: String(state.plan.priceYearRub) });
     var extraDevInput = el("input", { type: "number", className: "input", id: "plan-extra-dev", value: String(state.plan.extraDeviceRub) });
-    var seoSelect = el("select", { className: "select", id: "plan-seo-mode" }, [
-      el("option", { value: "INCLUDED", text: "Включён в базовый тариф" }),
-      el("option", { value: "SEPARATE", text: "Отдельно (доп. опция)" }),
-      el("option", { value: "DISABLED", text: "Недоступен" })
-    ]);
-    seoSelect.value = state.plan.seoMode;
-
     var trialDaysInput = el("input", { type: "number", className: "input", id: "plan-trial-days", value: String(state.plan.trialDays) });
 
     planCard.appendChild(el("div", { className: "action-stack" }, [
       el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-name", text: "Название тарифа" }), nameInput]),
       el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-m", text: "Цена за 30 дн. (₽)" }), priceMInput]),
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-y", text: "Цена за 365 дн. (₽)" }), priceYInput])
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-m", text: "База 30 дн. (₽)" }), priceMInput]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-price-y", text: "База 365 дн. (₽)" }), priceYInput])
       ]),
       el("div", { className: "two-col-grid" }, [
         el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-extra-dev", text: "Доп. устройство (₽/мес)" }), extraDevInput]),
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-seo-mode", text: "Модуль SEO" }), seoSelect])
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput])
       ]),
-      el("div", { className: "two-col-grid" }, [
-        el("div", { className: "field" }, [el("label", { className: "field__label", for: "plan-trial-days", text: "Триал (дней, по умолчанию 14)" }), trialDaysInput]),
-        el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
-      ])
+      el("div", { className: "field" }, [el("span", { className: "field__label", text: "Граница возраста БД триала" }), el("span", { className: "field__hint", text: state.plan.trialBoundaryRule })])
     ]));
+
+    // Блок модулей тарифа (SEO, Browser AI и новые модули)
+    var modHeader = el("div", { className: "card__head", style: "margin: 18px 0 8px;" }, [
+      el("div", null, [
+        el("h3", { className: "card__title", style: "font-size: 14.5px;", text: "Модули тарифа (цены и доступность)" }),
+        el("p", { className: "card__desc", text: "Для каждого модуля задаётся режим и цена за 30/365 дн. Новый функциональный модуль также требует поддержки в devgpt и handshake." })
+      ]),
+      el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-add-module", text: "+ Добавить модуль" })
+    ]);
+    modHeader.querySelector("#btn-add-module").addEventListener("click", openAddModuleModal);
+    planCard.appendChild(modHeader);
+
+    var mWrap = el("div", { className: "table-wrap" });
+    var mTbl = el("table", { className: "data-table" }, [
+      el("thead", null, el("tr", null, [
+        el("th", { text: "Модуль" }),
+        el("th", { text: "Режим" }),
+        el("th", { text: "30 дн. (₽)" }),
+        el("th", { text: "365 дн. (₽)" })
+      ]))
+    ]);
+    var mBody = el("tbody");
+    var modControls = [];
+    state.plan.modules.forEach(function (m) {
+      var modeSel = el("select", { className: "select", "aria-label": "Режим модуля " + m.name }, [
+        el("option", { value: "INCLUDED", text: "Включён в базу" }),
+        el("option", { value: "SEPARATE", text: "Отдельно (опция)" }),
+        el("option", { value: "DISABLED", text: "Недоступен" })
+      ]);
+      modeSel.value = m.mode;
+
+      var p30Input = el("input", {
+        type: "number",
+        className: "input",
+        style: "min-width: 82px;",
+        value: String(m.priceMonthRub),
+        disabled: m.mode !== "SEPARATE",
+        "aria-label": "Цена 30 дн. для " + m.name
+      });
+      var p365Input = el("input", {
+        type: "number",
+        className: "input",
+        style: "min-width: 90px;",
+        value: String(m.priceYearRub),
+        disabled: m.mode !== "SEPARATE",
+        "aria-label": "Цена 365 дн. для " + m.name
+      });
+
+      modeSel.addEventListener("change", function () {
+        var isSep = modeSel.value === "SEPARATE";
+        p30Input.disabled = !isSep;
+        p365Input.disabled = !isSep;
+      });
+
+      modControls.push({ mod: m, modeSel: modeSel, p30Input: p30Input, p365Input: p365Input });
+
+      mBody.appendChild(el("tr", null, [
+        el("td", null, [
+          el("div", { style: "font-weight: 700;", text: m.name }),
+          el("div", { className: "muted mono", style: "font-size: 11.5px;", text: m.code + (m.note ? " · " + m.note : "") })
+        ]),
+        el("td", null, modeSel),
+        el("td", null, p30Input),
+        el("td", null, p365Input)
+      ]));
+    });
+    mTbl.appendChild(mBody);
+    mWrap.appendChild(mTbl);
+    planCard.appendChild(mWrap);
 
     var savePlanBtn = el("button", { type: "button", className: "btn btn--primary", style: "margin-top: 14px;", text: "Сохранить новую версию тарифа" });
     savePlanBtn.addEventListener("click", function () {
@@ -1420,14 +1499,21 @@
       state.plan.priceMonthRub = Number(priceMInput.value) || 1900;
       state.plan.priceYearRub = Number(priceYInput.value) || 19000;
       state.plan.extraDeviceRub = Number(extraDevInput.value) || 600;
-      state.plan.seoMode = seoSelect.value;
       state.plan.trialDays = Number(trialDaysInput.value) || 14;
+      var modSummaryParts = [];
+      modControls.forEach(function (mc) {
+        mc.mod.mode = mc.modeSel.value;
+        mc.mod.priceMonthRub = Number(mc.p30Input.value) || 0;
+        mc.mod.priceYearRub = Number(mc.p365Input.value) || 0;
+        if (mc.mod.code === "seo") state.plan.seoMode = mc.mod.mode;
+        modSummaryParts.push(mc.mod.code + ":" + mc.mod.mode + (mc.mod.mode === "SEPARATE" ? "(" + mc.mod.priceMonthRub + "/" + mc.mod.priceYearRub + "₽)" : ""));
+      });
       var nextVer = "v1." + (4 + state.plan.history.length - 1);
       state.plan.history.unshift({
         version: nextVer,
         date: "30.11.2026 сейчас",
         author: "admin@scenor.ru",
-        summary: "Месяц: " + state.plan.priceMonthRub + " ₽, Год: " + state.plan.priceYearRub + " ₽, SEO: " + state.plan.seoMode + ", Триал: " + state.plan.trialDays + " дн."
+        summary: "База: " + state.plan.priceMonthRub + "/" + state.plan.priceYearRub + " ₽ · " + modSummaryParts.join(", ") + " · Триал: " + state.plan.trialDays + " дн."
       });
       showToast("Сохранена версия " + nextVer + " единого тарифа. Действующие счета не изменены.");
       renderPlans();
@@ -1541,6 +1627,72 @@
 
     grid.appendChild(settingsCard);
     root.appendChild(grid);
+  }
+
+  function openAddModuleModal() {
+    openModal("Добавить модуль к тарифу", function (body) {
+      body.appendChild(el("div", { className: "alert alert--info" }, [
+        el("div", { className: "alert__title", text: "Как работают модули в Scenor" }),
+        el("div", { text: "Цены и доступность настраиваются здесь без правки кода. Чтобы новый функциональный модуль работал у клиента, его код также должен быть поддержан в devgpt и POST /api/licenses/handshake." })
+      ]));
+
+      var codeInput = el("input", { type: "text", className: "input mono", id: "mod-code", placeholder: "например: proxy_rotator" });
+      var nameInput = el("input", { type: "text", className: "input", id: "mod-name", placeholder: "например: Ротатор прокси" });
+      var modeSel = el("select", { className: "select", id: "mod-mode" }, [
+        el("option", { value: "SEPARATE", text: "Отдельно (доп. опция)" }),
+        el("option", { value: "INCLUDED", text: "Включён в базовый тариф" }),
+        el("option", { value: "DISABLED", text: "Недоступен (черновик)" })
+      ]);
+      var p30Input = el("input", { type: "number", className: "input", id: "mod-p30", value: "900" });
+      var p365Input = el("input", { type: "number", className: "input", id: "mod-p365", value: "9000" });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+
+      modeSel.addEventListener("change", function () {
+        var isSep = modeSel.value === "SEPARATE";
+        p30Input.disabled = !isSep;
+        p365Input.disabled = !isSep;
+      });
+
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-code", text: "Код модуля (entitlement key)" }), codeInput]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-name", text: "Название модуля" }), nameInput]));
+      body.appendChild(el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-mode", text: "Режим в тарифе" }), modeSel]));
+      body.appendChild(el("div", { className: "two-col-grid" }, [
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p30", text: "Цена 30 дн. (₽)" }), p30Input]),
+        el("div", { className: "field" }, [el("label", { className: "field__label", for: "mod-p365", text: "Цена 365 дн. (₽)" }), p365Input])
+      ]));
+      body.appendChild(errBox);
+
+      var addBtn = el("button", { type: "button", className: "btn btn--primary", text: "Добавить модуль" });
+      addBtn.addEventListener("click", function () {
+        var code = codeInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+        var name = nameInput.value.trim();
+        if (!code || name.length < 2) {
+          errBox.textContent = "Укажите код и название модуля.";
+          errBox.hidden = false;
+          return;
+        }
+        if (state.plan.modules.some(function (m) { return m.code === code; })) {
+          errBox.textContent = "Модуль с таким кодом уже существует.";
+          errBox.hidden = false;
+          return;
+        }
+        state.plan.modules.push({
+          code: code,
+          name: name,
+          mode: modeSel.value,
+          priceMonthRub: Number(p30Input.value) || 0,
+          priceYearRub: Number(p365Input.value) || 0,
+          note: "Добавлен в админке"
+        });
+        closeModal();
+        showToast("Модуль «" + name + "» добавлен. Нажмите «Сохранить новую версию тарифа» для фиксации.");
+        renderPlans();
+      });
+
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [addBtn, cancelBtn]));
+    });
   }
 
   function renderActiveTab() {
