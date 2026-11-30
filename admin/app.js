@@ -1811,11 +1811,20 @@
       } else {
         var licStack = el("div", { className: "action-stack", style: "margin-bottom: 12px;" });
         userLics.forEach(function (lic) {
-          var lSt = LICENSE_STATUS_META[lic.status] || { label: lic.status, cls: "badge--neutral" };
+          var lSt = getLicenseStatusLabel(lic);
+          var lockedByFull = lic.status === "BLOCKED" && isLicenseLockedByFullBlock(lic);
           var toggleLicBtn = el("button", {
             type: "button",
-            className: lic.status === "BLOCKED" ? "btn btn--ok btn--sm" : "btn btn--secondary btn--sm",
-            text: lic.status === "BLOCKED" ? "Разблокировать" : "Открыть в реестре"
+            className: lic.status === "BLOCKED"
+              ? (lockedByFull ? "btn btn--secondary btn--sm" : "btn btn--ok btn--sm")
+              : "btn btn--secondary btn--sm",
+            disabled: lockedByFull,
+            title: lockedByFull
+              ? "Лицензия заблокирована в рамках полной блокировки аккаунта (вид 3). Снятие возможно только через разблокировку аккаунта."
+              : (lic.status === "BLOCKED" ? "Снять блокировку лицензии (вид 2)" : "Открыть лицензию в реестре"),
+            text: lic.status === "BLOCKED"
+              ? (lockedByFull ? "Только через аккаунт (вид 3)" : "Разблокировать")
+              : "Открыть в реестре"
           });
           toggleLicBtn.addEventListener("click", function () {
             if (lic.status === "BLOCKED") {
@@ -1841,7 +1850,19 @@
 
       userDetail.appendChild(el("hr", { className: "divider" }));
       userDetail.appendChild(el("h4", { style: "margin: 0 0 8px; font-size: 13.5px;", text: "Три раздельных действия блокировки (§13)" }));
-      var b1 = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "1. Блокировка кабинета (authEpoch+1)" });
+      var isFullBlocked = selUser.cabinetStatus === "FULL_ACCOUNT_BLOCKED";
+      var isCabinetBlocked = selUser.cabinetStatus === "CABINET_BLOCKED";
+      var b1 = el("button", {
+        type: "button",
+        className: "btn btn--secondary btn--sm",
+        disabled: isFullBlocked || isCabinetBlocked,
+        title: isFullBlocked
+          ? "Недоступно при полной блокировке аккаунта (вид 3). Сначала снимите полную блокировку аккаунта."
+          : (isCabinetBlocked ? "Блокировка кабинета (вид 1) уже активна." : "Заблокировать только доступ к веб-кабинету (authEpoch+1); лицензии не затрагиваются"),
+        text: isFullBlocked
+          ? "1. Блокировка кабинета (недоступно при виде 3)"
+          : (isCabinetBlocked ? "1. Блокировка кабинета (уже активна)" : "1. Блокировка кабинета (authEpoch+1)")
+      });
       var b2 = el("button", {
         type: "button",
         className: "btn btn--secondary btn--sm",
@@ -1849,7 +1870,13 @@
         title: userLics.length ? "Заблокировать выбранную лицензию пользователя" : "У пользователя нет лицензий",
         text: userLics.length ? "2. Блокировка конкретной лицензии" : "2. Блокировка конкретной лицензии (нет лицензий)"
       });
-      var b3 = el("button", { type: "button", className: "btn btn--danger btn--sm", text: "3. Полная блокировка аккаунта + лицензий (authEpoch+1)" });
+      var b3 = el("button", {
+        type: "button",
+        className: "btn btn--danger btn--sm",
+        disabled: isFullBlocked,
+        title: isFullBlocked ? "Полная блокировка аккаунта (вид 3) уже активна." : "Заблокировать аккаунт и все его лицензии (authEpoch+1)",
+        text: isFullBlocked ? "3. Полная блокировка аккаунта + лицензий (уже активна)" : "3. Полная блокировка аккаунта + лицензий (authEpoch+1)"
+      });
 
       b1.addEventListener("click", function () { openBlockModal(selUser, "cabinet", isLastActiveAdmin); });
       b2.addEventListener("click", function () { openBlockModal(selUser, "license", false); });
@@ -1956,7 +1983,8 @@
     ]);
     var lTbody = el("tbody");
     filteredLics.forEach(function (lic) {
-      var lSt = LICENSE_STATUS_META[lic.status] || { label: lic.status, cls: "badge--neutral" };
+      var lSt = getLicenseStatusLabel(lic);
+      var lockedByFull = lic.status === "BLOCKED" && isLicenseLockedByFullBlock(lic);
 
       var btnExtend = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Продлить +30д" });
       btnExtend.addEventListener("click", function () {
@@ -1980,8 +2008,16 @@
 
       var btnBlockToggle = el("button", {
         type: "button",
-        className: lic.status === "BLOCKED" ? "btn btn--ok btn--sm" : "btn btn--danger btn--sm",
-        text: lic.status === "BLOCKED" ? "Разблокировать" : "Заблокировать"
+        className: lic.status === "BLOCKED"
+          ? (lockedByFull ? "btn btn--secondary btn--sm" : "btn btn--ok btn--sm")
+          : "btn btn--danger btn--sm",
+        disabled: lockedByFull,
+        title: lockedByFull
+          ? "Лицензия заблокирована в рамках полной блокировки аккаунта (вид 3). Отдельная разблокировка запрещена — снимите полную блокировку аккаунта владельца."
+          : (lic.status === "BLOCKED" ? "Снять блокировку лицензии (вид 2)" : "Заблокировать лицензию (вид 2)"),
+        text: lic.status === "BLOCKED"
+          ? (lockedByFull ? "Только через аккаунт (вид 3)" : "Разблокировать")
+          : "Заблокировать"
       });
       btnBlockToggle.addEventListener("click", function () {
         if (lic.status === "BLOCKED") {
@@ -2233,6 +2269,27 @@
     });
   }
 
+  function isLicenseLockedByFullBlock(lic) {
+    if (!lic) return false;
+    var owner = state.users.find(function (u) { return u.id === lic.ownerId; });
+    return lic.blockScope === "full" || Boolean(owner && owner.cabinetStatus === "FULL_ACCOUNT_BLOCKED");
+  }
+
+  function getLicenseStatusLabel(lic) {
+    var lSt = LICENSE_STATUS_META[lic.status] || { label: lic.status, cls: "badge--neutral" };
+    if (lic.status !== "BLOCKED") return lSt;
+    if (isLicenseLockedByFullBlock(lic)) {
+      return {
+        label: lic.blockScope === "license" ? "Заблокирована (вид 2 + вид 3)" : "Заблокирована (вид 3)",
+        cls: lSt.cls
+      };
+    }
+    if (lic.blockScope === "license") {
+      return { label: "Заблокирована (вид 2)", cls: lSt.cls };
+    }
+    return lSt;
+  }
+
   function openBlockModal(user, kind, isLastActiveAdmin, preselectedLicId) {
     var titles = {
       cabinet: "1. Блокировка кабинета (" + user.id + ")",
@@ -2251,6 +2308,39 @@
         return;
       }
 
+      if (kind === "cabinet" && user.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+        body.appendChild(el("div", { className: "alert alert--err" }, [
+          el("div", { className: "alert__title", text: "409 BLOCK_SCOPE_CONFLICT" }),
+          el("div", { text: "Для пользователя " + user.id + " уже действует полная блокировка аккаунта (вид 3). Применение блокировки кабинета (вид 1) поверх вида 3 запрещено (§13) — сначала снимите полную блокировку аккаунта." })
+        ]));
+        var conflictBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+        conflictBtn.addEventListener("click", closeModal);
+        body.appendChild(conflictBtn);
+        return;
+      }
+
+      if (kind === "cabinet" && user.cabinetStatus === "CABINET_BLOCKED") {
+        body.appendChild(el("div", { className: "alert alert--warn" }, [
+          el("div", { className: "alert__title", text: "Блокировка кабинета (вид 1) уже активна" }),
+          el("div", { text: "Кабинет пользователя " + user.id + " уже заблокирован. Повторное применение не требуется." })
+        ]));
+        var alreadyCabBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+        alreadyCabBtn.addEventListener("click", closeModal);
+        body.appendChild(alreadyCabBtn);
+        return;
+      }
+
+      if (kind === "full" && user.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+        body.appendChild(el("div", { className: "alert alert--warn" }, [
+          el("div", { className: "alert__title", text: "Полная блокировка аккаунта (вид 3) уже активна" }),
+          el("div", { text: "Аккаунт " + user.id + " и все его лицензии уже полностью заблокированы." })
+        ]));
+        var alreadyFullBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+        alreadyFullBtn.addEventListener("click", closeModal);
+        body.appendChild(alreadyFullBtn);
+        return;
+      }
+
       if (kind === "license") {
         var userLics = state.licenses.filter(function (l) { return l.ownerId === user.id; });
         if (!userLics.length) {
@@ -2265,7 +2355,10 @@
         }
         var licSel = el("select", { className: "select", id: "block-lic-select" });
         userLics.forEach(function (l) {
-          licSel.appendChild(el("option", { value: l.id, text: l.id + " (" + l.modules + ")" }));
+          var suffix = l.status === "BLOCKED"
+            ? (l.blockScope === "full" ? " · забл. видом 3" : " · уже забл. видом 2")
+            : "";
+          licSel.appendChild(el("option", { value: l.id, text: l.id + " (" + l.modules + ")" + suffix }));
         });
         if (preselectedLicId && userLics.some(function (l) { return l.id === preselectedLicId; })) {
           licSel.value = preselectedLicId;
@@ -2289,15 +2382,31 @@
           return;
         }
         if (kind === "cabinet") {
+          if (user.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+            errBox.textContent = "409 BLOCK_SCOPE_CONFLICT: нельзя применить блокировку кабинета (вид 1) поверх полной блокировки (вид 3).";
+            errBox.hidden = false;
+            return;
+          }
+          if (user.cabinetStatus === "CABINET_BLOCKED") {
+            errBox.textContent = "Блокировка кабинета (вид 1) уже активна.";
+            errBox.hidden = false;
+            return;
+          }
           user.cabinetStatus = "CABINET_BLOCKED";
           user.authEpoch += 1;
           state.auditLog.unshift("Сейчас · admin@scenor.ru · Блокировка кабинета (вид 1, authEpoch=" + user.authEpoch + ") для " + user.id + ": " + reason);
         } else if (kind === "full") {
+          if (user.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+            errBox.textContent = "Полная блокировка аккаунта (вид 3) уже активна.";
+            errBox.hidden = false;
+            return;
+          }
           user.cabinetStatus = "FULL_ACCOUNT_BLOCKED";
           user.authEpoch += 1;
           state.licenses.forEach(function (l) {
             if (l.ownerId === user.id) {
               if (l.status !== "BLOCKED") {
+                l.prevStatusBeforeBlock = l.status;
                 l.status = "BLOCKED";
                 l.blockScope = "full";
               } else if (!l.blockScope) {
@@ -2313,6 +2422,9 @@
             errBox.textContent = "Лицензия не принадлежит пользователю " + user.id + ".";
             errBox.hidden = false;
             return;
+          }
+          if (targetLic.status !== "BLOCKED") {
+            targetLic.prevStatusBeforeBlock = targetLic.status;
           }
           targetLic.status = "BLOCKED";
           targetLic.blockScope = "license";
@@ -2361,7 +2473,8 @@
               if (l.blockScope === "license") {
                 keptIndependent += 1;
               } else {
-                l.status = "ACTIVE";
+                l.status = l.prevStatusBeforeBlock || "ACTIVE";
+                delete l.prevStatusBeforeBlock;
                 l.blockScope = null;
               }
             }
@@ -2387,6 +2500,17 @@
 
   function openUnblockLicenseModal(lic) {
     openModal("Разблокировка лицензии — вид 2 (" + lic.id + ")", function (body) {
+      if (isLicenseLockedByFullBlock(lic)) {
+        body.appendChild(el("div", { className: "alert alert--err" }, [
+          el("div", { className: "alert__title", text: "409 FULL_ACCOUNT_BLOCK_ACTIVE" }),
+          el("div", { text: "Лицензия " + lic.id + " заблокирована в рамках полной блокировки аккаунта " + lic.ownerId + " (вид 3). Отдельная разблокировка лицензии запрещена (§13) — снимите полную блокировку аккаунта в карточке пользователя." })
+        ]));
+        var closeBlockedBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Закрыть" });
+        closeBlockedBtn.addEventListener("click", closeModal);
+        body.appendChild(closeBlockedBtn);
+        return;
+      }
+
       body.appendChild(el("div", {
         className: "alert alert--info",
         text: "Снимается блокировка лицензии " + lic.id + " (" + lic.maskedKey + "). Статус кабинета владельца (" + lic.ownerId + ") не изменяется."
@@ -2399,13 +2523,19 @@
 
       var applyBtn = el("button", { type: "button", className: "btn btn--ok", text: "Разблокировать лицензию" });
       applyBtn.addEventListener("click", function () {
+        if (isLicenseLockedByFullBlock(lic)) {
+          errBox.textContent = "409 FULL_ACCOUNT_BLOCK_ACTIVE: снимите полную блокировку аккаунта владельца.";
+          errBox.hidden = false;
+          return;
+        }
         var reason = reasonInput.value.trim();
         if (reason.length < 5) {
           errBox.textContent = "Укажите обязательную причину разблокировки (минимум 5 символов).";
           errBox.hidden = false;
           return;
         }
-        lic.status = "ACTIVE";
+        lic.status = lic.prevStatusBeforeBlock || "ACTIVE";
+        delete lic.prevStatusBeforeBlock;
         lic.blockScope = null;
         state.auditLog.unshift("Сейчас · admin@scenor.ru · Разблокировка лицензии " + lic.id + " (" + lic.ownerId + "): " + reason);
         closeModal();
@@ -2479,6 +2609,11 @@
         var target = picker.getSelectedUser();
         if (!target) {
           errBox.textContent = "Выберите пользователя через поиск.";
+          errBox.hidden = false;
+          return;
+        }
+        if (target.cabinetStatus === "FULL_ACCOUNT_BLOCKED") {
+          errBox.textContent = "409 FULL_ACCOUNT_BLOCK_ACTIVE: аккаунт " + target.id + " полностью заблокирован (вид 3). Сначала снимите полную блокировку аккаунта.";
           errBox.hidden = false;
           return;
         }
