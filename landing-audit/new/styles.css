@@ -166,7 +166,6 @@ input { accent-color: var(--brand-primary); }
 .project-steps li::before { counter-increment: project-step; content: counter(project-step); display: block; color: var(--brand-primary); font: 600 .875rem var(--mono); }
 .project-steps h3 { margin: 5px 0; }
 .project-steps p { font-size: .92rem; }
-.workflow-release { margin-top: 10px; color: var(--text-muted); font-size: .87rem; }
 .seo-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; margin-top: 22px; padding-left: 15px; border-left: 2px solid var(--border); }
 .seo-option p { max-width: 74ch; margin-top: 6px; font-size: .9rem; }
 .promise-section { padding-block: clamp(24px, 4.4vw, 48px); background: var(--brand-primary-soft); }
