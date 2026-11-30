@@ -1538,6 +1538,7 @@
     var uFilters = [
       { id: "ALL", label: "Все (" + state.users.length + ")" },
       { id: "ADMIN", label: "Админы" },
+      { id: "RESELLER", label: "Реселлеры" },
       { id: "BLOCKED", label: "Заблокированные" },
       { id: "TRIAL_REFUSED", label: "Отказ триала" }
     ];
@@ -1570,6 +1571,7 @@
     var qLower = state.userSearch.toLowerCase();
     var filteredUsers = state.users.filter(function (u) {
       if (state.userFilter === "ADMIN" && u.role !== "ADMIN") return false;
+      if (state.userFilter === "RESELLER" && u.role !== "RESELLER") return false;
       if (state.userFilter === "BLOCKED" && u.cabinetStatus === "ACTIVE") return false;
       if (state.userFilter === "TRIAL_REFUSED" && !u.trialRefusal) return false;
       if (!qLower) return true;
@@ -1608,9 +1610,12 @@
       selBtn.addEventListener("click", function (e) { e.stopPropagation(); selectUser(); });
 
       var matchedByKeyOnly = qLower && u.searchKeys.some(function (k) { return k.toLowerCase().indexOf(qLower) !== -1; });
+      var roleSuffix = u.role === "ADMIN"
+        ? " · ADMIN"
+        : (u.role === "RESELLER" ? " · Реселлер (" + (u.resellerDiscountPct || 20) + "%)" : "");
       var contactCol = el("td", null, [
         el("div", { style: "font-weight: 600;", text: u.email }),
-        el("div", { className: "muted", style: "font-size: 12px;", text: u.telegram + (u.role === "ADMIN" ? " · ADMIN" : "") + (matchedByKeyOnly ? " · найден по ключу (скрыт)" : "") })
+        el("div", { className: "muted", style: "font-size: 12px;", text: u.telegram + roleSuffix + (matchedByKeyOnly ? " · найден по ключу (скрыт)" : "") })
       ]);
 
       var stMeta = USER_STATUS_META[u.cabinetStatus] || { label: u.cabinetStatus, cls: "badge--neutral" };
@@ -1683,9 +1688,13 @@
         ]));
       }
 
+      var roleDesc = selUser.role === "RESELLER"
+        ? "RESELLER (скидка " + (selUser.resellerDiscountPct || 20) + "%) · authEpoch = " + selUser.authEpoch
+        : selUser.role + " · authEpoch = " + selUser.authEpoch;
+
       userDetail.appendChild(el("dl", { className: "kv-list", style: "margin-bottom: 12px;" }, [
         el("dt", { text: "Роль / authEpoch" }),
-        el("dd", { text: selUser.role + " · authEpoch = " + selUser.authEpoch }),
+        el("dd", { text: roleDesc }),
         el("dt", { text: "Основной / бонусный" }),
         el("dd", { text: formatRub(selUser.mainBalanceMinor) + " / " + formatRub(selUser.bonusBalanceMinor) }),
         el("dt", { text: "Статус триала" }),
@@ -1695,9 +1704,11 @@
       // Быстрые действия по пользователю (#9)
       var quickIssueBtn = el("button", { type: "button", className: "btn btn--primary btn--sm", text: "+ Выдать лицензию" });
       quickIssueBtn.addEventListener("click", function () { openIssueLicenseModal(selUser.id); });
+      var quickRoleBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", id: "btn-change-role", text: "Роль и права (RBAC)" });
+      quickRoleBtn.addEventListener("click", function () { openRoleModal(selUser, isLastActiveAdmin); });
       var quickBalBtn = el("button", { type: "button", className: "btn btn--secondary btn--sm", text: "Корректировка баланса" });
       quickBalBtn.addEventListener("click", function () { openBalanceAdjustModal(selUser.id); });
-      var quickRow = el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [quickIssueBtn, quickBalBtn]);
+      var quickRow = el("div", { className: "action-row", style: "margin-bottom: 12px;" }, [quickIssueBtn, quickRoleBtn, quickBalBtn]);
       if (selUser.trialRefusal) {
         var resetTrialBtn = el("button", { type: "button", className: "btn btn--warn btn--sm", text: "Сбросить отказ триала (Q-TRIAL-1)" });
         resetTrialBtn.addEventListener("click", function () { openResetTrialModal(selUser); });
@@ -1917,6 +1928,112 @@
     lTblWrap.appendChild(lTbl);
     listCard.appendChild(lTblWrap);
     root.appendChild(listCard);
+  }
+
+  function openRoleModal(user, isLastActiveAdmin) {
+    openModal("Роль и права пользователя (" + user.id + ")", function (body) {
+      body.appendChild(el("div", { className: "alert alert--info" }, [
+        el("div", { className: "alert__title", text: "Ролевая модель (RBAC + permissions, §3.4 / §13)" }),
+        el("div", { text: "В V1 доступны роли Клиент (USER), Реселлер (RESELLER) и Администратор (ADMIN с обязательной 2FA). Архитектурно заложены будущие роли сотрудников (поддержка, финансы, контент) по матрице разрешений." })
+      ]));
+
+      var roleSel = el("select", { className: "select", id: "role-select" }, [
+        el("option", { value: "USER", text: "USER — Обычный клиент" }),
+        el("option", { value: "RESELLER", text: "RESELLER — Реселлер (со скидкой)" }),
+        el("option", { value: "ADMIN", text: "ADMIN — Администратор (2FA Telegram обязательна)" }),
+        el("option", { value: "STAFF_FUTURE", text: "Сотрудник (поддержка / финансы / контент) — Этап R2 (RBAC)", disabled: true })
+      ]);
+      roleSel.value = user.role;
+
+      var discInput = el("input", {
+        type: "number",
+        className: "input",
+        id: "reseller-discount-input",
+        min: "1",
+        max: "60",
+        value: String(user.resellerDiscountPct || 20)
+      });
+      var resellerBox = el("div", { className: "action-stack", hidden: user.role !== "RESELLER" }, [
+        el("div", { className: "field" }, [
+          el("label", { className: "field__label", for: "reseller-discount-input", text: "Реселлерская скидка (%)" }),
+          discInput
+        ]),
+        el("div", { className: "alert alert--warn", text: "По правилу Q-REF-1 реселлеры не участвуют в реферальной программе." })
+      ]);
+
+      var adminWarnBox = el("div", {
+        className: "alert alert--warn",
+        hidden: user.role !== "ADMIN",
+        text: "Для входа в /admin пользователю потребуется подтвердить 2FA через Telegram-бота (§3.4)."
+      });
+
+      var lastAdminBox = el("div", {
+        className: "alert alert--err",
+        hidden: true,
+        text: "409 LAST_ADMIN_PROTECTED — нельзя снять права с последнего активного ADMIN (" + user.email + ")."
+      });
+
+      function syncRoleUI() {
+        var r = roleSel.value;
+        resellerBox.hidden = r !== "RESELLER";
+        adminWarnBox.hidden = r !== "ADMIN";
+        lastAdminBox.hidden = !(isLastActiveAdmin && r !== "ADMIN");
+      }
+      roleSel.addEventListener("change", syncRoleUI);
+      syncRoleUI();
+
+      var reasonInput = el("textarea", {
+        className: "textarea",
+        id: "role-reason-input",
+        placeholder: "Обязательная причина смены роли (записывается в аудит)..."
+      });
+      var errBox = el("div", { className: "alert alert--err", hidden: true });
+
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "role-select", text: "Назначаемая роль" }),
+        roleSel
+      ]));
+      body.appendChild(resellerBox);
+      body.appendChild(adminWarnBox);
+      body.appendChild(lastAdminBox);
+      body.appendChild(el("div", { className: "field" }, [
+        el("label", { className: "field__label", for: "role-reason-input", text: "Причина изменения роли (обязательно)" }),
+        reasonInput
+      ]));
+      body.appendChild(errBox);
+
+      var saveBtn = el("button", { type: "button", className: "btn btn--primary", text: "Сохранить роль" });
+      saveBtn.addEventListener("click", function () {
+        var newRole = roleSel.value;
+        if (isLastActiveAdmin && newRole !== "ADMIN") {
+          errBox.textContent = "409 LAST_ADMIN_PROTECTED: сначала назначьте второго активного ADMIN.";
+          errBox.hidden = false;
+          return;
+        }
+        var reason = reasonInput.value.trim();
+        if (reason.length < 4) {
+          errBox.textContent = "Укажите причину изменения роли (минимум 4 символа).";
+          errBox.hidden = false;
+          return;
+        }
+        var prevRole = user.role;
+        user.role = newRole;
+        if (newRole === "RESELLER") {
+          user.resellerDiscountPct = Math.max(1, Math.min(60, Number(discInput.value) || 20));
+        }
+        if (prevRole !== newRole) {
+          user.authEpoch += 1;
+        }
+        state.auditLog.unshift("Сейчас · admin@scenor.ru · Смена роли " + user.id + ": " + prevRole + " → " + newRole + (newRole === "RESELLER" ? " (скидка " + user.resellerDiscountPct + "%)" : "") + " · authEpoch=" + user.authEpoch + " (" + reason + ")");
+        closeModal();
+        showToast("Роль пользователя " + user.id + " обновлена: " + newRole + " (authEpoch=" + user.authEpoch + ").");
+        renderUsers();
+      });
+
+      var cancelBtn = el("button", { type: "button", className: "btn btn--secondary", text: "Отмена" });
+      cancelBtn.addEventListener("click", closeModal);
+      body.appendChild(el("div", { className: "action-row" }, [saveBtn, cancelBtn]));
+    });
   }
 
   function openBlockModal(user, kind, isLastActiveAdmin, preselectedLicId) {
